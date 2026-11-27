@@ -6,148 +6,232 @@
   <meta name="theme-color" content="#1f3a93" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Reyon Bul</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
-  <title>Reyon Bul</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <header class="top">
-    <div class="brand">
-      <span class="logo" aria-hidden="true">📍</span>
-      <div>
-        <h1>Reyon Bul</h1>
-        <p class="store" id="storeName"></p>
-      </div>
-      <button id="whereBtn" class="where-btn" aria-label="Mağazada neredeyim?">📍 Neredeyim?</button>
-    </div>
-    <div class="mode" role="tablist" aria-label="Kullanım modu">
-      <button role="tab" class="mode-btn active" data-mode="customer" aria-selected="true">Müşteri</button>
-      <button role="tab" class="mode-btn" data-mode="staff" aria-selected="false">Personel</button>
-    </div>
-  </header>
-
-  <!-- MÜŞTERİ -->
-  <main id="customer" class="view">
-    <div class="search">
-      <input id="q" type="search" placeholder="Ürün ara: jean, mont, sneaker, W-1002…" autocomplete="off" />
-    </div>
-    <div class="chips" id="chips"></div>
-    <p class="count" id="count"></p>
-    <ul class="results" id="results"></ul>
-  </main>
-
-  <!-- PERSONEL -->
-  <main id="staff" class="view hidden">
-    <section class="card">
-      <h2>Ürünü rafa ata</h2>
-      <p class="hint">Ürünü rafa koyduğunda etiketin barkodunu/SKU'sunu okut, rafın konumunu seç. Gerçek sistemde bu adım RFID el terminali veya tavan okuyucusuyla otomatik olacak.</p>
-      <label>Ürün (SKU veya EPC)
-        <input id="sSku" list="skuList" placeholder="ör. M-4003" autocomplete="off" />
-        <datalist id="skuList"></datalist>
-      </label>
-      <div class="row">
-        <label>Reyon
-          <select id="sZone"></select>
-        </label>
-        <label>Raf
-          <select id="sShelf"></select>
-        </label>
-      </div>
-      <button id="sSave" class="primary">Konumu kaydet</button>
-      <p id="sMsg" class="msg" role="status"></p>
-    </section>
-
-    <section class="card">
-      <h2>RFID okuma simülasyonu</h2>
-      <p class="hint">Tavan okuyucusunun bir reyonda etiket okumasını taklit eder: rastgele bir ürün başka bir rafa taşınmış gibi görünür.</p>
-      <button id="sSim" class="secondary">Okuma simüle et</button>
-      <button id="sReset" class="ghost">Örnek veriye dön</button>
-    </section>
-
-    <section class="card">
-      <h2>3D modeller</h2>
-      <p class="hint">Haritada kullanılan kıyafet, askı ve reyon modellerini tek tek incele. Müşteri konumu için reyonlara asılacak QR etiketlerini yazdır.</p>
-      <a class="ghost" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none;color:inherit;margin-right:6px" href="qr.html">QR etiketlerini yazdır →</a>
-      <a class="ghost" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none;color:inherit" href="models.html">Model galerisini aç →</a>
-    </section>
-
-    <section class="card">
-      <h2>Son hareketler</h2>
-      <ul id="log" class="log"></ul>
-    </section>
-  </main>
-
-  <!-- ÜRÜN DETAYI / HARİTA -->
-  <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="dTitle">
-    <div class="sheet-body">
-      <button class="close" id="dClose" aria-label="Kapat">✕</button>
-      <h2 id="dTitle"></h2>
-      <p id="dMeta" class="meta"></p>
-      <div class="where" id="dWhere"></div>
-      <button id="dGo" class="go-btn">🧭 Beni rafa götür</button>
-      <div class="view-bar">
-        <div class="seg" id="dView" role="tablist" aria-label="Harita görünümü">
-          <button data-v="3d" class="active">3D</button>
-          <button data-v="2d">2D</button>
-        </div>
-        <div class="cam" id="dCam">
-          <button data-c="shelf">🎯 Rafa yaklaş</button>
-          <button data-c="all">🏬 Tüm mağaza</button>
+  <div id="app" class="app">
+    <header class="appbar">
+      <div class="appbar-brand">
+        <span class="appbar-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="var(--hl)"/></svg></span>
+        <div>
+          <h1>Reyon Bul</h1>
+          <p id="storeName" class="appbar-store"></p>
         </div>
       </div>
-      <div class="map-wrap map3d" id="map3d" aria-label="3D mağaza görünümü"></div>
-      <p class="hint3d" id="hint3d">Döndürmek için sürükle · yakınlaştırmak için iki parmakla sıkıştır</p>
-      <div id="map2d" class="hidden">
-        <div class="floor-tabs" id="dFloors"></div>
-        <div class="map-wrap"><svg id="map" viewBox="0 0 400 270" role="img"></svg></div>
-      </div>
-      <h3>Beden / stok</h3>
-      <div class="sizes" id="dSizes"></div>
-      <p class="seen" id="dSeen"></p>
-    </div>
+      <button id="helpBtn" class="icon-btn on-brand" aria-label="Nasıl kullanılır?">?</button>
+    </header>
+
+    <main class="screens">
+      <!-- ARA -->
+      <section id="tab-search" class="screen" aria-label="Ürün ara">
+        <div class="search-bar">
+          <label class="search-field">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input id="q" type="search" placeholder="Ne arıyorsun? jean, mont, elbise…" autocomplete="off" enterkeyhint="search" />
+            <button id="qClear" class="q-clear" aria-label="Aramayı temizle" hidden>✕</button>
+          </label>
+          <div class="chips" id="chips" role="tablist" aria-label="Kategori"></div>
+        </div>
+        <div class="search-body">
+          <div id="recentWrap" hidden>
+            <h2 class="section-title">Son baktıkların</h2>
+            <div id="recent" class="recent"></div>
+          </div>
+          <div class="list-head"><h2 class="section-title" id="listTitle">Tüm ürünler</h2><span id="count" class="count"></span></div>
+          <ul id="results" class="results"></ul>
+        </div>
+      </section>
+
+      <!-- HARİTA -->
+      <section id="tab-map" class="screen screen-map" aria-label="Mağaza haritası" hidden>
+        <div id="mapStage" class="map-stage"></div>
+
+        <div class="map-top">
+          <button id="mSearch" class="map-pill">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <span>Ürün ara</span>
+          </button>
+          <div id="mRoute" class="map-pill route-pill" hidden>
+            <span id="mRouteThumb" class="route-thumb"></span>
+            <span class="route-text"><b id="mRouteName"></b><small id="mRouteSub"></small></span>
+            <button id="mEnd" class="icon-btn small" aria-label="Rotayı bitir">✕</button>
+          </div>
+          <div id="floorSeg" class="floor-seg" role="tablist" aria-label="Kat"></div>
+        </div>
+
+        <div class="map-fabs" id="mapFabs">
+          <button id="fCompass" class="fab" aria-label="Kuzeye çevir ve tüm mağazayı göster" title="Tüm mağaza"><svg viewBox="0 0 24 24" id="needle"><path d="M12 3l3.5 9h-7z" fill="var(--hl)"/><path d="M12 21l-3.5-9h7z" fill="currentColor" opacity=".45"/></svg></button>
+          <button id="fTilt" class="fab fab-text" aria-label="Üstten / açılı görünüm" title="Görünüm">2D</button>
+          <button id="fLocate" class="fab" aria-label="Konumuma odaklan" title="Konumum"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button id="fVoice" class="fab" aria-label="Sesli yönlendirme" title="Ses" hidden><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="voiceWaves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        </div>
+
+        <div id="gestureHint" class="gesture-hint" hidden>
+          <div><span class="g-ico">☝️</span> Tek parmak: kaydır</div>
+          <div><span class="g-ico">🤏</span> İki parmak: yakınlaştır</div>
+          <div><span class="g-ico">🔄</span> İki parmakla çevir: döndür</div>
+          <div><span class="g-ico">👆👆</span> Çift dokun: o noktaya yaklaş</div>
+        </div>
+
+        <section id="mcard" class="mcard" aria-live="polite">
+          <button id="mGrab" class="grab" aria-label="Kartı büyüt / küçült"><i></i></button>
+          <div class="mcard-head">
+            <span id="mIcon" class="m-icon"></span>
+            <div class="m-text"><div id="mTitle" class="m-title"></div><div id="mMeta" class="m-meta"></div></div>
+            <button id="mClose" class="icon-btn small" aria-label="Kapat" hidden>✕</button>
+          </div>
+          <div class="mcard-body">
+            <div id="mProgress" class="m-progress" hidden><i id="mBar"></i></div>
+            <div id="mShelf" class="m-shelf" hidden></div>
+            <p id="mStatus" class="m-status"></p>
+            <div id="mActions" class="m-actions"></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- PERSONEL -->
+      <section id="tab-staff" class="screen" aria-label="Personel" hidden>
+        <div class="staff">
+          <section class="card">
+            <h2>Ürünü rafa ata</h2>
+            <p class="hint">Ürünü rafa koyduğunda etiketin barkodunu veya SKU'sunu yaz, rafı seç. Gerçek sistemde bu adım RFID el terminali veya tavan okuyucusuyla otomatik olacak.</p>
+            <label for="sSku">Ürün (SKU veya EPC)</label>
+            <input id="sSku" list="skuList" placeholder="ör. M-4003" autocomplete="off" />
+            <datalist id="skuList"></datalist>
+            <div class="row">
+              <div><label for="sZone">Reyon</label><select id="sZone"></select></div>
+              <div><label for="sShelf">Raf</label><select id="sShelf"></select></div>
+            </div>
+            <button id="sSave" class="btn primary block">Konumu kaydet</button>
+            <p id="sMsg" class="msg" role="status"></p>
+          </section>
+          <section class="card">
+            <h2>RFID okuma simülasyonu</h2>
+            <p class="hint">Tavan okuyucusunun bir etiketi başka bir rafta okumasını taklit eder.</p>
+            <div class="btn-row">
+              <button id="sSim" class="btn">Okuma simüle et</button>
+              <button id="sReset" class="btn ghost">Örnek veriye dön</button>
+            </div>
+          </section>
+          <section class="card">
+            <h2>Son hareketler</h2>
+            <ul id="log" class="log"></ul>
+          </section>
+          <section class="card">
+            <h2>Araçlar</h2>
+            <div class="tool-links">
+              <a class="tool" href="qr.html"><b>Konum QR etiketleri</b><span>Reyonlara asılacak etiketleri yazdır</span></a>
+              <a class="tool" href="models.html"><b>3D model galerisi</b><span>Kıyafet, askılık ve manken modelleri</span></a>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar" role="tablist" aria-label="Bölümler">
+      <button class="tab active" data-tab="search" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Ara</span>
+      </button>
+      <button class="tab" data-tab="map" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Harita</span>
+      </button>
+      <button class="tab" data-tab="staff" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>Personel</span>
+      </button>
+    </nav>
   </div>
 
-  <!-- NAVİGASYON (tam ekran) -->
-  <div id="navv" class="navv hidden" role="dialog" aria-modal="true" aria-label="Mağaza içi yol tarifi">
-    <div id="navMap" class="nav-map"></div>
-    <header class="nav-top">
-      <button id="nBack" class="fab" aria-label="Geri">←</button>
-      <div class="nav-title"><strong id="nTitle"></strong><span id="nSub"></span></div>
-      <span id="nFloor" class="floor-chip"></span>
-    </header>
-    <div class="nav-fabs">
-      <button id="nFollow" class="fab" aria-label="Konumuma odaklan" title="Konumuma odaklan">◎</button>
-      <button id="nShelf" class="fab" aria-label="Rafa yaklaş" title="Rafa yaklaş">🎯</button>
-      <button id="nQR" class="fab" aria-label="QR okut" title="QR okut">▣</button>
-      <button id="nPick" class="fab" aria-label="Haritada yerimi seç" title="Haritada yerimi seç">✋</button>
-      <button id="nVoice" class="fab" aria-label="Sesli yönlendirme" title="Sesli yönlendirme">🔈</button>
-    </div>
-    <div id="nToast" class="toast hidden" role="status"></div>
-    <section class="nav-card" id="nCard" aria-live="polite">
-      <div class="turn">
-        <svg id="nIcon" viewBox="0 0 48 48" aria-hidden="true"></svg>
-        <div class="turn-text"><div id="nText" class="ntext"></div><div id="nMeta" class="nmeta"></div></div>
+  <!-- ÜRÜN KARTI (alt sayfa) -->
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="sheetPanel">
+      <div class="sheet-grab" id="sheetGrab"><i></i></div>
+      <div class="p-head" id="sheetHead">
+        <div id="dThumb" class="thumb big"></div>
+        <div class="p-head-text">
+          <h2 id="dTitle"></h2>
+          <p id="dMeta" class="p-meta"></p>
+          <div class="p-price-row"><b id="dPrice"></b><span id="dBadge"></span></div>
+        </div>
+        <button id="dClose" class="icon-btn" aria-label="Kapat">✕</button>
       </div>
-      <div class="nav-progress"><i id="nBar"></i></div>
-      <p id="nStatus" class="nstatus"></p>
-      <div class="nav-actions" id="nActions"></div>
+      <div class="sheet-scroll">
+        <div class="where" id="dWhere"></div>
+        <div class="btn-col">
+          <button id="dGo" class="btn primary block go">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 19-7-4-7 4z"/></svg> Beni rafa götür
+          </button>
+          <button id="dMap" class="btn block">Haritada gör</button>
+        </div>
+        <div class="mini">
+          <div class="mini-head"><h3>Kat planı</h3><div class="mini-floors" id="dFloors"></div></div>
+          <svg id="map" class="mini-map" viewBox="0 0 400 270" role="img"></svg>
+        </div>
+        <h3>Beden ve stok</h3>
+        <div class="sizes" id="dSizes"></div>
+        <p class="seen" id="dSeen"></p>
+      </div>
     </section>
   </div>
 
   <!-- QR OKUYUCU -->
-  <div id="qr" class="qr hidden" role="dialog" aria-modal="true" aria-label="QR okut">
+  <div id="qr" class="qr" hidden role="dialog" aria-modal="true" aria-label="QR okut">
     <video id="qrVideo" playsinline muted></video>
     <div class="qr-frame"><i></i></div>
     <div class="qr-panel">
       <p id="qrMsg"></p>
-      <select id="qrList" aria-label="Konum noktası seç"></select>
-      <button id="qrClose" class="secondary">Kapat</button>
+      <label for="qrList" class="sr">Konum noktası seç</label>
+      <select id="qrList"></select>
+      <button id="qrClose" class="btn block">Kapat</button>
     </div>
   </div>
 
+  <!-- TANITIM TURU -->
+  <div id="tour" class="tour" hidden role="dialog" aria-modal="true" aria-label="Nasıl kullanılır">
+    <div class="tour-card">
+      <button id="tourSkip" class="tour-skip">Atla</button>
+      <div class="tour-track" id="tourTrack">
+        <article class="tour-slide">
+          <div class="tour-art"><div class="art-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>mom jean</span></div></div>
+          <h2>Aradığını yaz</h2>
+          <p>Ürünün adını, rengini ya da etiketteki kodu yaz. Hangi katta, hangi reyonda ve rafta olduğunu hemen görürsün.</p>
+        </article>
+        <article class="tour-slide">
+          <div class="tour-art"><div class="art-go"><span>Zemin Kat</span><span>Kadın Giyim</span><span class="hl">Raf K2</span></div><div class="art-btn">Beni rafa götür</div></div>
+          <h2>Seni rafa götürelim</h2>
+          <p>"Beni rafa götür"e dokun. Haritada mavi nokta sensin, kırmızı yol rafa kadar gider. Dönüşleri kart söyler, istersen sesli de anlatır.</p>
+        </article>
+        <article class="tour-slide">
+          <div class="tour-art"><div class="art-qr"><i></i><i></i><i></i><i></i></div></div>
+          <h2>Yerini belirle</h2>
+          <p>Reyon tabelalarındaki QR kodu okut ya da haritada durduğun yere dokun. Yürüdükçe telefonun adımlarını sayar, bir sonraki QR'da konumu tazeler.</p>
+        </article>
+        <article class="tour-slide">
+          <div class="tour-art gestures">
+            <div><span class="g-ico">☝️</span><b>Kaydır</b><small>tek parmak</small></div>
+            <div><span class="g-ico">🤏</span><b>Yakınlaştır</b><small>iki parmak</small></div>
+            <div><span class="g-ico">🔄</span><b>Döndür</b><small>iki parmakla çevir</small></div>
+            <div><span class="g-ico">👆</span><b>Rafa dokun</b><small>ürünlerini gör</small></div>
+          </div>
+          <h2>Haritayı kullan</h2>
+          <p>Çift dokununca o noktaya yaklaşır. Pusula düğmesi tüm mağazayı gösterir, 2D/3D düğmesi üstten ve açılı görünüm arasında geçer.</p>
+        </article>
+      </div>
+      <div class="tour-foot">
+        <div class="tour-dots" id="tourDots"></div>
+        <button id="tourNext" class="btn primary">İleri</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden role="status"></div>
+
   <script src="js/data.js"></script>
+  <script src="js/catalog.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/nav.js"></script>
   <script src="js/app.js"></script>

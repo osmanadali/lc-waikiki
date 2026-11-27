@@ -132,17 +132,18 @@
 
   function floorMat(dark) {
     const c = document.createElement("canvas");
-    c.width = c.height = 128;
+    // Büyük (1,2 m), düşük kontrastlı karolar: ince/sert çizgiler hareket halinde ışıldıyordu
+    c.width = c.height = 256;
     const x = c.getContext("2d");
     x.fillStyle = dark ? "#39424f" : "#eef0f2";
-    x.fillRect(0, 0, 128, 128);
-    x.strokeStyle = dark ? "#2e3641" : "#dcdfe3";
-    x.lineWidth = 2;
-    x.strokeRect(1, 1, 126, 126);
+    x.fillRect(0, 0, 256, 256);
+    x.strokeStyle = dark ? "#343d49" : "#e5e8ec";
+    x.lineWidth = 6;
+    x.strokeRect(0, 0, 256, 256);
     const tex = new T.CanvasTexture(c);
     tex.wrapS = tex.wrapT = T.RepeatWrapping;
-    tex.repeat.set(40 / 0.8, 27 / 0.8);
-    tex.anisotropy = 4;
+    tex.repeat.set(40 / 1.2, 27 / 1.2);
+    tex.anisotropy = 8;
     return new T.MeshStandardMaterial({ map: tex, roughness: 0.55 });
   }
 
@@ -189,10 +190,11 @@
    */
   function show(el, opts) {
     hide();
-    const { store, zoneById, shelfRects, target } = opts;
+    const { store, zoneById, shelfRects } = opts;
+    const target = opts.target || { zone: null, shelf: null };   // hedef olmadan da çalışır (keşif)
     const products = opts.products || [];
-    const tz = zoneById[target.zone];
-    const tf = tz.floor;                                   // hedefin katı
+    const tz = target.zone ? zoneById[target.zone] : null;
+    const tf = tz ? tz.floor : (opts.focusFloor ?? 0);     // hedefin katı
     const ff = opts.focusFloor ?? tf;                      // ayrıntılı çizilen (odak) kat
     const fill = !!opts.fill;                              // tam ekran navigasyon modu
 
@@ -205,7 +207,7 @@
     // Zayıf cihazlarda daha düşük çözünürlükle başla; kare süresine göre otomatik ayarlanır
     const lowEnd = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 2;
     let dpr = Math.min(window.devicePixelRatio || 1, lowEnd ? 1.5 : 2);
-    const renderer = new T.WebGLRenderer({ antialias: !lowEnd, alpha: false, powerPreference: "high-performance" });
+    const renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height);
     renderer.outputEncoding = T.LinearEncoding; // renkler tasarlandığı gibi (sRGB çıkışı soluklaştırıyordu)
@@ -224,7 +226,7 @@
 
     const animated = [];
     let targetShelfPos = null;
-    const spot = window.Layout && window.Layout.shelfSpot(target.zone, target.shelf);
+    const spot = tz && window.Layout && window.Layout.shelfSpot(target.zone, target.shelf);
     if (spot) {
       targetShelfPos = new T.Vector3(X(spot.rect.x + spot.rect.w / 2), Y(tf), Z(spot.rect.y + spot.rect.h / 2));
       targetShelfPos.front = Z(spot.rect.y + spot.rect.h) + 0.25;
@@ -251,7 +253,7 @@
       const slab = box(40, 0.4, 27, active ? floorMat(dark) : mat(dark ? 0x2a3442 : 0xe9edf3, op));
       slab.position.set(0, -0.2, 0);
       g.add(slab);
-      const edges = new T.LineSegments(new T.EdgesGeometry(slab.geometry),
+      const edges = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(40.04, 0.44, 27.04)),
         new T.LineBasicMaterial({ color: dark ? 0x5a6a80 : 0x9aa5b1, transparent: true, opacity: active ? 0.9 : 0.4 }));
       edges.position.copy(slab.position);
       g.add(edges);
@@ -272,8 +274,11 @@
         const cx = X(z.x + z.w / 2), cz = Z(z.y + z.h / 2);
 
         // Reyon zemini: departmanın renginde hafif bir halı (shop-in-shop)
-        const pad = box(w, 0.03, d, mat(zc, active ? (isT ? 0.34 : 0.2) : op * 0.5));
-        pad.position.set(cx, 0.015, cz);
+        // Opak, zemin rengiyle önceden karıştırılmış renk: saydam katmanlar kamera döndükçe sıra değiştirip titriyordu
+        const floorC = new T.Color(dark ? 0x39424f : 0xeef0f2);
+        const padC = floorC.clone().lerp(zc, active ? (isT ? 0.38 : 0.24) : 0.14);
+        const pad = box(w, 0.02, d, active || f.id < ff ? mat(padC, 1) : mat(padC, op * 0.5));
+        pad.position.set(cx, 0.012, cz);
         g.add(pad);
         if (!active) return;
 
@@ -304,9 +309,10 @@
             g.add(id);
 
             if (hit) {
-              const hm = mat(HL, 0.55, { emissive: HL, emissiveIntensity: 0.6 });
+              const hm = mat(HL, 0.55, { emissive: HL, emissiveIntensity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
               const hp = box(rw - 0.25, 0.04, rd - 0.25, hm);
               hp.position.set(px, 0.05, pz);
+              hp.renderOrder = 1;
               g.add(hp);
               animated.push((t) => { hm.opacity = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 4)); });
             }
@@ -318,12 +324,12 @@
           if (z.y <= 25) {
             const n = Math.floor((w - 0.4) / 1.25);
             for (let i = 0; i < n; i++)
-              MD.wallBay(g, batch, { x: X(z.x) + 0.2 + 0.625 + i * 1.25, z: -13.28, type: wallType, colors: pal, seed: zi * 13 + i, accent });
+              MD.wallBay(g, batch, { x: X(z.x) + 0.2 + 0.625 + i * 1.25, z: -13.2, type: wallType, colors: pal, seed: zi * 13 + i, accent });
           }
           if (z.x <= 25) {
             const n = Math.floor((d - 0.4) / 1.25);
             for (let i = 0; i < n; i++)
-              MD.wallBay(g, batch, { x: -19.78, z: Z(z.y) + 0.2 + 0.625 + i * 1.25, ry: Math.PI / 2, type: defs[1 % defs.length], colors: pal, seed: zi * 17 + i, accent });
+              MD.wallBay(g, batch, { x: -19.7, z: Z(z.y) + 0.2 + 0.625 + i * 1.25, ry: Math.PI / 2, type: defs[1 % defs.length], colors: pal, seed: zi * 17 + i, accent });
           }
           // Reyon önünde boş alan varsa manken podyumu
           const free = (z.y + z.h - lowest) * SCALE;
@@ -374,7 +380,7 @@
     // Rota (rota motorundan gelen yol; katlar arası merdiven boyunca)
     const routeGroup = new T.Group();
     scene.add(routeGroup);
-    const routeMat = new T.MeshBasicMaterial({ color: HL, transparent: true, opacity: 0.6 });
+    const routeMat = new T.MeshBasicMaterial({ color: 0xff6f90 });        // opak: saydam sıralama titremesi yok
     const dotMat = new T.MeshBasicMaterial({ color: HL });
     const dotGeo = new T.SphereGeometry(0.22, 12, 8);
     let routeCurve = null, routeLen = 1, routeDots = [];
@@ -420,6 +426,7 @@
     halo.rotation.x = -Math.PI / 2; halo.position.y = 0.22;
     const pole = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 2.2, 6), new T.MeshBasicMaterial({ color: blue, transparent: true, opacity: 0.5 }));
     pole.position.y = 1.2;
+    accRing.renderOrder = 2; beam.renderOrder = 3; halo.renderOrder = 4;
     user.add(accRing, beamPivot, rim, dot, halo, pole);
     const userTarget = new T.Vector3();
     let userHeading = null, userAcc = 2, userFloor = null, userInit = false, follow = !!opts.follow;
@@ -433,15 +440,15 @@
       userAcc = Math.max(0.6, acc || 1);
       dirty = true;
     }
-    animated.push((t) => {
+    animated.push((t, dt = 0.016) => {
       if (!user.visible) return;
-      user.position.lerp(userTarget, 0.22);
+      user.position.lerp(userTarget, 1 - Math.exp(-dt * 9));     // kare hızından bağımsız yumuşatma
       const s = userAcc; accRing.scale.set(s, s, 1);
       if (userHeading != null) {
         beamPivot.visible = true;
         const want = -userHeading * Math.PI / 180;
         let d = want - beamPivot.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
-        beamPivot.rotation.y += d * 0.25;
+        beamPivot.rotation.y += d * (1 - Math.exp(-dt * 8));
       }
       const k = (t * 0.8) % 1;
       halo.scale.set(1 + k * 1.8, 1 + k * 1.8, 1);
@@ -467,82 +474,164 @@
       ring.position.set(targetShelfPos.x, targetShelfPos.y + 0.08, targetShelfPos.front + 0.3);
       scene.add(ring);
       animated.push((t) => {
-        pin.position.y = base.y + Math.abs(Math.sin(t * 3)) * 0.7;
-        pin.rotation.y = t * 1.5;
+        pin.position.y = base.y + (0.5 + 0.5 * Math.sin(t * 2.4)) * 0.35;   // yumuşak süzülme
+        pin.rotation.y = t * 0.8;
         const s = 1 + ((t * 0.9) % 1) * 1.6;
         ring.scale.set(s, s, s);
         ring.material.opacity = 1 - ((t * 0.9) % 1);
       });
     }
 
-    // Kamera
-    const camera = new T.PerspectiveCamera(fill ? 50 : 42, width / height, 0.05, 400);
+    // ------------------------------------------------------------ Kamera
+    // Yakın/uzak sınırı dar tutulur: derinlik hassasiyeti artar, üst üste duran yüzeyler titremez.
+    const camera = new T.PerspectiveCamera(fill ? 50 : 42, width / height, 0.4, 260);
     const focusY = Y(ff);
     const look = new T.Vector3(0, focusY, 1);
-    // Dikey (telefon) ekranda mağazanın tamamı sığsın diye kamera uzaklaşır
+    let tilted = true;
     const overviewPos = () => {
       const [w, h] = sizeOf(), k = fill ? Math.min(2.6, Math.max(1, 0.85 / (w / h))) : 1;
-      return new T.Vector3(-4 * k, focusY + (fill ? 24 : 25) * k, (fill ? 20 : 28) * k);
+      return tilted ? new T.Vector3(-4 * k, focusY + 24 * k, 20 * k) : new T.Vector3(0, focusY + 36 * k, 3 * k);
     };
     camera.position.copy(overviewPos());
     const controls = new T.OrbitControls(camera, renderer.domElement);
     controls.target.copy(look);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.12;
-    controls.maxPolarAngle = Math.PI * 0.47;
-    controls.minDistance = 4;
-    controls.maxDistance = 80;
-    controls.autoRotate = !fill && !opts.path;
-    controls.autoRotateSpeed = 0.6;
-    let interacting = false, lastInteract = 0, dirty = true;
-    controls.addEventListener("start", () => { interacting = true; controls.autoRotate = false; follow = false; onFollow && onFollow(false); });
+    controls.dampingFactor = 0.14;
+    controls.screenSpacePanning = false;          // kaydırma zemin düzleminde kalır
+    controls.minPolarAngle = 0.04;
+    controls.maxPolarAngle = Math.PI * 0.42;
+    controls.minDistance = 3;
+    controls.maxDistance = 70;
+    controls.rotateSpeed = 0.55;
+    // Harita uygulaması gibi: tek parmak kaydır · iki parmak sıkıştır (yakınlaştır) · iki parmak çevir (döndür, aşağıda)
+    controls.touches = { ONE: T.TOUCH.PAN, TWO: T.TOUCH.DOLLY_PAN };
+    controls.mouseButtons = { LEFT: T.MOUSE.PAN, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.ROTATE };
+    controls.autoRotate = false;
+    let interacting = false, lastInteract = performance.now(), dirty = true, viewCb = null, lastAz = 99;
+    let pickCb = null, tapCb = null, onFollow = null;
+    const stopFollow = () => { if (follow) { follow = false; onFollow && onFollow(false); } };
+    controls.addEventListener("start", () => { interacting = true; stopFollow(); });
     controls.addEventListener("end", () => { interacting = false; lastInteract = performance.now(); });
-    controls.addEventListener("change", () => { dirty = true; });
-    renderer.domElement.addEventListener("wheel", () => { controls.autoRotate = false; lastInteract = performance.now(); }, { passive: true });
+    controls.addEventListener("change", () => { clampTarget(); dirty = true; });
+    renderer.domElement.addEventListener("wheel", () => { lastInteract = performance.now(); }, { passive: true });
+    renderer.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
 
-    // Haritaya dokunarak konum seçme
-    let pickCb = null, onFollow = null, down = null;
+    // Kamera mağazanın dışına kaymasın
+    function clampTarget() {
+      const t = controls.target;
+      const nx = Math.max(-20, Math.min(20, t.x)), nz = Math.max(-13.5, Math.min(13.5, t.z));
+      const dx = nx - t.x, dz = nz - t.z;
+      if (dx || dz) { t.x = nx; t.z = nz; camera.position.x += dx; camera.position.z += dz; }
+    }
+
+    // İki parmakla çevirerek döndürme (twist)
+    const UP = new T.Vector3(0, 1, 0);
+    let twist = null;
+    const tAngle = (ts) => Math.atan2(ts[1].clientY - ts[0].clientY, ts[1].clientX - ts[0].clientX);
+    renderer.domElement.addEventListener("touchstart", (e) => { if (e.touches.length === 2) twist = tAngle(e.touches); }, { passive: true });
+    renderer.domElement.addEventListener("touchmove", (e) => {
+      if (e.touches.length !== 2 || twist == null) return;
+      const a = tAngle(e.touches);
+      let d = a - twist; d = Math.atan2(Math.sin(d), Math.cos(d));
+      twist = a;
+      if (Math.abs(d) < 0.002) return;
+      const off = camera.position.clone().sub(controls.target).applyAxisAngle(UP, -d);
+      camera.position.copy(controls.target).add(off);
+      lastInteract = performance.now(); dirty = true;
+    }, { passive: true });
+    renderer.domElement.addEventListener("touchend", (e) => { if (e.touches.length < 2) twist = null; }, { passive: true });
+
+    // Dokunma: tek dokunuş = seç / konum işaretle, çift dokunuş = oraya yakınlaş
     const ray = new T.Raycaster(), ndc = new T.Vector2();
-    renderer.domElement.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    function floorPoint(cx, cy) {
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const hit = new T.Vector3();
+      if (!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -focusY), hit)) return null;
+      const px = hit.x / SCALE + CX, py = hit.z / SCALE + CZ;
+      if (px < 0 || py < 0 || px > 400 || py > 270) return null;
+      return { floor: ff, x: px, y: py, v: hit };
+    }
+    let down = null, multi = false, lastTap = null, tapTimer = 0;
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      if (!e.isPrimary) { multi = true; return; }
+      multi = false;
+      down = { x: e.clientX, y: e.clientY, t: performance.now() };
+    });
     renderer.domElement.addEventListener("pointerup", (e) => {
-      if (!pickCb || !down) return;
+      if (!e.isPrimary || !down || multi) { down = null; return; }
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
       down = null;
-      if (moved > 8 || dt > 600) return;
-      const r = renderer.domElement.getBoundingClientRect();
-      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-      ray.setFromCamera(ndc, camera);
-      const plane = new T.Plane(new T.Vector3(0, 1, 0), -focusY), hit = new T.Vector3();
-      if (!ray.ray.intersectPlane(plane, hit)) return;
-      const px = hit.x / SCALE + CX, py = hit.z / SCALE + CZ;
-      if (px < 0 || py < 0 || px > 400 || py > 270) return;
-      pickCb({ floor: ff, x: px, y: py });
+      if (moved > 10 || dt > 500) return;
+      const pt = floorPoint(e.clientX, e.clientY);
+      const now = performance.now();
+      if (lastTap && now - lastTap.t < 330 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
+        clearTimeout(tapTimer); lastTap = null;
+        if (pt) {                                         // çift dokunuş: yarı mesafeye yakınlaş
+          stopFollow();
+          const off = camera.position.clone().sub(controls.target).multiplyScalar(0.5);
+          if (off.length() < controls.minDistance) off.setLength(controls.minDistance);
+          flyTo(pt.v.clone().add(off), pt.v.clone(), 0.45);
+        }
+        return;
+      }
+      lastTap = { x: e.clientX, y: e.clientY, t: now };
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => {
+        lastTap = null;
+        if (!pt) return;
+        const p = { floor: pt.floor, x: pt.x, y: pt.y };
+        if (pickCb) pickCb(p); else if (tapCb) tapCb(p);
+      }, 250);
     });
 
     // Animasyonlu kamera geçişi
     let fly = null;
     function flyTo(pos, tgt, dur = 0.9) {
       fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos, t1: tgt, start: clock.getElapsedTime(), dur };
-      controls.autoRotate = false;
+    }
+    function setTilt(on) {
+      tilted = on;
+      const sph = new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+      sph.phi = on ? 0.95 : 0.06;
+      flyTo(new T.Vector3().setFromSpherical(sph).add(controls.target), controls.target.clone(), 0.6);
+    }
+
+    // Seçili raf vurgusu (mavi çerçeve)
+    const selMat = new T.MeshBasicMaterial({ color: 0x2f6fed, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    let selMesh = null;
+    function select(rect) {
+      if (selMesh) { scene.remove(selMesh); selMesh.geometry.dispose(); selMesh = null; }
+      if (rect) {
+        const w = rect.w * SCALE, d = rect.h * SCALE, b = 0.14;
+        const sh = new T.Shape(); sh.moveTo(-w / 2, -d / 2); sh.lineTo(w / 2, -d / 2); sh.lineTo(w / 2, d / 2); sh.lineTo(-w / 2, d / 2); sh.closePath();
+        const hole = new T.Path(); hole.moveTo(-w / 2 + b, -d / 2 + b); hole.lineTo(-w / 2 + b, d / 2 - b); hole.lineTo(w / 2 - b, d / 2 - b); hole.lineTo(w / 2 - b, -d / 2 + b); hole.closePath();
+        sh.holes.push(hole);
+        selMesh = new T.Mesh(new T.ShapeGeometry(sh), selMat);
+        selMesh.rotation.x = -Math.PI / 2;
+        selMesh.position.set(X(rect.x + rect.w / 2), Y(ff) + 0.06, Z(rect.y + rect.h / 2));
+        scene.add(selMesh);
+      }
+      dirty = true;
     }
 
     setRoute(opts.path);
 
-    // Çizim döngüsü — pil dostu:
-    //  • etkileşim/geçiş/takip varken 60 fps, boşta 30 fps, sekme gizliyken hiç
-    //  • kare süresi uzarsa çözünürlük kademeli düşer (adaptif DPR)
+    // ------------------------------------------------------------ Çizim döngüsü (pil dostu)
+    //  • etkileşim / geçiş / takip varken 60 fps, boşta 30 fps, sekme gizliyken hiç
+    //  • kare süresi uzun kalırsa çözünürlük kademeli düşer; geri yükseltilmez (titreme yapmasın)
     const clock = new T.Clock();
-    let raf = 0, lastRender = 0, slow = 0, fast = 0;
+    let raf = 0, lastRender = 0, slow = 0, prevT = 0;
     const tmp = new T.Vector3();
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
       if (document.hidden) return;
-      const t = clock.getElapsedTime();
-      const busy = interacting || fly || controls.autoRotate || (follow && user.visible) || now - lastInteract < 800;
-      const minGap = busy ? 0 : 1000 / 30;
-      if (now - lastRender < minGap - 1) return;
+      const busy = interacting || fly || twist != null || (follow && user.visible) || now - lastInteract < 900;
+      if (!busy && now - lastRender < 1000 / 30 - 1) return;
       const frame = now - lastRender;
       lastRender = now;
+      const t = clock.getElapsedTime(), dt = Math.min(0.1, t - prevT); prevT = t;
       if (fly) {
         let k = Math.min((t - fly.start) / fly.dur, 1);
         k = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
@@ -550,17 +639,18 @@
         controls.target.lerpVectors(fly.t0, fly.t1, k);
         if (k >= 1) fly = null;
       } else if (follow && user.visible) {
-        tmp.copy(user.position).sub(controls.target).multiplyScalar(0.12);
+        tmp.copy(user.position).sub(controls.target).multiplyScalar(1 - Math.exp(-dt * 5));
+        tmp.y = 0;
         controls.target.add(tmp); camera.position.add(tmp);
       }
-      animated.forEach((fn) => fn(t));
+      animated.forEach((fn) => fn(t, dt));
       controls.update();
       renderer.render(scene, camera);
       dirty = false;
+      if (viewCb) { const az = controls.getAzimuthalAngle(); if (Math.abs(az - lastAz) > 0.005) { lastAz = az; viewCb(az, controls.getPolarAngle()); } }
       if (busy && frame < 200) {
-        if (frame > 26) { slow++; fast = 0; } else if (frame < 18) { fast++; slow = Math.max(0, slow - 1); }
-        if (slow > 45 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); slow = 0; }
-        else if (fast > 240 && dpr < Math.min(window.devicePixelRatio || 1, 2)) { dpr = Math.min(dpr + 0.25, 2); renderer.setPixelRatio(dpr); fast = 0; }
+        if (frame > 28) slow++; else slow = Math.max(0, slow - 2);
+        if (slow > 60 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); slow = 0; }
       }
     };
     raf = requestAnimationFrame(loop);
@@ -577,29 +667,41 @@
 
     ctx = {
       renderer, scene, controls, ro, raf: () => raf,
-      setRoute, setUser,
+      setRoute, setUser, select,
       focusFloor: ff,
       onPick(cb) { pickCb = cb; renderer.domElement.style.cursor = cb ? "crosshair" : ""; },
+      onTap(cb) { tapCb = cb; },
+      onView(cb) { viewCb = cb; lastAz = 99; },
       onFollowChange(cb) { onFollow = cb; },
+      setTilt, tilted: () => tilted,
       follow(on) {
         follow = on;
         if (on && user.visible) {
-          const tgt = user.position.clone();
-          flyTo(new T.Vector3(tgt.x - 3, tgt.y + 14, tgt.z + 12), tgt, 0.8);
+          const tgt = userTarget.clone();
+          const off = camera.position.clone().sub(controls.target);
+          off.setLength(Math.min(off.length(), 20));
+          flyTo(tgt.clone().add(off), tgt, 0.7);
         }
       },
       focusShelf() {
         if (!targetShelfPos) return;
-        follow = false; onFollow && onFollow(false);
+        stopFollow();
         const tgt = new T.Vector3(targetShelfPos.x, targetShelfPos.y + 1.0, targetShelfPos.z);
-        flyTo(new T.Vector3(tgt.x - 2.2, tgt.y + 3.4, tgt.z + 6), tgt);
+        flyTo(new T.Vector3(tgt.x - 2.2, tgt.y + 4, tgt.z + 6.5), tgt);
+      },
+      focusPoint(p, dist = 14) {
+        stopFollow();
+        const tgt = new T.Vector3(X(p.x), Y(p.floor ?? ff), Z(p.y));
+        const off = camera.position.clone().sub(controls.target).setLength(dist);
+        flyTo(tgt.clone().add(off), tgt, 0.7);
       },
       overview() {
-        follow = false; onFollow && onFollow(false);
+        stopFollow();
         flyTo(overviewPos(), look.clone());
       },
       info: () => ({ dpr, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
-      cancel() { cancelAnimationFrame(raf); }
+      debug: () => ({ dist: +camera.position.distanceTo(controls.target).toFixed(2), az: +controls.getAzimuthalAngle().toFixed(3), tx: +controls.target.x.toFixed(2), tz: +controls.target.z.toFixed(2) }),
+      cancel() { cancelAnimationFrame(raf); clearTimeout(tapTimer); }
     };
   }
 
@@ -628,9 +730,16 @@
     setUser: (p, h, a) => ctx && ctx.setUser(p, h, a),
     follow: (on) => ctx && ctx.follow(on),
     onPick: (cb) => ctx && ctx.onPick(cb),
+    onTap: (cb) => ctx && ctx.onTap(cb),
+    onView: (cb) => ctx && ctx.onView(cb),
+    select: (r) => ctx && ctx.select(r),
+    setTilt: (on) => ctx && ctx.setTilt(on),
+    tilted: () => !!(ctx && ctx.tilted()),
+    focusPoint: (p, d) => ctx && ctx.focusPoint(p, d),
     onFollowChange: (cb) => ctx && ctx.onFollowChange(cb),
     focusFloor: () => ctx && ctx.focusFloor,
     active: () => !!ctx,
-    info: () => ctx && ctx.info()
+    info: () => ctx && ctx.info(),
+    debug: () => ctx && ctx.debug()
   };
 })();

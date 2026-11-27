@@ -9,41 +9,8 @@
   const T = window.THREE;
   const merge = (gs) => T.BufferGeometryUtils.mergeBufferGeometries(gs.map((g) => (g.index ? g.toNonIndexed() : g)));
 
-  // ---------------------------------------------------------------- Renkler
-  const COLORS = {
-    "Beyaz": 0xf2f2ee, "Siyah": 0x22242a, "Gri": 0x8d939c, "Antrasit": 0x3f444c,
-    "Lacivert": 0x1f2d55, "Mavi": 0x4f86c6, "Açık Mavi": 0x9cc3e4, "Koyu Mavi": 0x2c4a77,
-    "Bej": 0xd9c7a7, "Camel": 0xb98a55, "Kahve": 0x6b4a33, "Haki": 0x7c7a52,
-    "Pembe": 0xf2a7bf, "Sarı": 0xf3d36b, "Mint": 0xa8dcc8, "Kırmızı": 0xc8423d, "Yeşil": 0x4f8a5b
-  };
-  const PALETTES = {
-    "Z-KAD": [0xf2f2ee, 0xd9c7a7, 0xe9b9c2, 0x1f2d55, 0xb98a55, 0x9cc3e4, 0x22242a, 0xc8423d],
-    "Z-ERK": [0x1f2d55, 0x8d939c, 0x3f444c, 0x7c7a52, 0xf2f2ee, 0x4f86c6, 0x22242a, 0x6b4a33],
-    "Z-COC": [0xf2a7bf, 0x6fc3e8, 0xf3d36b, 0x7fc97f, 0xff8a5b, 0x8d939c, 0xb59cf0],
-    "Z-BEB": [0xf6f1e4, 0xf9d9e3, 0xd6ecf7, 0xfbeeb8, 0xd8f0dc],
-    "Z-AYK": [0xf2f2ee, 0x22242a, 0x6b4a33, 0xb98a55, 0x8d939c],
-    "Z-AKS": [0x22242a, 0x6b4a33, 0xd9c7a7, 0xc8423d, 0x8d939c],
-    "Z-EV":  [0xf2f2ee, 0xa8dcc8, 0x8d939c, 0xd9c7a7, 0xf3d36b]
-  };
-  const colorOf = (name) => COLORS[name] ?? 0x8d939c;
-
-  // ---------------------------------------------------------------- Kıyafet tipleri
-  // Ürün adından kıyafet tipini çıkarır (Türkçe anahtar kelimeler).
-  function typeOf(name = "", cat = "") {
-    const n = name.toLocaleLowerCase("tr");
-    if (/zıbın|tulum/.test(n)) return "onesie";
-    if (/sneaker|bot|ayakkabı/.test(n)) return /bot/.test(n) ? "boot" : "shoe";
-    if (/çanta/.test(n)) return "bag";
-    if (/bere|kemer|nevresim|havlu/.test(n)) return "fold";
-    if (/elbise/.test(n)) return "dress";
-    if (/kaban|mont/.test(n)) return cat === "Çocuk" ? "kidsCoat" : "coat";
-    if (/jean|pantolon/.test(n)) return "pants";
-    if (/eşofman/.test(n)) return "kidsSet";
-    if (/gömlek/.test(n)) return "shirt";
-    if (/kazak|sweatshirt|hırka/.test(n)) return "sweater";
-    if (/tişört|polo|tshirt/.test(n)) return cat === "Çocuk" ? "kidsTee" : "tee";
-    return "tee";
-  }
+  // Renkler, paletler ve kıyafet tipleri ortak katalogdan (js/catalog.js)
+  const { COLORS, PALETTES, colorOf, typeOf, SIL, HANG } = window.Catalog;
 
   // Yarım siluet (sağ taraf, üst ortadan başlayıp alta) → simetrik tam siluet
   function symShape(half, s = 1) {
@@ -58,20 +25,6 @@
     return sh;
   }
 
-  const SIL = {
-    tee:     [[0, -0.07], [0.08, 0], [0.17, -0.03], [0.30, -0.17], [0.24, -0.25], [0.18, -0.20], [0.19, -0.66], [0, -0.67]],
-    shirt:   [[0, -0.09], [0.06, 0], [0.18, -0.03], [0.27, -0.30], [0.31, -0.62], [0.25, -0.63], [0.20, -0.28], [0.20, -0.74], [0, -0.78]],
-    sweater: [[0, -0.07], [0.09, 0], [0.21, -0.04], [0.31, -0.30], [0.34, -0.60], [0.27, -0.62], [0.22, -0.30], [0.22, -0.62], [0, -0.63]],
-    coat:    [[0, -0.14], [0.09, 0], [0.23, -0.04], [0.32, -0.30], [0.35, -0.82], [0.27, -0.83], [0.24, -0.35], [0.26, -1.00], [0, -1.00]],
-    dress:   [[0, -0.10], [0.07, 0], [0.14, -0.03], [0.20, -0.12], [0.15, -0.17], [0.14, -0.36], [0.31, -1.05], [0, -1.08]],
-    pants:   [[0, 0], [0.20, 0], [0.23, -0.28], [0.21, -1.00], [0.04, -1.00], [0, -0.30]],
-    onesie:  [[0, -0.04], [0.05, 0], [0.11, -0.02], [0.18, -0.09], [0.14, -0.14], [0.11, -0.11], [0.11, -0.32], [0.09, -0.40], [0.02, -0.40], [0, -0.35]]
-  };
-  const HANG = {               // [siluet, ölçek]
-    tee: ["tee", 1], shirt: ["shirt", 1], sweater: ["sweater", 1], coat: ["coat", 1],
-    dress: ["dress", 1], pants: ["pants", 1], onesie: ["onesie", 1],
-    kidsTee: ["tee", 0.68], kidsSet: ["sweater", 0.68], kidsCoat: ["coat", 0.7]
-  };
   const isHanging = (t) => t in HANG;
   const garmentLength = (t) => {
     const [sil, s] = HANG[t];

@@ -17,6 +17,16 @@ python3 -m http.server 8000
 
 Mağazada müşteriye açmak için: her reyona / girişe **QR kod** asılır, QR bu sayfayı açar (uygulama indirmek gerekmez).
 
+## Uygulama düzeni (mobil)
+
+- **Alt sekmeler:** Ara · Harita · Personel. Üst barda "?" tanıtım turunu yeniden açar.
+- **Ara:** ürün adı/renk/kodla arama, kategori çipleri, son bakılanlar, ürün görseli (kıyafet tipi ve renginde çizim), stok rozeti.
+- **Ürün kartı (alt sayfa):** kat/reyon/raf, "Beni rafa götür", "Haritada gör", rotalı kat planı, beden stoğu. Tutamaçtan aşağı çekince ya da telefonun geri tuşuyla kapanır.
+- **Harita:** tam ekran 3D. Kat seçici, pusula (dokununca tüm mağaza), 2D/3D görünüm, konumuma odaklan, rotada sesli yönlendirme. Alt kart tutamaçtan çekilerek küçültülür/büyütülür.
+  - **Parmak hareketleri:** tek parmak kaydır · iki parmak sıkıştır (yakınlaştır) · iki parmakla çevir (döndür) · çift dokun (o noktaya yaklaş) · rafa dokun (o raftaki ürünler, "Buraya git"). Masaüstünde: sol tık kaydır, sağ tık döndür, tekerlek yakınlaştır.
+- **Tanıtım turu:** ilk açılışta 4 adımlık kısa anlatım (kaydırılabilir), haritayı ilk açışta parmak hareketleri ipucu.
+- **Görüntü kararlılığı:** derinlik hassasiyeti için kamera yakın/uzak sınırı daraltıldı, saydam katmanlar opak yapıldı ya da sabit çizim sırası verildi, duvar üniteleri duvardan ayrıldı, kenar yumuşatma her cihazda açık, çözünürlük yalnızca düşer (inip çıkmaz), hareketler kare hızından bağımsız.
+
 ## Prototipte neler var
 
 - **3D mağaza görünümü (varsayılan):** Katlar üst üste 3D olarak çizilir. Raflar gerçek kutular, hedef raf kırmızı parlar ve üstünde zıplayan bir işaret durur. Girişten (gerekirse merdivenden yukarı) rafa kadar hareketli bir rota çizilir. Parmakla döndürülür / yakınlaştırılır; "Rafa yaklaş" ve "Tüm mağaza" düğmeleri kamerayı uçurur. WebGL olmayan cihazlarda otomatik 2D plana düşer.
@@ -64,6 +74,7 @@ Kıyafetteki beyaz, mıknatıslı alarm etiketi (**EAS hard tag**) kasada sökü
 - `index.html`: arayüz iskeleti (müşteri + personel modları, ürün detay paneli)
 - `css/style.css`: mobil öncelikli stil, karanlık mod
 - `js/data.js`: örnek mağaza planı, raflar, ürünler (**gerçek veriyle değiştirilecek**)
+- `js/catalog.js`: ortak renkler, kıyafet tipleri ve siluetler (3D modeller ve ürün görselleri aynı kaynaktan)
 - `js/layout.js`: ortak mağaza yerleşimi (raflar, engeller, merdiven, QR noktaları)
 - `js/nav.js`: konum takibi (QR, adım + pusula, haritada seçim, demo) ve rota motoru (A*), yönlendirme
 - `qr.html`: yazdırılabilir konum QR etiketleri

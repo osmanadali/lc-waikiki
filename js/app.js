@@ -1,37 +1,37 @@
 (() => {
   "use strict";
 
-  const S = window.STORE;
+  const S = window.STORE, L = window.Layout, Nav = window.Nav, C = window.Catalog;
   const $ = (id) => document.getElementById(id);
-  const zoneById = {};
-  S.floors.forEach((f) => f.zones.forEach((z) => (zoneById[z.id] = { ...z, floor: f.id })));
+  const zoneById = L.zoneById;
+  const shelfRects = L.shelfRects;
   const sellZones = Object.values(zoneById).filter((z) => !z.service);
+  const floorName = (id) => S.floors.find((f) => f.id === id).name;
 
-  // ---------- Kalıcı durum (demo: tarayıcıda; gerçek sistemde sunucuda) ----------
-  const KEY = "reyonbul.v1";
-  let state = { moves: {}, log: [] };
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) state = JSON.parse(raw);
-  } catch (_) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} };
+  // ================================================================ Veri
+  const store = (key, fallback) => {
+    try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v ?? fallback; } catch (_) { return fallback; }
+  };
+  const persist = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (_) {} };
+
+  let state = store("reyonbul.v1", { moves: {}, log: [] });
+  const save = () => persist("reyonbul.v1", state);
+  let recent = store("reyonbul.recent", []);
 
   const base = Object.fromEntries(window.PRODUCTS.map((p) => [p.sku, p]));
   const seedTime = Date.now() - 1000 * 60 * 47;
   function product(sku) {
     const p = base[sku];
     const m = state.moves[sku];
-    return m ? { ...p, zone: m.zone, shelf: m.shelf, seen: m.at, src: m.src }
-             : { ...p, seen: seedTime, src: "Sayım (örnek)" };
+    return m ? { ...p, zone: m.zone, shelf: m.shelf, seen: m.at, src: m.src } : { ...p, seen: seedTime, src: "Sayım (örnek)" };
   }
   const all = () => window.PRODUCTS.map((p) => product(p.sku));
 
-  // ---------- Yardımcılar ----------
-  const norm = (s) => s.toLocaleLowerCase("tr")
-    .replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i")
-    .replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u");
+  // ================================================================ Yardımcılar
+  const norm = (s) => s.toLocaleLowerCase("tr").replace(/ç/g, "c").replace(/ğ/g, "g").replace(/ı/g, "i").replace(/ö/g, "o").replace(/ş/g, "s").replace(/ü/g, "u");
   const total = (p) => Object.values(p.stock).reduce((a, b) => a + b, 0);
   const tl = (n) => n.toLocaleString("tr-TR", { style: "currency", currency: "TRY" });
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ago = (t) => {
     const m = Math.round((Date.now() - t) / 60000);
     if (m < 1) return "az önce";
@@ -39,116 +39,252 @@
     const h = Math.round(m / 60);
     return h < 24 ? `${h} sa önce` : new Date(t).toLocaleString("tr-TR");
   };
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  function stockBadge(p) {
+  function badge(p) {
     const t = total(p);
     if (t === 0) return '<span class="badge out">Tükendi</span>';
     if (t <= 4) return `<span class="badge low">Son ${t}</span>`;
     return '<span class="badge ok">Stokta</span>';
   }
-  const floorName = (id) => S.floors.find((f) => f.id === id).name;
-
-  // ---------- Mod geçişi ----------
-  document.querySelectorAll(".mode-btn").forEach((b) => b.addEventListener("click", () => {
-    document.querySelectorAll(".mode-btn").forEach((x) => {
-      x.classList.toggle("active", x === b);
-      x.setAttribute("aria-selected", x === b);
+  const thumb = (p, cls = "") => `<div class="thumb ${cls}">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}</div>`;
+  const swatch = (p) => `<i class="swatch" style="background:${C.hex(C.colorOf(p.color))}"></i>`;
+  const buzz = (ms = 10) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
+  function spotOf(p) {
+    const s = L.shelfSpot(p.zone, p.shelf);
+    return s && { floor: s.floor, x: s.x, y: s.y, label: `${s.zone.name} · Raf ${p.shelf}` };
+  }
+  function nearestPlace(pos) {
+    let best = null, bd = 1e9;
+    L.ANCHORS.forEach((a) => {
+      if (a.floor !== pos.floor) return;
+      const d = Math.hypot(a.x - pos.x, a.y - pos.y);
+      if (d < bd) { bd = d; best = a; }
     });
-    $("customer").classList.toggle("hidden", b.dataset.mode !== "customer");
-    $("staff").classList.toggle("hidden", b.dataset.mode !== "staff");
-    if (b.dataset.mode === "customer") renderResults(); else renderLog();
-  }));
+    return best ? best.label : floorName(pos.floor);
+  }
 
-  // ---------- Müşteri: arama ----------
+  let toastT = 0;
+  function toast(msg, ms = 2600) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.toggle("top", currentTab === "map");
+    t.hidden = false;
+    clearTimeout(toastT);
+    toastT = setTimeout(() => (t.hidden = true), ms);
+  }
+
+  // ================================================================ Geri tuşu
+  // Açık katmanlar (ürün kartı, rota, QR, tur) bir yığında tutulur. Geçmişe yalnızca bir "koruma" kaydı eklenir;
+  // telefonun geri tuşu en üstteki katmanı kapatır. Uygulama kendisi hiç history.back() çağırmaz,
+  // böylece hızlı aç/kapa yarışlarında sayfadan çıkılmaz.
+  const layers = [];
+  let armed = false;
+  function arm() { if (armed) return; try { history.pushState({ reyonbul: 1 }, ""); armed = true; } catch (_) {} }
+  function pushLayer(name, close) { layers.push({ name, close }); arm(); }
+  function popLayer(name) {
+    const i = layers.map((l) => l.name).lastIndexOf(name);
+    if (i >= 0) layers.splice(i, 1);
+  }
+  window.addEventListener("popstate", () => {
+    armed = false;
+    const l = layers.pop();
+    if (l) l.close(true);
+    if (layers.length) arm();
+  });
+
+  // ================================================================ Sekmeler
+  let currentTab = "search";
+  function setTab(name) {
+    if (name === currentTab) return;
+    currentTab = name;
+    document.querySelectorAll(".tab").forEach((b) => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on);
+    });
+    ["search", "map", "staff"].forEach((t) => ($("tab-" + t).hidden = t !== name));
+    if (name === "map") enterMap(); else leaveMap();
+    if (name === "staff") renderLog();
+  }
+  document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { buzz(); setTab(b.dataset.tab); }));
   $("storeName").textContent = S.name;
+
+  // ================================================================ ARA
   const cats = ["Tümü", ...new Set(window.PRODUCTS.map((p) => p.cat))];
   let cat = "Tümü";
-  $("chips").innerHTML = cats.map((c) => `<button class="chip${c === cat ? " active" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  $("chips").innerHTML = cats.map((c) => `<button class="chip${c === cat ? " active" : ""}" data-c="${esc(c)}" role="tab">${esc(c)}</button>`).join("");
   $("chips").addEventListener("click", (e) => {
     const b = e.target.closest(".chip");
     if (!b) return;
     cat = b.dataset.c;
-    document.querySelectorAll(".chip").forEach((x) => x.classList.toggle("active", x === b));
+    document.querySelectorAll("#chips .chip").forEach((x) => x.classList.toggle("active", x === b));
     renderResults();
   });
   $("q").addEventListener("input", renderResults);
+  $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+  $("qClear").addEventListener("click", () => { $("q").value = ""; renderResults(); $("q").focus(); });
 
+  function itemHTML(p) {
+    const z = zoneById[p.zone];
+    return `<li class="item" data-sku="${p.sku}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${esc(floorName(z.floor))}, ${esc(z.name)}, raf ${esc(p.shelf)}">
+      ${thumb(p)}
+      <h3>${esc(p.name)}</h3><span class="price">${tl(p.price)}</span>
+      <span class="sub">${esc(p.color)} · ${p.sku}</span>${badge(p)}
+      <span class="loc"><i class="dot" style="background:${z.color}"></i><span>${floorName(z.floor)} · ${esc(z.name)} · Raf ${esc(p.shelf)}</span></span>
+    </li>`;
+  }
   function renderResults() {
-    const terms = norm($("q").value.trim()).split(/\s+/).filter(Boolean);
+    const raw = $("q").value.trim();
+    $("qClear").hidden = !raw;
+    const terms = norm(raw).split(/\s+/).filter(Boolean);
     const list = all().filter((p) => {
       if (cat !== "Tümü" && p.cat !== cat) return false;
       const hay = norm(`${p.name} ${p.sku} ${p.cat} ${p.color} ${zoneById[p.zone].name}`);
       return terms.every((t) => hay.includes(t));
     });
+    const showRecent = !raw && cat === "Tümü" && recent.length > 0;
+    $("recentWrap").hidden = !showRecent;
+    if (showRecent) {
+      $("recent").innerHTML = recent.filter((s) => base[s]).map((s) => {
+        const p = product(s);
+        return `<button class="recent-item" data-sku="${s}">${thumb(p)}<b>${esc(p.name)}</b><small>${esc(zoneById[p.zone].name)} · ${p.shelf}</small></button>`;
+      }).join("");
+    }
+    $("listTitle").textContent = raw ? "Sonuçlar" : cat === "Tümü" ? "Tüm ürünler" : cat;
     $("count").textContent = `${list.length} ürün`;
-    $("results").innerHTML = list.map((p) => {
-      const z = zoneById[p.zone];
-      return `<li class="item" data-sku="${p.sku}" tabindex="0">
-        <h3>${esc(p.name)}</h3><span class="price">${tl(p.price)}</span>
-        <span class="sub">${esc(p.color)} · ${p.sku}</span>${stockBadge(p)}
-        <span class="loc"><i class="dot" style="background:${z.color}"></i>${floorName(z.floor)} · ${esc(z.name)} · Raf ${esc(p.shelf)}</span>
-      </li>`;
-    }).join("") || '<li class="hint">Sonuç yok. Farklı bir kelime deneyin.</li>';
+    $("results").innerHTML = list.length ? list.map(itemHTML).join("") :
+      `<li class="empty"><b>"${esc(raw)}" için sonuç yok</b>Farklı bir kelime dene ya da şunlardan birine bak:
+        <div class="chips">${["jean", "mont", "elbise", "sneaker", "bebek"].map((w) => `<button class="chip" data-w="${w}">${w}</button>`).join("")}</div></li>`;
   }
   $("results").addEventListener("click", (e) => {
+    const w = e.target.closest("[data-w]");
+    if (w) { $("q").value = w.dataset.w; cat = "Tümü"; document.querySelectorAll("#chips .chip").forEach((x, i) => x.classList.toggle("active", i === 0)); renderResults(); return; }
     const li = e.target.closest(".item");
-    if (li) openDetail(li.dataset.sku);
+    if (li) openSheet(li.dataset.sku);
   });
   $("results").addEventListener("keydown", (e) => {
     const li = e.target.closest(".item");
-    if (li && e.key === "Enter") openDetail(li.dataset.sku);
+    if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSheet(li.dataset.sku); }
   });
+  $("recent").addEventListener("click", (e) => { const b = e.target.closest("[data-sku]"); if (b) openSheet(b.dataset.sku); });
 
-  // ---------- Detay + harita ----------
-  let current = null;
-  function openDetail(sku) {
+  // ================================================================ ÜRÜN KARTI (alt sayfa)
+  let current = null, sheetFloor = 0;
+  function openSheet(sku) {
+    buzz();
     const p = product(sku);
     const z = zoneById[p.zone];
     current = p;
+    recent = [sku, ...recent.filter((s) => s !== sku)].slice(0, 8);
+    persist("reyonbul.recent", recent);
+    $("dThumb").innerHTML = C.garmentSVG(C.typeOf(p.name, p.cat), p.color);
     $("dTitle").textContent = p.name;
-    $("dMeta").textContent = `${p.color} · ${p.sku} · ${tl(p.price)}`;
+    $("dMeta").innerHTML = `${swatch(p)}${esc(p.color)} · ${p.sku}`;
+    $("dPrice").textContent = tl(p.price);
+    $("dBadge").innerHTML = badge(p);
     $("dWhere").innerHTML = `
       <div><small>Kat</small><strong>${floorName(z.floor)}</strong></div>
       <div><small>Reyon</small><strong>${esc(z.name)}</strong></div>
       <div><small>Raf</small><strong>${esc(p.shelf)}</strong></div>`;
-    $("dSizes").innerHTML = Object.entries(p.stock).map(([s, n]) =>
-      `<div class="size${n === 0 ? " zero" : ""}"><b>${esc(s)}</b>${n} adet</div>`).join("");
-    $("dSeen").textContent = `Konum son doğrulama: ${ago(p.seen)} · Kaynak: ${p.src}`;
-    $("dFloors").innerHTML = S.floors.map((f) =>
-      `<button data-f="${f.id}">${f.name}${f.id === z.floor ? " ●" : ""}</button>`).join("");
-    drawFloor(z.floor);
-    $("sheet").classList.remove("hidden");
-    document.body.style.overflow = "hidden";
-    setView(view);
+    $("dSizes").innerHTML = Object.entries(p.stock).map(([s, n]) => `<div class="size${n === 0 ? " zero" : ""}"><b>${esc(s)}</b>${n} adet</div>`).join("");
+    $("dSeen").textContent = `Raf bilgisi son doğrulama: ${ago(p.seen)} · ${p.src}`;
+    $("dFloors").innerHTML = S.floors.map((f) => `<button data-f="${f.id}">${f.name}</button>`).join("");
+    sheetFloor = z.floor;
+    drawMini(sheetFloor);
+    const wasOpen = !$("sheet").hidden;
+    $("sheet").hidden = false;
+    $("sheetPanel").style.transform = "";
+    document.querySelector(".sheet-scroll").scrollTop = 0;
+    if (!wasOpen) pushLayer("sheet", () => closeSheet(true));
+    renderResults();
   }
-  function closeDetail() {
-    if (window.Map3D) window.Map3D.hide();
-    $("sheet").classList.add("hidden");
-    document.body.style.overflow = "";
+  function closeSheet(viaBack) {
+    if ($("sheet").hidden) return;
+    const panel = $("sheetPanel");
+    panel.classList.add("settle");
+    panel.style.transform = "translateY(100%)";
+    setTimeout(() => { $("sheet").hidden = true; panel.classList.remove("settle"); panel.style.transform = ""; }, 200);
+    popLayer("sheet", viaBack);
   }
-  $("dClose").addEventListener("click", closeDetail);
-  $("sheet").addEventListener("click", (e) => { if (e.target.id === "sheet") closeDetail(); });
-  document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (!$("qr").classList.contains("hidden")) closeQR();
-    else if (navOpen) closeNav();
-    else closeDetail();
-  });
-  $("dFloors").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (b) drawFloor(+b.dataset.f);
+  $("dClose").addEventListener("click", () => closeSheet());
+  $("sheetBackdrop").addEventListener("click", () => closeSheet());
+  $("dFloors").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { sheetFloor = +b.dataset.f; drawMini(sheetFloor); } });
+  $("dGo").addEventListener("click", () => { if (!current) return; const p = current; closeSheet(); startRoute({ product: p, zone: p.zone, shelf: p.shelf }); });
+  $("dMap").addEventListener("click", () => {
+    if (!current) return;
+    const p = current;
+    closeSheet();
+    mapView.selected = { zone: p.zone, shelf: p.shelf };
+    mapView.manualFloor = zoneById[p.zone].floor;
+    mapView.focusSelected = true;
+    if (currentTab === "map") refreshMap(true); else setTab("map");
   });
 
-  // 3D / 2D görünüm
-  // 3D kütüphanesi (~650 KB) sayfa açılışında değil, harita ilk açıldığında yüklenir
-  const has3D = (() => {
-    try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (_) { return false; }
-  })();
-  let view = has3D ? "3d" : "2d";
-  if (!has3D) $("dView").querySelector('[data-v="3d"]').disabled = true;
+  // Aşağı çekerek kapatma (tutamaç + başlık)
+  dragY($("sheetGrab"), $("sheetPanel"), () => closeSheet());
+  dragY($("sheetHead"), $("sheetPanel"), () => closeSheet());
+  function dragY(handle, panel, onClose) {
+    let y0 = null, t0 = 0, dy = 0;
+    handle.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      y0 = e.clientY; t0 = performance.now(); dy = 0;
+      panel.classList.add("dragging");
+      try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (y0 == null) return;
+      dy = Math.max(0, e.clientY - y0);
+      panel.style.transform = dy ? `translateY(${dy}px)` : "";
+    });
+    const end = () => {
+      if (y0 == null) return;
+      panel.classList.remove("dragging");
+      const v = dy / Math.max(1, performance.now() - t0);
+      y0 = null;
+      if (dy > 120 || (dy > 40 && v > 0.6)) onClose();
+      else { panel.classList.add("settle"); panel.style.transform = ""; setTimeout(() => panel.classList.remove("settle"), 230); }
+    };
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
+  }
+
+  // Kat planı önizlemesi (2D, hızlı)
+  function drawMini(fid) {
+    const p = current;
+    const f = S.floors.find((x) => x.id === fid);
+    const tz = zoneById[p.zone];
+    let svg = `<rect x="1" y="1" width="398" height="268" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+    let target = null;
+    f.zones.forEach((z) => {
+      const isT = z.id === p.zone;
+      svg += `<g opacity="${!isT && tz.floor === fid ? 0.55 : 1}">
+        <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="8" fill="${z.color}" fill-opacity="${isT ? 0.26 : 0.13}" stroke="${z.color}" stroke-width="${isT ? 2 : 1}"/>
+        <text x="${z.x + 8}" y="${z.y + 15}" font-size="11" font-weight="700" fill="var(--ink)">${esc(z.name)}</text>`;
+      if (!z.service) shelfRects(z).forEach((r) => {
+        const hit = isT && r.id === p.shelf;
+        if (hit) target = r;
+        svg += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4" fill="${hit ? "var(--hl)" : "var(--surface)"}" stroke="${hit ? "var(--hl)" : z.color}"/>
+          <text x="${r.x + r.w / 2}" y="${r.y + r.h / 2 + 4}" font-size="10" text-anchor="middle" fill="${hit ? "#fff" : "var(--muted)"}" font-weight="${hit ? 800 : 500}">${r.id}</text>`;
+      });
+      svg += "</g>";
+    });
+    const path = Nav.route(Nav.state.pos || Nav.entrance(), spotOf(p)).filter((q) => q.floor === fid);
+    if (path.length > 1) svg += `<polyline class="route" points="${path.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" ")}" fill="none" stroke="var(--hl)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (target && fid === tz.floor) svg += `<rect class="pulse" x="${target.x - 3}" y="${target.y - 3}" width="${target.w + 6}" height="${target.h + 6}" rx="6" fill="none" stroke="var(--hl)" stroke-width="2.5"/>`;
+    const me = Nav.state.pos;
+    if (me && me.floor === fid) svg += `<circle cx="${me.x}" cy="${me.y}" r="11" fill="var(--accent)" opacity=".18"/><circle cx="${me.x}" cy="${me.y}" r="6" fill="var(--accent)" stroke="#fff" stroke-width="2"/>`;
+    else if (fid === 0) { const g = L.anchorById.GIRIS; svg += `<text x="${g.x}" y="${g.y + 10}" font-size="10.5" text-anchor="middle" fill="var(--muted)" font-weight="700">Giriş ▲</text>`; }
+    if (fid !== tz.floor) svg += `<text x="200" y="262" font-size="11.5" text-anchor="middle" fill="var(--hl)" font-weight="800">Ürün ${floorName(tz.floor)}'ta · merdivenle ${tz.floor > fid ? "çıkın" : "inin"}</text>`;
+    $("map").innerHTML = svg;
+    $("map").setAttribute("aria-label", `${f.name} kat planı. Hedef: ${tz.name}, raf ${p.shelf}`);
+    document.querySelectorAll("#dFloors button").forEach((b) => b.classList.toggle("active", +b.dataset.f === fid));
+  }
+
+  // ================================================================ 3D KÜTÜPHANESİ (tembel yükleme)
+  const has3D = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (_) { return false; } })();
   let loading3D = null;
   function need3D() {
     if (window.Map3D) return Promise.resolve(true);
+    if (!has3D) return Promise.resolve(false);
     if (!loading3D) {
       const files = ["vendor/three.min.js", "vendor/OrbitControls.js", "vendor/BufferGeometryUtils.js", "js/models3d.js", "js/map3d.js"];
       loading3D = files.reduce((pr, src) => pr.then(() => new Promise((res, rej) => {
@@ -157,104 +293,459 @@
     }
     return loading3D;
   }
-  async function setView(v) {
-    view = v;
-    if (v === "3d" && has3D && !window.Map3D) {
-      $("map3d").innerHTML = '<div class="loading">3D harita yükleniyor…</div>';
-      const ok = await need3D();
-      if (!ok) { view = "2d"; }
-    }
-    if ($("sheet").classList.contains("hidden") || navOpen) return;
-    const is3 = view === "3d" && has3D && !!window.Map3D;
-    $("map3d").classList.toggle("hidden", !is3);
-    $("hint3d").classList.toggle("hidden", !is3);
-    $("dCam").classList.toggle("hidden", !is3);
-    $("map2d").classList.toggle("hidden", is3);
-    $("dView").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.v === (is3 ? "3d" : "2d")));
-    if (is3) {
-      window.Map3D.show($("map3d"), {
-        store: S, zoneById, shelfRects, products: all(),
-        target: { zone: current.zone, shelf: current.shelf },
-        path: window.Nav.route(window.Nav.state.pos || window.Nav.entrance(), spotOf(current))
-      });
-      window.Map3D.setUser(window.Nav.state.pos, window.Nav.state.heading, window.Nav.state.acc);
-    } else if (window.Map3D) {
-      window.Map3D.hide();
-    }
+
+  // ================================================================ HARİTA
+  //  Keşif modu: konumunu gör, rafa dokun → o raftaki ürünler.
+  //  Rota modu: seçilen rafa adım adım yol tarifi.
+  const mapView = {
+    route: null,          // { product?, zone, shelf, label }
+    selected: null,       // { zone, shelf }
+    manualFloor: null,
+    mountedFloor: null, mountedKey: "",
+    focusSelected: false,
+    follow: false, picking: false, collapsed: false,
+    lastSig: "", lastInstr: ""
+  };
+  const ICON = {
+    up: '<svg viewBox="0 0 48 48"><path d="M24 6l10 12h-7v22h-6V18h-7z"/></svg>',
+    left: '<svg viewBox="0 0 48 48"><path d="M8 20l12-11v7h12a8 8 0 0 1 8 8v16h-6V24a2 2 0 0 0-2-2H20v8z"/></svg>',
+    right: '<svg viewBox="0 0 48 48"><path d="M40 20L28 9v7H16a8 8 0 0 0-8 8v16h6V24a2 2 0 0 1 2-2h12v8z"/></svg>',
+    stairs: '<svg viewBox="0 0 48 48"><path d="M6 40h10v-8h8v-8h8v-8h10v6h-4v8h-8v8h-8v8H6z"/></svg>',
+    flag: '<svg viewBox="0 0 48 48"><path d="M12 6h4v36h-4zM16 8h22l-5 8 5 8H16z"/></svg>',
+    dot: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="3" opacity=".45"/></svg>',
+    ask: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="none" stroke="currentColor" stroke-width="4"/><path d="M18 19a6 6 0 1 1 8 5.6c-1.4.6-2 1.5-2 3V30" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="36" r="2.6"/></svg>'
+  };
+
+  function viewFloor() {
+    if (mapView.manualFloor != null) return mapView.manualFloor;
+    if (Nav.state.pos) return Nav.state.pos.floor;
+    if (mapView.route) return zoneById[mapView.route.zone].floor;
+    return 0;
   }
-  $("dView").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (b && !b.disabled) setView(b.dataset.v);
-  });
-  $("dCam").addEventListener("click", (e) => {
+
+  function startRoute(r) {
+    mapView.route = { ...r, label: `${zoneById[r.zone].name} · Raf ${r.shelf}` };
+    mapView.selected = null;
+    mapView.manualFloor = null;
+    mapView.collapsed = false;
+    mapView.lastInstr = "";
+    const spot = L.shelfSpot(r.zone, r.shelf);
+    Nav.setTarget({ floor: spot.floor, x: spot.x, y: spot.y, label: mapView.route.label });
+    $("app").classList.add("navigating");
+    mapView.follow = !!Nav.state.pos;
+    pushLayer("route", () => endRoute(true));
+    if (currentTab !== "map") setTab("map"); else refreshMap(true);
+  }
+  function endRoute(viaBack) {
+    if (!mapView.route) return;
+    Nav.simulate(false);
+    Nav.setTarget(null);
+    mapView.route = null;
+    mapView.follow = false;
+    $("app").classList.remove("navigating");
+    popLayer("route", viaBack);
+    refreshMap(true);
+  }
+  $("mEnd").addEventListener("click", () => endRoute());
+  $("mSearch").addEventListener("click", () => { setTab("search"); setTimeout(() => $("q").focus(), 50); });
+
+  async function enterMap() {
+    if (!store("reyonbul.gestures", false)) {
+      $("gestureHint").hidden = false;
+      persist("reyonbul.gestures", true);
+      const hide = () => { $("gestureHint").hidden = true; $("mapStage").removeEventListener("pointerdown", hide); };
+      setTimeout(hide, 5000);
+      $("mapStage").addEventListener("pointerdown", hide);
+    }
+    if (has3D && !window.Map3D) {
+      $("mapStage").innerHTML = '<div class="loading">3D harita yükleniyor…</div>';
+      renderFloorSeg();
+      renderMapState(Nav.state);
+      await need3D();
+      if (currentTab !== "map") return;
+    }
+    refreshMap(true);
+  }
+  function leaveMap() {
+    if (window.Map3D) window.Map3D.hide();
+    mapView.mountedFloor = null;
+    mapView.mountedKey = "";
+    Nav.simulate(false);
+    stopPick();
+  }
+
+  function mountKey(fl) { return `${fl}|${mapView.route ? mapView.route.zone + mapView.route.shelf : "-"}|${JSON.stringify(state.moves)}`; }
+  function mount(fl) {
+    mapView.mountedFloor = fl;
+    mapView.mountedKey = mountKey(fl);
+    mapView.lastSig = "";
+    const tgt = mapView.route ? { zone: mapView.route.zone, shelf: mapView.route.shelf } : null;
+    if (!window.Map3D) { draw2DStage(fl); return; }
+    window.Map3D.show($("mapStage"), { store: S, zoneById, shelfRects, products: all(), target: tgt, focusFloor: fl, fill: true, path: Nav.state.path, follow: mapView.follow });
+    window.Map3D.onFollowChange((on) => { mapView.follow = on; syncFabs(); });
+    window.Map3D.onTap(onMapTap);
+    window.Map3D.onView((az) => { $("needle").style.transform = `rotate(${az}rad)`; });
+    if (mapView.selected && zoneById[mapView.selected.zone].floor === fl) selectShelf(mapView.selected, mapView.focusSelected);
+    mapView.focusSelected = false;
+    if (mapView.picking) window.Map3D.onPick(onPicked);
+    if (mapView.follow) window.Map3D.follow(true);
+    $("fTilt").textContent = window.Map3D.tilted() ? "2D" : "3D";
+  }
+
+  // 3D yoksa: 2D plan (dokunarak raf seçimi de çalışır)
+  function draw2DStage(fid) {
+    const f = S.floors.find((x) => x.id === fid);
+    let svg = `<svg viewBox="-10 -70 420 420" style="width:100%;height:100%" id="stage2d">`;
+    f.zones.forEach((z) => {
+      svg += `<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="8" fill="${z.color}" fill-opacity=".16" stroke="${z.color}"/>
+        <text x="${z.x + 6}" y="${z.y + 13}" font-size="10" font-weight="700" fill="var(--ink)">${esc(z.name)}</text>`;
+      if (!z.service) shelfRects(z).forEach((r) => {
+        const sel = mapView.selected && mapView.selected.zone === z.id && mapView.selected.shelf === r.id;
+        const tgt = mapView.route && mapView.route.zone === z.id && mapView.route.shelf === r.id;
+        svg += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="3" fill="${tgt ? "var(--hl)" : "var(--surface)"}" stroke="${sel ? "var(--accent)" : z.color}" stroke-width="${sel ? 3 : 1}"/><text x="${r.x + r.w / 2}" y="${r.y + r.h / 2 + 4}" font-size="9" text-anchor="middle" fill="${tgt ? "#fff" : "var(--muted)"}">${r.id}</text>`;
+      });
+    });
+    const pts = Nav.state.path.filter((p) => p.floor === fid);
+    if (pts.length > 1) svg += `<polyline class="route" points="${pts.map((q) => `${q.x},${q.y}`).join(" ")}" fill="none" stroke="var(--hl)" stroke-width="3" stroke-linecap="round"/>`;
+    const u = Nav.state.pos;
+    if (u && u.floor === fid) svg += `<circle cx="${u.x}" cy="${u.y}" r="${Math.max(5, (Nav.state.acc || 1) * 10)}" fill="var(--accent)" opacity=".15"/><circle cx="${u.x}" cy="${u.y}" r="5" fill="var(--accent)" stroke="#fff" stroke-width="2"/>`;
+    $("mapStage").innerHTML = svg + "</svg>";
+    $("stage2d").onclick = (e) => {
+      const pt = $("stage2d").createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+      const q = pt.matrixTransform($("stage2d").getScreenCTM().inverse());
+      const p = { floor: fid, x: q.x, y: q.y };
+      if (mapView.picking) onPicked(p); else onMapTap(p);
+    };
+  }
+
+  function refreshMap(force) {
+    if (currentTab !== "map") return;
+    if (has3D && !window.Map3D) return;               // yükleniyor; bitince enterMap çizer
+    const fl = viewFloor();
+    if (force || fl !== mapView.mountedFloor || mountKey(fl) !== mapView.mountedKey) mount(fl);
+    renderFloorSeg();
+    renderMapState(Nav.state);
+  }
+
+  function renderFloorSeg() {
+    const fl = viewFloor(), me = Nav.state.pos ? Nav.state.pos.floor : null;
+    const html = S.floors.map((f) => `<button data-f="${f.id}" class="${f.id === fl ? "active" : ""}" role="tab" aria-selected="${f.id === fl}">${f.id === 0 ? "Zemin" : f.name}${me === f.id ? '<span class="me" aria-label="buradasın"></span>' : ""}</button>`).join("");
+    if ($("floorSeg").dataset.h !== html) { $("floorSeg").innerHTML = html; $("floorSeg").dataset.h = html; }
+  }
+  $("floorSeg").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.c === "shelf") window.Map3D.focusShelf(); else window.Map3D.overview();
+    buzz();
+    mapView.manualFloor = +b.dataset.f;
+    mapView.follow = false;
+    if (mapView.selected && zoneById[mapView.selected.zone].floor !== mapView.manualFloor) mapView.selected = null;
+    refreshMap();
   });
 
-  const shelfRects = window.Layout.shelfRects;
-
-  function drawFloor(fid) {
-    const f = S.floors.find((x) => x.id === fid);
-    const p = current;
-    const tz = zoneById[p.zone];
-    let svg = `<rect x="0" y="0" width="400" height="270" rx="10" fill="none" stroke="var(--line)" stroke-width="2"/>`;
-    let target = null;
-
-    f.zones.forEach((z) => {
-      const isT = z.id === p.zone;
-      const dim = !isT && tz.floor === fid;
-      svg += `<g opacity="${dim ? 0.45 : 1}">
-        <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="8"
-          fill="${z.color}" fill-opacity="${isT ? 0.28 : 0.14}" stroke="${z.color}" stroke-width="${isT ? 2.5 : 1}"/>
-        <text x="${z.x + 8}" y="${z.y + 15}" font-size="11" font-weight="700" fill="var(--ink)">${esc(z.name)}</text>`;
-      if (!z.service) {
-        shelfRects(z).forEach((r) => {
-          const hit = isT && r.id === p.shelf;
-          if (hit) target = r;
-          svg += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4"
-              fill="${hit ? "var(--hl)" : "var(--card)"}" stroke="${hit ? "var(--hl)" : z.color}" stroke-width="1"/>
-            <text x="${r.x + r.w / 2}" y="${r.y + r.h / 2 + 4}" font-size="10" text-anchor="middle"
-              fill="${hit ? "#fff" : "var(--muted)"}" font-weight="${hit ? 700 : 400}">${r.id}</text>`;
-        });
-      }
-      svg += `</g>`;
-    });
-
-    const marker = (pt, emoji) => `<circle cx="${pt.x}" cy="${pt.y}" r="11" fill="var(--card)" stroke="var(--ink)"/>
-      <text x="${pt.x}" y="${pt.y + 4}" font-size="12" text-anchor="middle">${emoji}</text>
-      <text x="${pt.x}" y="${pt.y - 16}" font-size="10" text-anchor="middle" fill="var(--muted)">${pt.label}</text>`;
-
-    // Rota: rota motorundan (engellerden kaçan en kısa yol)
-    const navPath = window.Nav.route(window.Nav.state.pos || window.Nav.entrance(), spotOf(p)).filter((q) => q.floor === fid);
-    if (navPath.length > 1) {
-      svg += `<polyline class="route" points="${navPath.map((q) => `${q.x},${q.y}`).join(" ")}"
-        fill="none" stroke="var(--hl)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  function shelfAt(p) {
+    const f = S.floors.find((x) => x.id === p.floor);
+    for (const z of f.zones) {
+      if (z.service) continue;
+      for (const r of shelfRects(z)) if (p.x >= r.x - 3 && p.x <= r.x + r.w + 3 && p.y >= r.y - 3 && p.y <= r.y + r.h + 3) return { zone: z.id, shelf: r.id };
     }
-    const me = window.Nav.state.pos;
-    if (me && me.floor === fid) svg += `<circle cx="${me.x}" cy="${me.y}" r="6" fill="#2f6fed" stroke="#fff" stroke-width="2"/>`;
-    if (target && fid === tz.floor) {
-      svg += `<rect class="pulse" x="${target.x - 3}" y="${target.y - 3}" width="${target.w + 6}" height="${target.h + 6}" rx="6"
-        fill="none" stroke="var(--hl)" stroke-width="2.5"/>`;
-    }
-    if (f.entrance) svg += marker(f.entrance, "🚪");
-    if (f.stairs) svg += marker(f.stairs, "🪜");
-    if (fid !== tz.floor) {
-      svg += `<text x="200" y="262" font-size="11" text-anchor="middle" fill="var(--hl)" font-weight="700">
-        Ürün ${floorName(tz.floor)}'ta — merdivenle çıkın</text>`;
-    }
-
-    $("map").innerHTML = svg;
-    $("map").setAttribute("aria-label", `${f.name} kat planı, hedef: ${tz.name} raf ${p.shelf}`);
-    document.querySelectorAll("#dFloors button").forEach((b) => b.classList.toggle("active", +b.dataset.f === fid));
+    return null;
+  }
+  function selectShelf(sel, focus) {
+    mapView.selected = sel ? { zone: sel.zone, shelf: sel.shelf } : null;
+    mapView.collapsed = false;
+    if (window.Map3D && window.Map3D.active()) {
+      const r = sel && shelfRects(zoneById[sel.zone]).find((x) => x.id === sel.shelf);
+      window.Map3D.select(r || null);
+      if (r && focus) window.Map3D.focusPoint({ floor: zoneById[sel.zone].floor, x: r.x + r.w / 2, y: r.y + r.h / 2 }, 12);
+    } else if (!window.Map3D) draw2DStage(viewFloor());
+    renderMapState(Nav.state);
+  }
+  function onMapTap(p) {
+    if (mapView.route) return;                      // rota sırasında dokunuş seçimi değiştirmesin
+    buzz();
+    selectShelf(shelfAt(p), false);
   }
 
-  // ---------- Personel ----------
+  // ---------- Konumu haritada işaretleme
+  function startPick() {
+    mapView.picking = true;
+    mapView.follow = false;
+    toast("Haritada durduğun yere dokun", 4000);
+    if (window.Map3D && window.Map3D.active()) window.Map3D.onPick(onPicked);
+    syncFabs();
+  }
+  function stopPick() { mapView.picking = false; if (window.Map3D && window.Map3D.active()) window.Map3D.onPick(null); }
+  function onPicked(p) {
+    stopPick();
+    Nav.setPosition(p, "map");
+    mapView.manualFloor = null;
+    toast(`Konumun: ${nearestPlace(Nav.state.pos)} yakını`);
+  }
+
+  // ---------- Alt kart
+  function statusHTML(s) {
+    const acc = s.acc ? ` · ±${s.acc < 1.5 ? 1 : Math.round(s.acc)} m` : "";
+    if (!s.pos) return '<b class="warn">Konum bilinmiyor</b> · QR okut ya da haritada yerine dokun';
+    if (Nav.simulating()) return `<b>Demo yürüyüş</b> · ${esc(nearestPlace(s.pos))}`;
+    if (s.source === "qr") return `<b class="ok">QR ile doğrulandı</b>${acc} · ${esc(nearestPlace(s.pos))}`;
+    if (s.source === "map") return `<b>Haritada işaretlendi</b>${acc} · ${esc(nearestPlace(s.pos))}`;
+    if (s.sensors === "nodata") return `<b class="warn">Sensör verisi yok</b> · konumu QR ile güncelle`;
+    if (s.sensors === "on") return `<b>Adım takibi</b>${acc} · ${s.steps} adım`;
+    return `<b>Son bilinen konum</b>${acc} · ${esc(nearestPlace(s.pos))}`;
+  }
+  const btn = (a, label, primary) => `<button class="btn${primary ? " primary" : ""}" data-a="${a}">${label}</button>`;
+
+  function renderMapState(s) {
+    if (currentTab !== "map") return;
+    const route = mapView.route;
+    $("mSearch").hidden = !!route;
+    $("mRoute").hidden = !route;
+    $("fVoice").hidden = !route;
+    if (route) {
+      const p = route.product;
+      $("mRouteThumb").innerHTML = p ? C.garmentSVG(C.typeOf(p.name, p.cat), p.color) : "";
+      $("mRouteName").textContent = p ? p.name : route.label;
+      $("mRouteSub").textContent = `${floorName(zoneById[route.zone].floor)} · ${route.label}`;
+    }
+    if (window.Map3D && window.Map3D.active()) {
+      const sig = s.path.length + ":" + s.path.slice(1).map((p) => `${p.floor},${p.x | 0},${p.y | 0}`).join(";") + "|" + (s.path[0] ? `${s.path[0].x | 0},${s.path[0].y | 0}` : "");
+      if (sig !== mapView.lastSig) { window.Map3D.setRoute(s.path); mapView.lastSig = sig; }
+      window.Map3D.setUser(s.pos, s.heading, s.acc);
+    } else if (!has3D && mapView.mountedFloor != null) draw2DStage(viewFloor());
+
+    let icon = "dot", iconCls = "", title = "", meta = "", actions = "", showProgress = false, shelfHTML = null, closable = false;
+    if (route) {
+      if (!s.pos) {
+        icon = "ask"; iconCls = "muted"; title = "Neredesin?"; meta = `Girişten rafa ${Math.round(s.remaining)} m · önce yerini belirle`;
+        actions = btn("qr", "QR okut", true) + btn("pick", "Haritada seç") + btn("sim", "Demo");
+      } else {
+        const ins = Nav.instruction();
+        icon = ins.icon; iconCls = s.arrived ? "ok" : ins.icon === "stairs" ? "stairs" : "";
+        title = ins.text; meta = ins.sub || "";
+        showProgress = true;
+        if (s.arrived) actions = btn("done", "Buldum", true) + btn("detail", "Ürün bilgisi");
+        else if (Nav.simulating()) actions = btn("simstop", "Demoyu durdur", true);
+        else if (s.atStairs) actions = btn("floor", s.target.floor > s.pos.floor ? `${floorName(s.target.floor)}a çıktım` : `${floorName(s.target.floor)}a indim`, true) + btn("qr", "QR okut");
+        else actions = (s.sensors === "on" ? btn("qr", "Konumu düzelt") : btn("sensors", "Yürüyüşümü takip et", true)) + btn("sim", "Demo");
+        const key = ins.icon + (ins.turnIn != null && ins.turnIn <= 3 ? "now" : "");
+        if (key !== mapView.lastInstr) { mapView.lastInstr = key; Nav.speak(ins.text); }
+      }
+    } else if (mapView.selected) {
+      const z = zoneById[mapView.selected.zone];
+      const items = all().filter((p) => p.zone === z.id && p.shelf === mapView.selected.shelf);
+      icon = null; iconCls = "thumbish";
+      title = `${z.name} · Raf ${mapView.selected.shelf}`;
+      meta = `${floorName(z.floor)} · ${items.length ? items.length + " ürün" : "kayıtlı ürün yok"}`;
+      shelfHTML = items.length ? items.map((p) => `<button class="mini-item" data-sku="${p.sku}">${thumb(p)}<span><b>${esc(p.name)}</b><small>${tl(p.price)} · ${total(p) ? total(p) + " adet" : "tükendi"}</small></span></button>`).join("") : '<div class="none">Bu rafta kayıtlı ürün yok. Personel ekranından ürün atanabilir.</div>';
+      actions = btn("goShelf", "Buraya git", true);
+      closable = true;
+    } else {
+      icon = s.pos ? "dot" : "ask"; iconCls = s.pos ? "" : "muted";
+      title = s.pos ? `${nearestPlace(s.pos)} yakınındasın` : "Mağazada neredesin?";
+      meta = s.pos ? `${floorName(s.pos.floor)} · bir rafa dokun, ürünlerini gör` : "Bir rafa dokun, ürünlerini gör";
+      actions = s.pos
+        ? (s.sensors === "on" ? btn("qr", "QR ile düzelt", true) : btn("sensors", "Yürüyüşümü takip et", true)) + btn("pick", "Yerimi değiştir")
+        : btn("qr", "QR okut", true) + btn("pick", "Haritada seç");
+    }
+    const ic = $("mIcon");
+    ic.className = "m-icon " + iconCls;
+    const iconHTML = icon ? ICON[icon] : (mapView.selected ? `<i class="dot" style="width:22px;height:22px;background:${zoneById[mapView.selected.zone].color}"></i>` : "");
+    if (ic.dataset.h !== iconHTML) { ic.innerHTML = iconHTML; ic.dataset.h = iconHTML; }
+    $("mTitle").textContent = title;
+    $("mMeta").textContent = meta;
+    $("mClose").hidden = !closable;
+    $("mProgress").hidden = !showProgress;
+    if (showProgress) {
+      const totalLen = Math.max(1, Nav.pathLen(Nav.route(Nav.entrance(), s.target)), s.remaining);
+      $("mBar").style.width = `${Math.max(3, Math.min(100, 100 * (1 - s.remaining / totalLen)))}%`;
+    }
+    $("mShelf").hidden = shelfHTML == null;
+    if (shelfHTML != null && $("mShelf").dataset.h !== shelfHTML) { $("mShelf").innerHTML = shelfHTML; $("mShelf").dataset.h = shelfHTML; }
+    $("mStatus").hidden = shelfHTML != null;
+    if (shelfHTML == null) $("mStatus").innerHTML = statusHTML(s);
+    if ($("mActions").dataset.h !== actions) { $("mActions").innerHTML = actions; $("mActions").dataset.h = actions; }
+    $("mcard").classList.toggle("collapsed", mapView.collapsed);
+    syncFabs();
+  }
+  function syncFabs() {
+    $("fLocate").classList.toggle("on", mapView.follow);
+    $("fVoice").classList.toggle("on", Nav.voice());
+  }
+
+  Nav.on((s) => {
+    if (currentTab !== "map") return;
+    if (viewFloor() !== mapView.mountedFloor) refreshMap();
+    else { renderFloorSeg(); renderMapState(s); }
+  });
+
+  $("mClose").addEventListener("click", () => selectShelf(null));
+  $("mShelf").addEventListener("click", (e) => { const b = e.target.closest("[data-sku]"); if (b) openSheet(b.dataset.sku); });
+  $("mActions").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-a]");
+    if (!b) return;
+    buzz();
+    const a = b.dataset.a;
+    if (a === "qr") openQR();
+    else if (a === "pick") startPick();
+    else if (a === "sim") { mapView.manualFloor = null; Nav.simulate(true); mapView.follow = true; window.Map3D && window.Map3D.follow(true); syncFabs(); }
+    else if (a === "simstop") Nav.simulate(false);
+    else if (a === "floor") Nav.changeFloor(Nav.state.target.floor);
+    else if (a === "done") { buzz([20, 40, 20]); endRoute(); }
+    else if (a === "detail") { const p = mapView.route && mapView.route.product; endRoute(); if (p) openSheet(p.sku); }
+    else if (a === "goShelf" && mapView.selected) startRoute({ zone: mapView.selected.zone, shelf: mapView.selected.shelf });
+    else if (a === "sensors") {
+      const r = await Nav.startSensors();
+      if (r === "denied") toast("Hareket sensörü izni verilmedi. Konumu QR ile güncelleyebilirsin.");
+      else if (r === "unsupported") toast("Bu cihazda hareket sensörü yok. Demo yürüyüşü deneyebilirsin.");
+      else { toast("Takip açık. Telefonu önünde tutarak yürü."); mapView.follow = true; window.Map3D && window.Map3D.follow(true); }
+      setTimeout(() => { if (Nav.state.sensors === "nodata") toast("Sensör verisi gelmiyor. QR okut ya da haritada yerine dokun."); }, 4300);
+    }
+  });
+
+  // Kartı çekerek küçült / büyüt
+  (function cardDrag() {
+    const card = $("mcard");
+    let y0 = null, dy = 0;
+    const start = (e) => { if (e.target.closest("button:not(.grab)")) return; y0 = e.clientY; dy = 0; };
+    const move = (e) => { if (y0 != null) dy = e.clientY - y0; };
+    const end = () => {
+      if (y0 == null) return;
+      if (dy > 30) mapView.collapsed = true;
+      else if (dy < -30) mapView.collapsed = false;
+      y0 = null;
+      card.classList.toggle("collapsed", mapView.collapsed);
+    };
+    [$("mGrab"), card.querySelector(".mcard-head")].forEach((el) => {
+      el.addEventListener("pointerdown", start);
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", end);
+      el.addEventListener("pointercancel", end);
+    });
+    $("mGrab").addEventListener("click", () => { if (Math.abs(dy) < 5) { mapView.collapsed = !mapView.collapsed; card.classList.toggle("collapsed", mapView.collapsed); } });
+  })();
+
+  // Harita düğmeleri
+  $("fCompass").addEventListener("click", () => { buzz(); mapView.follow = false; window.Map3D && window.Map3D.overview(); syncFabs(); });
+  $("fTilt").addEventListener("click", () => {
+    if (!window.Map3D || !window.Map3D.active()) return;
+    buzz();
+    const on = !window.Map3D.tilted();
+    window.Map3D.setTilt(on);
+    $("fTilt").textContent = on ? "2D" : "3D";
+  });
+  $("fLocate").addEventListener("click", () => {
+    buzz();
+    if (!Nav.state.pos) { toast("Önce yerini belirle: QR okut ya da haritada dokun."); return; }
+    mapView.manualFloor = null;
+    mapView.follow = true;
+    if (viewFloor() !== mapView.mountedFloor) refreshMap();
+    window.Map3D && window.Map3D.follow(true);
+    syncFabs();
+  });
+  $("fVoice").addEventListener("click", () => { buzz(); Nav.setVoice(!Nav.voice()); syncFabs(); toast(Nav.voice() ? "Sesli yönlendirme açık" : "Sesli yönlendirme kapalı"); });
+
+  // ================================================================ QR
+  let qrStream = null, qrRaf = 0, detector = null;
+  const loadScript = (src) => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  $("qrList").innerHTML = '<option value="">Kamera açılmazsa bulunduğun noktayı seç…</option>' +
+    S.floors.map((f) => `<optgroup label="${f.name}">${L.ANCHORS.filter((a) => a.floor === f.id).map((a) => `<option value="${a.id}">${esc(a.label)}</option>`).join("")}</optgroup>`).join("");
+  $("qrList").addEventListener("change", (e) => { const a = L.anchorById[e.target.value]; if (a) gotAnchor(a); });
+  $("qrClose").addEventListener("click", () => closeQR());
+  async function openQR() {
+    $("qr").hidden = false;
+    pushLayer("qr", () => closeQR(true));
+    $("qrMsg").textContent = "Reyon tabelasındaki QR kodu çerçeveye getir";
+    $("qrList").value = "";
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("qrMsg").textContent = "Kamera kullanılamıyor. Aşağıdan noktayı seç."; return; }
+    try {
+      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false });
+      if ($("qr").hidden) { qrStream.getTracks().forEach((t) => t.stop()); qrStream = null; return; }
+      const v = $("qrVideo");
+      v.srcObject = qrStream;
+      await v.play();
+      if ("BarcodeDetector" in window) { try { detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (_) { detector = null; } }
+      if (!detector && !window.jsQR) await loadScript("vendor/jsQR.js");
+      scanLoop();
+    } catch (_) {
+      $("qrMsg").textContent = "Kamera izni yok. Aşağıdan bulunduğun noktayı seç.";
+    }
+  }
+  function closeQR(viaBack) {
+    cancelAnimationFrame(qrRaf);
+    if (qrStream) qrStream.getTracks().forEach((t) => t.stop());
+    qrStream = null;
+    if ($("qr").hidden) return;
+    $("qr").hidden = true;
+    popLayer("qr", viaBack);
+  }
+  const qc = document.createElement("canvas"), qx = qc.getContext("2d", { willReadFrequently: true });
+  let lastScan = 0;
+  function scanLoop(now = 0) {
+    qrRaf = requestAnimationFrame(scanLoop);
+    if (now - lastScan < 140) return;
+    lastScan = now;
+    const v = $("qrVideo");
+    if (!v.videoWidth) return;
+    const handle = (text) => { const a = L.parseAnchor(text); if (a) gotAnchor(a); else $("qrMsg").textContent = "Bu QR bir mağaza noktası değil"; };
+    if (detector) detector.detect(v).then((r) => { if (r && r[0]) handle(r[0].rawValue); }).catch(() => {});
+    else if (window.jsQR) {
+      const w = 400, h = Math.round(v.videoHeight * w / v.videoWidth);
+      qc.width = w; qc.height = h;
+      qx.drawImage(v, 0, 0, w, h);
+      const r = window.jsQR(qx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
+      if (r) handle(r.data);
+    }
+  }
+  function gotAnchor(a) {
+    closeQR();
+    Nav.simulate(false);
+    Nav.setAnchor(a);
+    buzz([15, 30, 15]);
+    mapView.manualFloor = null;
+    mapView.follow = true;
+    toast(`Konumun: ${a.label}`);
+    if (currentTab !== "map") setTab("map"); else { refreshMap(); window.Map3D && window.Map3D.follow(true); }
+  }
+
+  // ================================================================ TANITIM TURU
+  const slides = [...document.querySelectorAll(".tour-slide")];
+  $("tourDots").innerHTML = slides.map(() => "<i></i>").join("");
+  let tourIdx = 0;
+  function tourGo(i) {
+    tourIdx = Math.max(0, Math.min(slides.length - 1, i));
+    $("tourTrack").scrollTo({ left: tourIdx * $("tourTrack").clientWidth, behavior: "smooth" });
+    tourSync();
+  }
+  function tourSync() {
+    [...$("tourDots").children].forEach((d, k) => d.classList.toggle("on", k === tourIdx));
+    $("tourNext").textContent = tourIdx === slides.length - 1 ? "Başla" : "İleri";
+  }
+  $("tourTrack").addEventListener("scroll", () => {
+    const i = Math.round($("tourTrack").scrollLeft / Math.max(1, $("tourTrack").clientWidth));
+    if (i !== tourIdx) { tourIdx = i; tourSync(); }
+  }, { passive: true });
+  function openTour() {
+    if (!$("tour").hidden) return;
+    $("tour").hidden = false;
+    pushLayer("tour", () => closeTour(true));
+    tourIdx = 0;
+    $("tourTrack").scrollLeft = 0;
+    tourSync();
+  }
+  function closeTour(viaBack) {
+    if ($("tour").hidden) return;
+    $("tour").hidden = true;
+    persist("reyonbul.tour", true);
+    popLayer("tour", viaBack);
+  }
+  $("tourNext").addEventListener("click", () => { buzz(); if (tourIdx >= slides.length - 1) closeTour(); else tourGo(tourIdx + 1); });
+  $("tourSkip").addEventListener("click", () => closeTour());
+  $("helpBtn").addEventListener("click", () => openTour());
+
+  // ================================================================ PERSONEL
   $("skuList").innerHTML = window.PRODUCTS.map((p) => `<option value="${p.sku}">${esc(p.name)}</option>`).join("");
   $("sZone").innerHTML = sellZones.map((z) => `<option value="${z.id}">${floorName(z.floor)} · ${esc(z.name)}</option>`).join("");
-  const fillShelves = () => {
-    $("sShelf").innerHTML = (window.SHELVES[$("sZone").value] || []).map((s) => `<option>${s}</option>`).join("");
-  };
+  const fillShelves = () => { $("sShelf").innerHTML = (window.SHELVES[$("sZone").value] || []).map((s) => `<option>${s}</option>`).join(""); };
   $("sZone").addEventListener("change", fillShelves);
   fillShelves();
   $("sSku").addEventListener("input", () => {
@@ -263,7 +754,6 @@
     const p = product(sku);
     $("sZone").value = p.zone; fillShelves(); $("sShelf").value = p.shelf;
   });
-
   function move(sku, zone, shelf, src) {
     const before = product(sku);
     state.moves[sku] = { zone, shelf, at: Date.now(), src };
@@ -276,323 +766,53 @@
   $("sSave").addEventListener("click", () => {
     const sku = $("sSku").value.trim().toUpperCase();
     const msg = $("sMsg");
-    if (!base[sku]) { msg.className = "msg err"; msg.textContent = "Bu SKU bulunamadı."; return; }
+    if (!base[sku]) { msg.className = "msg err"; msg.textContent = "Bu SKU bulunamadı. Listeden seç ya da kodu kontrol et."; return; }
     move(sku, $("sZone").value, $("sShelf").value, "Personel (manuel)");
     const z = zoneById[$("sZone").value];
     msg.className = "msg ok";
-    msg.textContent = `✓ ${base[sku].name} → ${floorName(z.floor)} · ${z.name} · Raf ${$("sShelf").value}`;
+    msg.textContent = `Kaydedildi: ${base[sku].name} → ${floorName(z.floor)} · ${z.name} · Raf ${$("sShelf").value}`;
+    buzz();
   });
   $("sSim").addEventListener("click", () => {
     const p = window.PRODUCTS[Math.floor(Math.random() * window.PRODUCTS.length)];
     const z = sellZones[Math.floor(Math.random() * sellZones.length)];
-    const shelves = window.SHELVES[z.id];
-    move(p.sku, z.id, shelves[Math.floor(Math.random() * shelves.length)], "RFID tavan okuyucu (simülasyon)");
+    const sh = window.SHELVES[z.id];
+    move(p.sku, z.id, sh[Math.floor(Math.random() * sh.length)], "RFID tavan okuyucu (simülasyon)");
   });
-  $("sReset").addEventListener("click", () => {
-    state = { moves: {}, log: [] };
-    save(); renderLog(); renderResults();
-    $("sMsg").textContent = "";
-  });
-  function label(zs) {
-    const [zid, sh] = zs.split("/");
-    return `${zoneById[zid].name} ${sh}`;
-  }
+  $("sReset").addEventListener("click", () => { state = { moves: {}, log: [] }; save(); renderLog(); renderResults(); $("sMsg").textContent = ""; });
+  const label = (zs) => { const [zid, sh] = zs.split("/"); return `${zoneById[zid].name} ${sh}`; };
   function renderLog() {
-    $("log").innerHTML = state.log.map((l) =>
-      `<li><time>${new Date(l.at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</time>
-        <b>${esc(base[l.sku].name)}</b>: ${esc(label(l.from))} → ${esc(label(l.to))}
-        <br><span class="hint">${esc(l.src)}</span></li>`).join("") || '<li class="hint">Henüz hareket yok.</li>';
+    $("log").innerHTML = state.log.map((l) => `<li><time>${new Date(l.at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</time>
+      <b>${esc(base[l.sku].name)}</b>: ${esc(label(l.from))} → ${esc(label(l.to))}<br><span class="hint">${esc(l.src)}</span></li>`).join("") || '<li class="hint">Henüz hareket yok.</li>';
   }
 
-  // =====================================================================
-  //  NAVİGASYON MODU — tam ekran 3D harita, canlı konum, adım adım yönlendirme
-  // =====================================================================
-  const Nav = window.Nav, L = window.Layout;
-  const ICONS = {
-    up: '<path d="M24 6l10 12h-7v22h-6V18h-7z"/>',
-    left: '<path d="M8 20l12-11v7h12a8 8 0 0 1 8 8v16h-6V24a2 2 0 0 0-2-2H20v8z"/>',
-    right: '<path d="M40 20L28 9v7H16a8 8 0 0 0-8 8v16h6V24a2 2 0 0 1 2-2h12v8z"/>',
-    stairs: '<path d="M6 40h10v-8h8v-8h8v-8h10v6h-4v8h-8v8h-8v8H6z"/>',
-    flag: '<path d="M12 6h4v36h-4zM16 8h22l-5 8 5 8H16z"/>',
-    dot: '<circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="3" opacity=".4"/>'
-  };
-  let navOpen = false, navProduct = null, navFocus = null, lastInstr = "", lastSig = "", follow = true, pushed = false;
-
-  function spotOf(p) {
-    const s = L.shelfSpot(p.zone, p.shelf);
-    return s && { floor: s.floor, x: s.x, y: s.y, label: `${s.zone.name} · Raf ${p.shelf}` };
-  }
-  function nearestPlace(pos) {
-    let best = null, bd = 1e9;
-    L.ANCHORS.forEach((a) => {
-      if (a.floor !== pos.floor) return;
-      const d = Math.hypot(a.x - pos.x, a.y - pos.y);
-      if (d < bd) { bd = d; best = a; }
-    });
-    return best ? `${best.label} yakını` : "";
-  }
-
-  async function openNav(p) {
-    navProduct = p || null;
-    Nav.setTarget(p ? spotOf(p) : null);
-    $("nTitle").textContent = p ? p.name : "Neredeyim?";
-    $("nSub").textContent = p ? `${floorName(zoneById[p.zone].floor)} · ${zoneById[p.zone].name} · Raf ${p.shelf}` : S.name;
-    $("nShelf").classList.toggle("hidden", !p);
-    $("navv").classList.remove("hidden");
-    document.body.style.overflow = "hidden";
-    navOpen = true;
-    follow = !!Nav.state.pos;
-    $("nFollow").classList.toggle("on", follow);
-    // Telefonun geri tuşu navigasyonu kapatsın (yalnızca kayıt eklenebildiyse geri gidilir)
-    pushed = false;
-    try { history.pushState({ nav: 1 }, ""); pushed = true; } catch (_) {}
-    if (has3D) {
-      $("navMap").innerHTML = '<div class="loading">3D harita yükleniyor…</div>';
-      if (window.Map3D) window.Map3D.hide();
-      const ok = await need3D();
-      if (!ok || !navOpen) return;
-    }
-    navFocus = null;
-    renderNav(Nav.state, true);
-  }
-  function closeNav(fromPop) {
-    if (!navOpen) return;
-    navOpen = false;
-    Nav.simulate(false);
-    if (window.Map3D) window.Map3D.hide();
-    $("navv").classList.add("hidden");
-    document.body.style.overflow = $("sheet").classList.contains("hidden") ? "" : "hidden";
-    if (!fromPop && pushed) { try { history.back(); } catch (_) {} }
-    pushed = false;
-    if (!$("sheet").classList.contains("hidden") && current) setView(view);
-  }
-  window.addEventListener("popstate", () => { if (navOpen) closeNav(true); });
-
-  function mountMap(focus) {
-    navFocus = focus;
-    const tgt = navProduct ? { zone: navProduct.zone, shelf: navProduct.shelf } : { zone: "Z-KAD", shelf: "__none" };
-    if (!has3D || !window.Map3D) { draw2DNav(focus); return; }
-    window.Map3D.show($("navMap"), {
-      store: S, zoneById, shelfRects, products: all(), target: tgt,
-      focusFloor: focus, fill: true, path: Nav.state.path, follow
-    });
-    window.Map3D.onFollowChange((on) => { follow = on; $("nFollow").classList.toggle("on", on); });
-    lastSig = "";
-  }
-
-  // 3D yoksa: 2D plan üzerinde kullanıcı + rota
-  function draw2DNav(fid) {
-    const f = S.floors.find((x) => x.id === fid);
-    let svg = `<svg viewBox="0 0 400 270" class="nav2d">`;
-    f.zones.forEach((z) => {
-      svg += `<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="8" fill="${z.color}" fill-opacity=".16" stroke="${z.color}"/>
-        <text x="${z.x + 6}" y="${z.y + 13}" font-size="10" font-weight="700" fill="var(--ink)">${esc(z.name)}</text>`;
-      if (!z.service) shelfRects(z).forEach((r) => {
-        svg += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="3" fill="var(--card)" stroke="${z.color}"/>`;
-      });
-    });
-    const pts = Nav.state.path.filter((p) => p.floor === fid);
-    if (pts.length > 1) svg += `<polyline class="route" points="${pts.map((q) => `${q.x},${q.y}`).join(" ")}" fill="none" stroke="var(--hl)" stroke-width="3" stroke-linecap="round"/>`;
-    const u = Nav.state.pos;
-    if (u && u.floor === fid) svg += `<circle cx="${u.x}" cy="${u.y}" r="${Math.max(4, (Nav.state.acc || 1) * 10)}" fill="#2f6fed" opacity=".15"/><circle cx="${u.x}" cy="${u.y}" r="5" fill="#2f6fed" stroke="#fff" stroke-width="2"/>`;
-    $("navMap").innerHTML = svg + "</svg>";
-  }
-
-  function statusText(s) {
-    const acc = s.acc ? ` · ±${s.acc < 1.5 ? 1 : Math.round(s.acc)} m` : "";
-    if (!s.pos) return '<b class="warn">Konum bilinmiyor</b> · QR okutun veya haritada yerinize dokunun';
-    const where = nearestPlace(s.pos);
-    if (Nav.simulating()) return `<b>▶ Demo yürüyüş</b> · ${where}`;
-    if (s.source === "qr") return `<b class="ok">QR ile doğrulandı</b>${acc} · ${where}`;
-    if (s.source === "map") return `<b>Haritada işaretlendi</b>${acc} · ${where}`;
-    if (s.sensors === "nodata" && s.source === "pdr") return `<b class="warn">Sensör verisi yok</b> · QR ile konumu güncelleyin · ${where}`;
-    if (s.source === "pdr") return `<b>${s.sensors === "on" ? "Adım + pusula takibi" : "Son bilinen konum"}</b>${acc}${s.sensors === "on" ? ` · ${s.steps} adım` : ""} · ${where}`;
-    return where;
-  }
-
-  function actionsFor(s) {
-    const b = (id, label, cls = "") => `<button data-a="${id}" class="${cls}">${label}</button>`;
-    if (s.arrived) return b("done", "✓ Buldum", "primary") + b("detail", "Ürün bilgisi");
-    if (Nav.simulating()) return b("simstop", "■ Demoyu durdur", "primary");
-    if (s.atStairs) {
-      const up = s.target.floor > s.pos.floor;
-      return b("floor", up ? `⬆ ${floorName(s.target.floor)}a çıktım` : `⬇ ${floorName(s.target.floor)}a indim`, "primary") + b("qr", "QR okut");
-    }
-    if (!s.pos) return b("qr", "📷 QR okut", "primary") + b("pick", "✋ Yerimi seçeyim") + (s.target ? b("sim", "▶ Demo") : "");
-    let out = "";
-    if (s.sensors !== "on") out += b("sensors", "🚶 Yürüyüşümü takip et", "primary");
-    else out += b("qr", "📷 Konumu düzelt (QR)");
-    if (s.target) out += b("sim", "▶ Demo yürüyüş");
-    return out;
-  }
-
-  function renderNav(s, force) {
-    if (!navOpen) return;
-    const focus = s.pos ? s.pos.floor : (s.target ? s.target.floor : 0);
-    if (focus !== navFocus) mountMap(focus);
-    if (has3D && window.Map3D && window.Map3D.active()) {
-      const sig = s.path.length + ":" + s.path.slice(1).map((p) => `${p.floor},${p.x | 0},${p.y | 0}`).join(";") + "|" + (s.path[0] ? `${s.path[0].x | 0},${s.path[0].y | 0}` : "");
-      if (sig !== lastSig) { window.Map3D.setRoute(s.path); lastSig = sig; }
-      window.Map3D.setUser(s.pos, s.heading, s.acc);
-    } else if (!has3D) draw2DNav(focus);
-
-    const ins = s.target && !s.pos
-      ? { icon: "dot", text: "Önce konumunuzu belirleyin", sub: `Girişten rafa ${Math.round(s.remaining)} m` }
-      : s.target ? Nav.instruction() : { icon: "dot", text: s.pos ? nearestPlace(s.pos) || "Konumunuz" : "Neredesiniz?", sub: s.pos ? floorName(s.pos.floor) : "En yakın reyon tabelasındaki QR'ı okutun" };
-    $("nIcon").innerHTML = ICONS[ins.icon] || ICONS.dot;
-    $("nCard").dataset.state = s.arrived ? "arrived" : ins.icon;
-    $("nText").textContent = ins.text;
-    $("nMeta").textContent = ins.sub || "";
-    const total = s.target ? Nav.pathLen(Nav.route(Nav.entrance(), s.target)) || 1 : 1;
-    $("nBar").style.width = s.target ? `${Math.max(3, Math.min(100, 100 * (1 - s.remaining / Math.max(total, s.remaining))))}%` : "0%";
-    $("nStatus").innerHTML = statusText(s);
-    const acts = actionsFor(s);
-    if ($("nActions").dataset.html !== acts) { $("nActions").innerHTML = acts; $("nActions").dataset.html = acts; }
-    $("nFloor").textContent = floorName(s.pos ? s.pos.floor : focus);
-    $("nVoice").classList.toggle("on", Nav.voice());
-    // Sesli: yalnızca talimat değişince (mesafe sayacı her adımda konuşmasın)
-    const key = ins.icon + (ins.turnIn != null && ins.turnIn <= 3 ? "now" : "");
-    if (key !== lastInstr) { lastInstr = key; if (s.pos) Nav.speak(ins.text); }
-  }
-  Nav.on((s) => renderNav(s));
-
-  $("nActions").addEventListener("click", async (e) => {
-    const a = e.target.closest("button") && e.target.closest("button").dataset.a;
-    if (!a) return;
-    if (a === "qr") openQR();
-    else if (a === "pick") startPick();
-    else if (a === "sim") { Nav.simulate(true); setFollow(true); }
-    else if (a === "simstop") Nav.simulate(false);
-    else if (a === "floor") Nav.changeFloor(Nav.state.target.floor);
-    else if (a === "done") closeNav();
-    else if (a === "detail") { closeNav(); if (navProduct) openDetail(navProduct.sku); }
-    else if (a === "sensors") {
-      const r = await Nav.startSensors();
-      if (r === "denied") toast("Hareket sensörü izni verilmedi. Konumu QR ile güncelleyebilirsiniz.");
-      else if (r === "nodata") toast("Sensör verisi gelmiyor. QR veya demo yürüyüşü kullanın.");
-      else if (r === "unsupported") toast("Bu cihazda hareket sensörü yok. Demo yürüyüşü deneyin.");
-      else { toast("Takip açık: telefonu önünüzde tutarak yürüyün."); setFollow(true); }
-    }
+  // ================================================================ Klavye
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (!$("tour").hidden) closeTour();
+    else if (!$("qr").hidden) closeQR();
+    else if (!$("sheet").hidden) closeSheet();
+    else if (mapView.route) endRoute();
+    else if (mapView.selected) selectShelf(null);
   });
-  function setFollow(on) { follow = on; $("nFollow").classList.toggle("on", on); if (window.Map3D) window.Map3D.follow(on); }
-  $("nFollow").addEventListener("click", () => {
-    if (!Nav.state.pos) { toast("Önce konumunuzu belirleyin."); return; }
-    setFollow(true);
-  });
-  $("nShelf").addEventListener("click", () => { setFollow(false); window.Map3D && window.Map3D.focusShelf(); });
-  $("nQR").addEventListener("click", () => openQR());
-  $("nPick").addEventListener("click", () => startPick());
-  $("nVoice").addEventListener("click", () => { Nav.setVoice(!Nav.voice()); $("nVoice").classList.toggle("on", Nav.voice()); toast(Nav.voice() ? "Sesli yönlendirme açık" : "Sesli yönlendirme kapalı"); });
-  $("nBack").addEventListener("click", () => closeNav());
 
-  function startPick() {
-    if (!window.Map3D || !window.Map3D.active()) { toast("Harita yüklenmedi."); return; }
-    toast("Haritada bulunduğunuz yere dokunun", 4000);
-    $("nPick").classList.add("on");
-    setFollow(false);
-    window.Map3D.onPick((p) => {
-      window.Map3D.onPick(null);
-      $("nPick").classList.remove("on");
-      if (!Nav.free(p.floor, p.x, p.y)) toast("Rafın yanına yerleştirildi");
-      Nav.setPosition(p, "map");
-    });
-  }
-
-  let toastT = 0;
-  function toast(msg, ms = 2600) {
-    const t = $("nToast");
-    t.textContent = msg;
-    t.classList.remove("hidden");
-    clearTimeout(toastT);
-    toastT = setTimeout(() => t.classList.add("hidden"), ms);
-  }
-
-  // ---------- QR okuyucu ----------
-  let qrStream = null, qrRaf = 0, detector = null;
-  function loadScript(src) {
-    return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
-  }
-  $("qrList").innerHTML = '<option value="">Kamera yok mu? Bulunduğunuz noktayı seçin…</option>' +
-    S.floors.map((f) => `<optgroup label="${f.name}">${L.ANCHORS.filter((a) => a.floor === f.id).map((a) => `<option value="${a.id}">${esc(a.label)}</option>`).join("")}</optgroup>`).join("");
-  $("qrList").addEventListener("change", (e) => { const a = L.anchorById[e.target.value]; if (a) gotAnchor(a); });
-  $("qrClose").addEventListener("click", () => closeQR());
-
-  async function openQR() {
-    $("qr").classList.remove("hidden");
-    $("qrMsg").textContent = "Reyon tabelasındaki QR kodu çerçeveye getirin";
-    $("qrList").value = "";
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("qrMsg").textContent = "Kamera kullanılamıyor. Aşağıdan noktayı seçin."; return; }
-    try {
-      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false });
-      const v = $("qrVideo");
-      v.srcObject = qrStream;
-      await v.play();
-      if ("BarcodeDetector" in window) {
-        try { detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (_) { detector = null; }
-      }
-      if (!detector && !window.jsQR) await loadScript("vendor/jsQR.js");
-      scanLoop();
-    } catch (_) {
-      $("qrMsg").textContent = "Kamera izni yok. Aşağıdan bulunduğunuz noktayı seçin.";
-    }
-  }
-  function closeQR() {
-    cancelAnimationFrame(qrRaf);
-    if (qrStream) qrStream.getTracks().forEach((t) => t.stop());
-    qrStream = null;
-    $("qr").classList.add("hidden");
-  }
-  const qc = document.createElement("canvas"), qx = qc.getContext("2d", { willReadFrequently: true });
-  let lastScan = 0;
-  function scanLoop(now = 0) {
-    qrRaf = requestAnimationFrame(scanLoop);
-    if (now - lastScan < 140) return;                  // ~7 kare/sn yeter, pil dostu
-    lastScan = now;
-    const v = $("qrVideo");
-    if (!v.videoWidth) return;
-    const handle = (text) => {
-      const a = L.parseAnchor(text);
-      if (a) gotAnchor(a); else $("qrMsg").textContent = "Bu QR bir mağaza noktası değil";
-    };
-    if (detector) {
-      detector.detect(v).then((r) => { if (r && r[0]) handle(r[0].rawValue); }).catch(() => {});
-    } else if (window.jsQR) {
-      const w = 400, h = Math.round(v.videoHeight * w / v.videoWidth);
-      qc.width = w; qc.height = h;
-      qx.drawImage(v, 0, 0, w, h);
-      const r = window.jsQR(qx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
-      if (r) handle(r.data);
-    }
-  }
-  function gotAnchor(a) {
-    closeQR();
-    Nav.simulate(false);
-    Nav.setAnchor(a);
-    toast(`📍 Konumunuz: ${a.label}`);
-    setFollow(true);
-  }
-
-  // ---------- Girişler ----------
-  $("dGo").addEventListener("click", () => { if (current) openNav(current); });
-  $("whereBtn").addEventListener("click", () => openNav(null));
-
-  // Basılı QR telefon kamerasıyla okutulunca: index.html?at=K3
+  // ================================================================ Başlangıç
+  renderResults();
   (function fromUrl() {
     const q = new URLSearchParams(location.search);
-    const hash = /^#at-([A-Za-z0-9-]+)$/.exec(location.hash || "");      // #at-K3 (paylaşılan bağlantılar)
+    const hash = /^#at-([A-Za-z0-9-]+)$/.exec(location.hash || "");
     const a = L.parseAnchor(q.get("at") || (hash && hash[1]));
     const sku = (q.get("sku") || "").toUpperCase();
-    if (a) Nav.setAnchor(a);
-    if (a || base[sku]) {
-      try { history.replaceState(null, "", location.pathname); } catch (_) { try { location.hash = ""; } catch (__) {} }
-      openNav(base[sku] ? product(sku) : null).then(() => a && toast(`📍 Konumunuz: ${a.label}`));
-    }
+    if (a || base[sku]) { try { history.replaceState(null, "", location.pathname); } catch (_) {} }
+    if (a) { Nav.setAnchor(a); persist("reyonbul.tour", true); }
+    if (base[sku]) { const p = product(sku); startRoute({ product: p, zone: p.zone, shelf: p.shelf }); }
+    else if (a) { setTab("map"); setTimeout(() => toast(`Konumun: ${a.label}`), 400); }
+    else if (!store("reyonbul.tour", false)) openTour();
   })();
 
-  // ---------- Çevrimdışı çalışma (PWA) ----------
   if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) {
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   }
 
-  renderResults();
+  window.App = { setTab, openSheet, startRoute, endRoute, mapView };
 })();
