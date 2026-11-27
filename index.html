@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f3a93" />
+  <title>Reyon Bul</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">📍</span>
+      <div>
+        <h1>Reyon Bul</h1>
+        <p class="store" id="storeName"></p>
+      </div>
+    </div>
+    <div class="mode" role="tablist" aria-label="Kullanım modu">
+      <button role="tab" class="mode-btn active" data-mode="customer" aria-selected="true">Müşteri</button>
+      <button role="tab" class="mode-btn" data-mode="staff" aria-selected="false">Personel</button>
+    </div>
+  </header>
+
+  <!-- MÜŞTERİ -->
+  <main id="customer" class="view">
+    <div class="search">
+      <input id="q" type="search" placeholder="Ürün ara: jean, mont, sneaker, W-1002…" autocomplete="off" />
+    </div>
+    <div class="chips" id="chips"></div>
+    <p class="count" id="count"></p>
+    <ul class="results" id="results"></ul>
+  </main>
+
+  <!-- PERSONEL -->
+  <main id="staff" class="view hidden">
+    <section class="card">
+      <h2>Ürünü rafa ata</h2>
+      <p class="hint">Ürünü rafa koyduğunda etiketin barkodunu/SKU'sunu okut, rafın konumunu seç. Gerçek sistemde bu adım RFID el terminali veya tavan okuyucusuyla otomatik olacak.</p>
+      <label>Ürün (SKU veya EPC)
+        <input id="sSku" list="skuList" placeholder="ör. M-4003" autocomplete="off" />
+        <datalist id="skuList"></datalist>
+      </label>
+      <div class="row">
+        <label>Reyon
+          <select id="sZone"></select>
+        </label>
+        <label>Raf
+          <select id="sShelf"></select>
+        </label>
+      </div>
+      <button id="sSave" class="primary">Konumu kaydet</button>
+      <p id="sMsg" class="msg" role="status"></p>
+    </section>
+
+    <section class="card">
+      <h2>RFID okuma simülasyonu</h2>
+      <p class="hint">Tavan okuyucusunun bir reyonda etiket okumasını taklit eder: rastgele bir ürün başka bir rafa taşınmış gibi görünür.</p>
+      <button id="sSim" class="secondary">Okuma simüle et</button>
+      <button id="sReset" class="ghost">Örnek veriye dön</button>
+    </section>
+
+    <section class="card">
+      <h2>Son hareketler</h2>
+      <ul id="log" class="log"></ul>
+    </section>
+  </main>
+
+  <!-- ÜRÜN DETAYI / HARİTA -->
+  <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+    <div class="sheet-body">
+      <button class="close" id="dClose" aria-label="Kapat">✕</button>
+      <h2 id="dTitle"></h2>
+      <p id="dMeta" class="meta"></p>
+      <div class="where" id="dWhere"></div>
+      <div class="floor-tabs" id="dFloors"></div>
+      <div class="map-wrap"><svg id="map" viewBox="0 0 400 270" role="img"></svg></div>
+      <h3>Beden / stok</h3>
+      <div class="sizes" id="dSizes"></div>
+      <p class="seen" id="dSeen"></p>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
