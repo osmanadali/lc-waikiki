@@ -329,22 +329,207 @@
     return fx;
   }
 
-  // 6) Manken
-  function mannequin(parent, batch, { x, z, ry = 0, top = "tee", bottom = "pants", topColor, bottomColor, kid = false }) {
-    const m = mats(), fx = fixtureGroup(parent, x, z, ry);
-    const s = kid ? 0.68 : 1;
-    fx.add(mesh(cyl(0.22 * s, 0.03), m.black, 0, 0.015, 0));
-    fx.add(mesh(cyl(0.015, 0.4 * s), m.chrome, 0, 0.2 * s, 0));
-    [-0.09, 0.09].forEach((lx) => fx.add(mesh(new T.CapsuleGeometry(0.055 * s, 0.75 * s, 4, 8), m.mannequin, lx * s, 0.5 * s + 0.4 * s, 0)));
-    fx.add(mesh(new T.CapsuleGeometry(0.15 * s, 0.42 * s, 4, 10), m.mannequin, 0, 1.4 * s, 0));
-    fx.add(mesh(new T.SphereGeometry(0.1 * s, 14, 10), m.mannequin, 0, 1.78 * s, 0));
-    fx.add(mesh(cyl(0.04 * s, 0.1 * s), m.mannequin, 0, 1.66 * s, 0));
-    const shoulder = 1.66 * s;
+  // 6) Manken — gerçekçi oranlı, eklemli, pozlanabilir vitrin mankeni.
+  //    Kıyafetler vücut hatlarını saran 3D kabuklar olarak giydirilir.
+  //    opts: { x, z, ry, gender: "f"|"m", kid, pose: 0|1|2, top, bottom, topColor, bottomColor, shoeColor }
+  const BODY = {
+    // Gövde profili: [yarıçap (yan), yükseklik] — alttan (kasık) boyna
+    f: { torso: [[0, 0.84], [0.11, 0.85], [0.165, 0.9], [0.182, 0.97], [0.165, 1.04], [0.128, 1.11], [0.132, 1.17], [0.155, 1.25], [0.162, 1.3],
+                 [0.15, 1.35], [0.152, 1.4], [0.13, 1.45], [0.07, 1.485], [0.045, 1.5], [0, 1.505]],
+         depth: 0.74, shoulderX: 0.155, shoulderY: 1.415, hipX: 0.083, hipY: 0.88, thigh: 0.074, calf: 0.05, upper: 0.04, fore: 0.032, neckY: 1.49, headY: 1.66, head: 0.098, heel: 0.05 },
+    m: { torso: [[0, 0.88], [0.11, 0.89], [0.16, 0.94], [0.17, 1.0], [0.162, 1.07], [0.15, 1.14], [0.158, 1.22], [0.18, 1.3], [0.188, 1.36],
+                 [0.185, 1.42], [0.175, 1.47], [0.13, 1.52], [0.075, 1.55], [0.05, 1.56], [0, 1.565]],
+         depth: 0.7, shoulderX: 0.19, shoulderY: 1.475, hipX: 0.09, hipY: 0.92, thigh: 0.082, calf: 0.056, upper: 0.047, fore: 0.038, neckY: 1.55, headY: 1.73, head: 0.105, heel: 0 }
+  };
+
+  function lathe(profile, seg = 28) {
+    const g = new T.LatheGeometry(profile.map(([r, y]) => new T.Vector2(Math.max(r, 0.0001), y)), seg);
+    g.computeVertexNormals();
+    return g;
+  }
+  // Profilin [y0, y1] aralığını kes, yarıçapı büyüt (kıyafet kabuğu için)
+  function slice(prof, y0, y1, grow = 1.07, add = 0.006) {
+    const at = (y) => {
+      for (let i = 0; i < prof.length - 1; i++) {
+        const [r0, a] = prof[i], [r1, b] = prof[i + 1];
+        if (y >= a && y <= b) return r0 + (r1 - r0) * ((y - a) / (b - a || 1));
+      }
+      return prof[prof.length - 1][0];
+    };
+    const pts = [[at(y0), y0], ...prof.filter(([, y]) => y > y0 && y < y1), [at(y1), y1]];
+    return pts.map(([r, y]) => [r * grow + add, y]);
+  }
+  // Konik uzuv (alt yarıçap → üst yarıçap), üst ucu orijinde, aşağı uzanır
+  function limb(rTop, rMid, rBot, len) {
+    return lathe([[0, -len], [rBot, -len + 0.01], [rBot * 1.05, -len * 0.75], [rMid, -len * 0.35], [rTop, -0.02], [rTop * 0.6, 0], [0, 0.005]], 16);
+  }
+  function tube(rTop, rBot, len, open = true) {
+    const g = new T.CylinderGeometry(rTop, rBot, len, 18, 1, open);
+    g.translate(0, -len / 2, 0);
+    return g;
+  }
+
+  function mannequin(parent, batch, opts) {
+    const { x, z, ry = 0, kid = false, pose = 0, top = "tee", bottom = "pants" } = opts;
+    const gender = kid ? "m" : (opts.gender || (top === "dress" ? "f" : "f"));
+    const B = BODY[gender];
+    const fx = fixtureGroup(parent, x, z, ry);
+    fx.userData.fixture = false;                // birleştirme (bake) dışı: pozlu parçalar
+    const root = new T.Group();
+    const S = kid ? 0.66 : 1;
+    root.scale.setScalar(S);
+    fx.add(root);
+
+    const skin = new T.MeshStandardMaterial({ color: 0xf2f0eb, roughness: 0.32, metalness: 0.02, side: T.DoubleSide });
+    const cloth = (c) => new T.MeshStandardMaterial({ color: c, roughness: 0.88, side: T.DoubleSide });
+    const topM = cloth(opts.topColor ?? 0x8d939c);
+    const botM = cloth(opts.bottomColor ?? 0x2c4a77);
+    const shoeM = new T.MeshStandardMaterial({ color: opts.shoeColor ?? 0x22242a, roughness: 0.45 });
+    const add = (g, m, px = 0, py = 0, pz = 0, p = root) => { const o = new T.Mesh(g, m); o.position.set(px, py, pz); p.add(o); return o; };
+    const flat = (o, d) => { o.scale.z = d; return o; };
+
+    // Kaide: cam disk + çubuk
+    const glass = new T.MeshStandardMaterial({ color: 0xdfe8ee, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.6 });
+    add(new T.CylinderGeometry(0.2 / S * (kid ? 0.8 : 1), 0.2 / S * (kid ? 0.8 : 1), 0.02 / S, 32), glass, 0, 0.01 / S, 0.04);
+
+    // Gövde, boyun, baş
+    flat(add(lathe(B.torso), skin), B.depth);
+    add(new T.CylinderGeometry(0.042, 0.05, B.headY - B.neckY - 0.03, 16), skin, 0, (B.neckY + B.headY) / 2 - 0.04, 0.005);
+    const head = add(new T.SphereGeometry(B.head, 28, 20), skin, 0, B.headY, 0.012);
+    head.scale.set(kid ? 0.95 : 0.84, 1.16, 0.98);
+    head.rotation.x = -0.08;
+    const jaw = add(new T.SphereGeometry(B.head * 0.62, 20, 14), skin, 0, B.headY - B.head * 0.52, 0.035);
+    jaw.scale.set(1.05, 0.9, 0.95);
+    [-1, 1].forEach((s) => add(new T.SphereGeometry(B.upper * 1.35, 16, 12), skin, s * B.shoulderX, B.shoulderY, 0));
+
+    // Pozlar: [omuz açısı z, omuz öne x, dirsek bükümü] sol/sağ; bacak duruşu
+    const POSES = [
+      { arms: [[0.14, 0.05, 0.12], [0.12, -0.04, 0.1]], legs: [0.04, -0.05], hipTwist: 0 },
+      { arms: [[0.55, -0.2, 1.7], [0.12, 0.1, 0.2]], legs: [0.1, -0.02], hipTwist: 0.06 },     // el belde
+      { arms: [[0.1, 0.35, 0.5], [0.18, -0.15, 0.15]], legs: [-0.02, 0.14], hipTwist: -0.05 } // adım
+    ];
+    const P = POSES[pose % POSES.length];
+    root.rotation.y = P.hipTwist;
+
+    const sleeveLong = /shirt|sweater|coat|kidsSet|kidsCoat/.test(top);
+    const sleeveShort = /tee|kidsTee|dress/.test(top);
+    const upperLen = gender === "m" ? 0.31 : 0.29, foreLen = gender === "m" ? 0.27 : 0.25;
+
+    [-1, 1].forEach((s, i) => {
+      const [az, ax, bend] = P.arms[i];
+      const sh = new T.Group();
+      sh.position.set(s * B.shoulderX, B.shoulderY, 0);
+      sh.rotation.set(ax, 0, s * az);
+      root.add(sh);
+      add(limb(B.upper * 1.1, B.upper, B.upper * 0.78, upperLen), skin, 0, 0, 0, sh);
+      const el = new T.Group();
+      el.position.y = -upperLen;
+      el.rotation.x = -bend;
+      sh.add(el);
+      add(new T.SphereGeometry(B.upper * 0.8, 12, 10), skin, 0, 0, 0, el);
+      if (sleeveLong || (sleeveShort && top !== "dress")) {
+        const cap = add(new T.SphereGeometry(B.upper * 1.55, 16, 12), topM, 0, 0.005, 0, sh);
+        cap.scale.set(1, 0.85, 0.95);
+        if (sleeveLong) add(new T.SphereGeometry(B.upper * 1.05, 12, 10), topM, 0, -upperLen, 0, sh);
+      }
+      add(limb(B.fore * 1.1, B.fore, B.fore * 0.68, foreLen), skin, 0, 0, 0, el);
+      const hand = add(new T.SphereGeometry(0.045, 14, 10), skin, 0, -foreLen - 0.06, 0.005, el);
+      hand.scale.set(0.55, 1.45, 0.95);
+      const thumb = add(new T.SphereGeometry(0.016, 8, 6), skin, -s * 0.02, -foreLen - 0.035, 0.022, el);
+      thumb.scale.set(1, 2, 1);
+      // Kollar: kıyafet kolu
+      if (top !== "dress" || false) {
+        if (sleeveLong) {
+          add(tube(B.upper * 1.45, B.upper * 1.2, upperLen + 0.02), topM, 0, 0.01, 0, sh);
+          add(tube(B.fore * 1.5, B.fore * 1.25, foreLen - 0.02), topM, 0, 0, 0, el);
+        } else if (sleeveShort && top !== "dress") {
+          add(tube(B.upper * 1.5, B.upper * 1.38, top === "dress" ? 0.06 : 0.13), topM, 0, 0.01, 0, sh);
+        }
+      }
+    });
+
+    // Bacaklar
+    const thighLen = gender === "m" ? 0.45 : 0.43, calfLen = gender === "m" ? 0.45 : 0.42;
+    const legRoots = [];
+    [-1, 1].forEach((s, i) => {
+      const hip = new T.Group();
+      hip.position.set(s * B.hipX, B.hipY, 0);
+      hip.rotation.set(P.legs[i], 0, s * 0.03);
+      root.add(hip);
+      add(limb(B.thigh, B.thigh * 0.92, B.thigh * 0.65, thighLen), skin, 0, 0, 0, hip);
+      const knee = new T.Group();
+      knee.position.y = -thighLen;
+      knee.rotation.x = Math.max(0, -P.legs[i]) * 0.6 + 0.02;
+      hip.add(knee);
+      add(new T.SphereGeometry(B.thigh * 0.62, 12, 10), skin, 0, 0, 0.005, knee);
+      add(lathe([[0, -calfLen], [B.calf * 0.5, -calfLen + 0.01], [B.calf * 0.55, -calfLen + 0.07], [B.calf * 1.05, -calfLen * 0.55],
+                 [B.calf * 1.1, -calfLen * 0.25], [B.calf * 0.95, -0.02], [0, 0.005]], 16), skin, 0, 0, 0, knee);
+      const foot = new T.Group();
+      foot.position.set(0, -calfLen, 0);
+      foot.rotation.x = -knee.rotation.x - hip.rotation.x;   // ayak yere paralel
+      knee.add(foot);
+      const fm = bottom || top === "dress" || top === "coat" ? shoeM : skin;
+      const f = add(new T.SphereGeometry(0.05, 18, 12), fm, 0, -0.03 + B.heel * 0.3, 0.055, foot);
+      f.scale.set(gender === "m" ? 1.0 : 0.8, 0.85, 2.3);
+      const ank = add(new T.CylinderGeometry(B.calf * 0.62, B.calf * 0.75, 0.07, 14), fm, 0, -0.01, 0, foot);
+      ank.visible = fm === shoeM;
+      f.rotation.x = B.heel ? 0.35 : 0;
+      if (B.heel) add(new T.CylinderGeometry(0.01, 0.007, B.heel, 8), fm, 0, -0.04 - B.heel * 0.3, -0.03, foot);
+      legRoots.push({ hip, knee, thighLen, calfLen });
+    });
+
+    // ---- Kıyafet kabukları
+    const tor = B.torso;
+    const neckTop = tor[tor.length - 4][1];
+    // Kalçanın en geniş noktasının altında kumaş daralmaz, düz düşer (üstler ve kaban için)
+    const hipPeak = tor.slice(0, 6).reduce((a, p) => (p[0] > a[0] ? p : a));
+    const torsoShell = (y0, y1, m, grow, drape = true) => {
+      let prof = slice(tor, y0, y1, grow);
+      if (drape) prof = prof.map(([r, y]) => [y < hipPeak[1] ? hipPeak[0] * grow + 0.006 : r, y]);
+      return flat(add(lathe(prof), m), B.depth);
+    };
     if (top === "dress") {
-      batch.add("dress", local(fx, 0, shoulder + 0.055 * s, 0.13 * s, 0, 0, 0, s), topColor);
+      const waist = gender === "f" ? 1.11 : 1.14;
+      torsoShell(waist, neckTop - 0.01, topM, 1.06);
+      const hem = 0.48;
+      const sk = add(lathe([[0.15, waist + 0.04], [0.15, waist], [0.2, 0.98], [0.25, 0.75], [0.3, hem]].reverse(), 30), topM);
+      sk.scale.z = 0.78;
     } else {
-      if (bottom) batch.add("pants", local(fx, 0, 1.12 * s, 0.13 * s, 0, 0, 0, s), bottomColor);
-      batch.add(top, local(fx, 0, shoulder + 0.055 * s, 0.17 * s, 0, 0, 0, kid ? 1 : s), topColor);
+      const hemY = top === "coat" || top === "kidsCoat" ? 0.5 : (top === "shirt" ? 0.86 : 0.9);
+      if (top === "coat" || top === "kidsCoat") {
+        torsoShell(0.97, neckTop - 0.005, topM, 1.12);
+        const sk = add(lathe([[0.215, 0.97], [0.22, 0.8], [0.23, hemY]].reverse(), 30), topM);
+        sk.scale.z = 0.8;
+        const lap = add(new T.TorusGeometry(0.07, 0.018, 8, 20), topM, 0, neckTop - 0.02, 0.01);
+        lap.rotation.x = Math.PI / 2; lap.scale.set(1.2, 1, 1);
+      } else {
+        torsoShell(hemY, neckTop - 0.005, topM, top === "sweater" || top === "kidsSet" ? 1.13 : 1.1);
+        if (top === "shirt") {
+          const col = add(new T.TorusGeometry(0.052, 0.014, 8, 20), topM, 0, neckTop + 0.012, 0.008);
+          col.rotation.x = Math.PI / 2;
+        }
+      }
+    }
+    // Düğmeler (gömlek ve kaban önü)
+    const btnAt = (y, grow) => (slice(tor, y, y + 0.001, grow)[0][0]) * B.depth + 0.004;
+    if (top === "shirt") {
+      const bm = new T.MeshStandardMaterial({ color: 0xf5f5f2, roughness: 0.4 });
+      for (let i = 0; i < 5; i++) { const y = 1.36 - i * 0.1; add(new T.SphereGeometry(0.006, 8, 6), bm, 0, y, btnAt(y, 1.1)); }
+    }
+    if (top === "coat" || top === "kidsCoat") {
+      const bm = new T.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.35, metalness: 0.3 });
+      const strip = new T.MeshStandardMaterial({ color: new T.Color(opts.topColor ?? 0x8d939c).multiplyScalar(0.7), roughness: 0.9 });
+      [1.3, 1.18, 1.06].forEach((y) => add(new T.SphereGeometry(0.011, 10, 8), bm, 0.025, y, btnAt(y, 1.12) + 0.002));
+      [0.92, 0.78].forEach((y) => add(new T.SphereGeometry(0.011, 10, 8), bm, 0.025, y, 0.22 * 0.8 + 0.006));
+      add(new T.BoxGeometry(0.008, 0.42, 0.004), strip, 0, 0.74, 0.22 * 0.8 + 0.003);
+    }
+    if (bottom && top !== "dress") {
+      const waistY = gender === "f" ? 1.06 : 1.08;
+      torsoShell(B.torso[0][1] + 0.005, waistY, botM, 1.05, false);
+      legRoots.forEach(({ hip, knee, thighLen, calfLen }) => {
+        add(tube(B.thigh * 1.18, B.thigh * 0.92, thighLen + 0.04), botM, 0, 0.04, 0, hip);
+        add(tube(B.thigh * 1.0, B.calf * 1.35, calfLen + 0.01), botM, 0, 0.04, 0, knee);
+      });
     }
     return fx;
   }

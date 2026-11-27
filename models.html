@@ -24,6 +24,7 @@
     <nav id="nav">
       <button data-s="garments" class="active">Kıyafetler</button>
       <button data-s="fixtures">Askılık &amp; reyon</button>
+      <button data-s="mannequins">Mankenler</button>
     </nav>
     <a href="index.html">← Uygulama</a>
   </header>
@@ -47,7 +48,7 @@
     controls.maxPolarAngle = Math.PI * 0.49;
     let scene;
 
-    function tag(text, x, y, z, parent) {
+    function tag(text, x, y, z, parent, k = 0.0045) {
       const c = document.createElement("canvas"), g = c.getContext("2d");
       g.font = "700 40px system-ui, sans-serif";
       const w = Math.ceil(g.measureText(text).width) + 32;
@@ -55,7 +56,7 @@
       g.fillStyle = "rgba(255,255,255,.92)"; g.fillRect(0, 0, w, 64);
       g.fillStyle = "#1b2330"; g.font = "700 40px system-ui, sans-serif"; g.textBaseline = "middle"; g.fillText(text, 16, 34);
       const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false }));
-      s.scale.set(w * 0.0045, 64 * 0.0045, 1);
+      s.scale.set(w * k, 64 * k, 1);
       s.position.set(x, y, z); s.renderOrder = 9;
       parent.add(s);
     }
@@ -133,7 +134,29 @@
       camera.position.set(-1, 7.5, 18); controls.target.set(-1, 0.9, 0);
     }
 
-    const scenes = { garments, fixtures };
+    function mannequins() {
+      const batch = base();
+      const C = MD.COLORS;
+      const list = [
+        [{ gender: "f", pose: 0, top: "dress", topColor: C["Lacivert"] }, "Elbise"],
+        [{ gender: "f", pose: 1, top: "coat", bottom: "pants", topColor: C["Camel"], bottomColor: C["Siyah"] }, "Kaban + pantolon"],
+        [{ gender: "f", pose: 2, top: "sweater", bottom: "pants", topColor: C["Bej"], bottomColor: C["Açık Mavi"], shoeColor: C["Beyaz"] }, "Kazak + jean"],
+        [{ gender: "m", pose: 0, top: "shirt", bottom: "pants", topColor: C["Mavi"], bottomColor: C["Haki"] }, "Gömlek + chino"],
+        [{ gender: "m", pose: 1, top: "coat", bottom: "pants", topColor: C["Siyah"], bottomColor: C["Koyu Mavi"] }, "Mont + jean"],
+        [{ gender: "m", pose: 2, top: "tee", bottom: "pants", topColor: C["Beyaz"], bottomColor: C["Antrasit"], shoeColor: C["Beyaz"] }, "Tişört + pantolon"],
+        [{ kid: true, pose: 2, top: "kidsTee", bottom: "pants", topColor: C["Sarı"], bottomColor: C["Mavi"], shoeColor: C["Beyaz"] }, "Çocuk"],
+        [{ kid: true, pose: 0, gender: "f", top: "dress", topColor: C["Pembe"] }, "Çocuk elbise"]
+      ];
+      list.forEach(([o, name], i) => {
+        const x = (i - (list.length - 1) / 2) * 0.95;
+        MD.mannequin(scene, batch, { x, z: 0, ry: (i % 2 ? -0.15 : 0.15), ...o });
+        tag(name, x, o.kid ? 1.3 : 2.0, 0, scene, 0.0018);
+      });
+      batch.build(scene);
+      camera.position.set(0, 1.5, 8.2); controls.target.set(0, 0.95, 0);
+    }
+
+    const scenes = { garments, fixtures, mannequins };
     function load(name) {
       if (scene) scene.traverse((o) => { if (o.material && o.material.map) o.material.map.dispose(); });
       scenes[name]();
@@ -148,7 +171,7 @@
       camera.updateProjectionMatrix();
     }
     addEventListener("resize", resize); resize();
-    load(new URLSearchParams(location.search).get("s") === "fixtures" ? "fixtures" : "garments");
+    load(scenes[new URLSearchParams(location.search).get("s")] ? new URLSearchParams(location.search).get("s") : "garments");
     (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
   })();
   </script>

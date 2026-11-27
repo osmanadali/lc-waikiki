@@ -73,8 +73,9 @@
     "Z-EV": ["fold", "fold", "fold"]
   };
   const MANNEQUIN = {
-    "Z-KAD": [{ top: "dress", topColor: 0x1f2d55 }, { top: "coat", bottom: "pants", topColor: 0xb98a55, bottomColor: 0x22242a }, { top: "sweater", bottom: "pants", topColor: 0xd9c7a7, bottomColor: 0x9cc3e4 }],
-    "Z-ERK": [{ top: "shirt", bottom: "pants", topColor: 0x4f86c6, bottomColor: 0x7c7a52 }, { top: "coat", bottom: "pants", topColor: 0x22242a, bottomColor: 0x2c4a77 }, { top: "sweater", bottom: "pants", topColor: 0x3f444c, bottomColor: 0x8d939c }]
+    "Z-KAD": [{ gender: "f", pose: 0, top: "dress", topColor: 0x1f2d55 }, { gender: "f", pose: 1, top: "coat", bottom: "pants", topColor: 0xb98a55, bottomColor: 0x22242a }, { gender: "f", pose: 2, top: "sweater", bottom: "pants", topColor: 0xd9c7a7, bottomColor: 0x9cc3e4, shoeColor: 0xf2f2ee }],
+    "Z-ERK": [{ gender: "m", pose: 2, top: "shirt", bottom: "pants", topColor: 0x4f86c6, bottomColor: 0x7c7a52 }, { gender: "m", pose: 0, top: "coat", bottom: "pants", topColor: 0x22242a, bottomColor: 0x2c4a77 }, { gender: "m", pose: 1, top: "sweater", bottom: "pants", topColor: 0x3f444c, bottomColor: 0x8d939c, shoeColor: 0x6b4a33 }],
+    "Z-COC": [{ kid: true, pose: 2, top: "kidsTee", bottom: "pants", topColor: 0xf3d36b, bottomColor: 0x4f86c6, shoeColor: 0xf2f2ee }, { kid: true, pose: 1, top: "kidsCoat", bottom: "pants", topColor: 0xc8423d, bottomColor: 0x1f2d55 }, { kid: true, pose: 0, top: "dress", gender: "f", topColor: 0xf2a7bf }]
   };
 
   // Bir raf alanına (rect) kıyafet tipine uygun mobilya yerleştir
