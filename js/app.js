@@ -316,7 +316,7 @@
     flag: '<path d="M12 6h4v36h-4zM16 8h22l-5 8 5 8H16z"/>',
     dot: '<circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="3" opacity=".4"/>'
   };
-  let navOpen = false, navProduct = null, navFocus = null, lastInstr = "", lastSig = "", follow = true;
+  let navOpen = false, navProduct = null, navFocus = null, lastInstr = "", lastSig = "", follow = true, pushed = false;
 
   function spotOf(p) {
     const s = L.shelfSpot(p.zone, p.shelf);
@@ -343,7 +343,9 @@
     navOpen = true;
     follow = !!Nav.state.pos;
     $("nFollow").classList.toggle("on", follow);
-    try { history.pushState({ nav: 1 }, ""); } catch (_) {}
+    // Telefonun geri tuşu navigasyonu kapatsın (yalnızca kayıt eklenebildiyse geri gidilir)
+    pushed = false;
+    try { history.pushState({ nav: 1 }, ""); pushed = true; } catch (_) {}
     if (has3D) {
       $("navMap").innerHTML = '<div class="loading">3D harita yükleniyor…</div>';
       if (window.Map3D) window.Map3D.hide();
@@ -360,7 +362,8 @@
     if (window.Map3D) window.Map3D.hide();
     $("navv").classList.add("hidden");
     document.body.style.overflow = $("sheet").classList.contains("hidden") ? "" : "hidden";
-    if (!fromPop) { try { history.back(); } catch (_) {} }
+    if (!fromPop && pushed) { try { history.back(); } catch (_) {} }
+    pushed = false;
     if (!$("sheet").classList.contains("hidden") && current) setView(view);
   }
   window.addEventListener("popstate", () => { if (navOpen) closeNav(true); });
@@ -576,11 +579,12 @@
   // Basılı QR telefon kamerasıyla okutulunca: index.html?at=K3
   (function fromUrl() {
     const q = new URLSearchParams(location.search);
-    const a = L.parseAnchor(q.get("at"));
+    const hash = /^#at-([A-Za-z0-9-]+)$/.exec(location.hash || "");      // #at-K3 (paylaşılan bağlantılar)
+    const a = L.parseAnchor(q.get("at") || (hash && hash[1]));
     const sku = (q.get("sku") || "").toUpperCase();
     if (a) Nav.setAnchor(a);
     if (a || base[sku]) {
-      try { history.replaceState(null, "", location.pathname); } catch (_) {}
+      try { history.replaceState(null, "", location.pathname); } catch (_) { try { location.hash = ""; } catch (__) {} }
       openNav(base[sku] ? product(sku) : null).then(() => a && toast(`📍 Konumunuz: ${a.label}`));
     }
   })();
