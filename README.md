@@ -19,6 +19,7 @@ Mağazada müşteriye açmak için: her reyona / girişe **QR kod** asılır, QR
 
 ## Prototipte neler var
 
+- **3D mağaza görünümü (varsayılan):** Katlar üst üste 3D olarak çizilir. Raflar gerçek kutular, hedef raf kırmızı parlar ve üstünde zıplayan bir işaret durur. Girişten (gerekirse merdivenden yukarı) rafa kadar hareketli bir rota çizilir. Parmakla döndürülür / yakınlaştırılır; "Rafa yaklaş" ve "Tüm mağaza" düğmeleri kamerayı uçurur. WebGL olmayan cihazlarda otomatik 2D plana düşer.
 - **Müşteri:** Türkçe karakterden bağımsız arama ("cocuk" = "çocuk"), kategori filtreleri, stok durumu (Stokta / Son N / Tükendi), beden bazlı stok. Kat planında hedef raf yanıp söner, girişten rafa rota çizilir. Ürün üst kattaysa zemin katta merdivene giden yol gösterilir.
 - **Personel:** SKU/EPC okutup ürünü bir reyon ve rafa atama, RFID okuyucu okumasını simüle etme, son hareketler kaydı.
 - Her ürünün "konum son doğrulama" zamanı ve kaynağı (sayım, personel, RFID okuyucu) gösterilir.
@@ -55,7 +56,9 @@ Kıyafetteki beyaz, mıknatıslı alarm etiketi (**EAS hard tag**) kasada sökü
 - `index.html`: arayüz iskeleti (müşteri + personel modları, ürün detay paneli)
 - `css/style.css`: mobil öncelikli stil, karanlık mod
 - `js/data.js`: örnek mağaza planı, raflar, ürünler (**gerçek veriyle değiştirilecek**)
-- `js/app.js`: arama, kat planı çizimi ve rota, personel atama, RFID simülasyonu
+- `js/map3d.js`: 3D mağaza sahnesi (katlar, raflar, merdiven, rota, kamera)
+- `vendor/`: three.js r147 ve OrbitControls (MIT lisansı, yerel kopya: mağaza wifi'si zayıfsa da çalışır)
+- `js/app.js`: arama, 2D kat planı ve rota, 3D/2D geçişi, personel atama, RFID simülasyonu
 
 ## Sonraki adımlar
 

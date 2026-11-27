@@ -119,8 +119,10 @@
     drawFloor(z.floor);
     $("sheet").classList.remove("hidden");
     document.body.style.overflow = "hidden";
+    setView(view);
   }
   function closeDetail() {
+    if (window.Map3D) window.Map3D.hide();
     $("sheet").classList.add("hidden");
     document.body.style.overflow = "";
   }
@@ -130,6 +132,37 @@
   $("dFloors").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (b) drawFloor(+b.dataset.f);
+  });
+
+  // 3D / 2D görünüm
+  const has3D = !!(window.Map3D && window.Map3D.supported);
+  let view = has3D ? "3d" : "2d";
+  if (!has3D) $("dView").querySelector('[data-v="3d"]').disabled = true;
+  function setView(v) {
+    view = v;
+    const is3 = v === "3d" && has3D;
+    $("map3d").classList.toggle("hidden", !is3);
+    $("hint3d").classList.toggle("hidden", !is3);
+    $("dCam").classList.toggle("hidden", !is3);
+    $("map2d").classList.toggle("hidden", is3);
+    $("dView").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.v === (is3 ? "3d" : "2d")));
+    if (is3) {
+      window.Map3D.show($("map3d"), {
+        store: S, zoneById, shelfRects,
+        target: { zone: current.zone, shelf: current.shelf }
+      });
+    } else if (window.Map3D) {
+      window.Map3D.hide();
+    }
+  }
+  $("dView").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b && !b.disabled) setView(b.dataset.v);
+  });
+  $("dCam").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.c === "shelf") window.Map3D.focusShelf(); else window.Map3D.overview();
   });
 
   function shelfRects(z) {

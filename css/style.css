@@ -142,3 +142,14 @@ button.primary, button.secondary, button.ghost {
 .size b { display: block; font-size: 14px; }
 .size.zero { opacity: .45; text-decoration: line-through; }
 .seen { color: var(--muted); font-size: 12px; margin-top: 14px; }
+
+/* 3D görünüm */
+.view-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.seg { display: flex; background: var(--bg); border-radius: 9px; padding: 3px; }
+.seg button { border: 0; background: transparent; color: var(--muted); padding: 6px 14px; border-radius: 7px; font-weight: 700; font-size: 13px; }
+.seg button.active { background: var(--brand); color: #fff; }
+.cam { display: flex; gap: 6px; }
+.cam button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+.map3d { padding: 0; overflow: hidden; touch-action: none; min-height: 300px; }
+.map3d canvas { display: block; width: 100% !important; border-radius: 12px; }
+.hint3d { color: var(--muted); font-size: 12px; text-align: center; margin: 6px 0 0; }

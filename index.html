@@ -73,15 +73,32 @@
       <h2 id="dTitle"></h2>
       <p id="dMeta" class="meta"></p>
       <div class="where" id="dWhere"></div>
-      <div class="floor-tabs" id="dFloors"></div>
-      <div class="map-wrap"><svg id="map" viewBox="0 0 400 270" role="img"></svg></div>
+      <div class="view-bar">
+        <div class="seg" id="dView" role="tablist" aria-label="Harita görünümü">
+          <button data-v="3d" class="active">3D</button>
+          <button data-v="2d">2D</button>
+        </div>
+        <div class="cam" id="dCam">
+          <button data-c="shelf">🎯 Rafa yaklaş</button>
+          <button data-c="all">🏬 Tüm mağaza</button>
+        </div>
+      </div>
+      <div class="map-wrap map3d" id="map3d" aria-label="3D mağaza görünümü"></div>
+      <p class="hint3d" id="hint3d">Döndürmek için sürükle · yakınlaştırmak için iki parmakla sıkıştır</p>
+      <div id="map2d" class="hidden">
+        <div class="floor-tabs" id="dFloors"></div>
+        <div class="map-wrap"><svg id="map" viewBox="0 0 400 270" role="img"></svg></div>
+      </div>
       <h3>Beden / stok</h3>
       <div class="sizes" id="dSizes"></div>
       <p class="seen" id="dSeen"></p>
     </div>
   </div>
 
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/map3d.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
