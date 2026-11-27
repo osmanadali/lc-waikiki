@@ -62,12 +62,134 @@
     return new T.Mesh(new T.BoxGeometry(w, h, d), m);
   }
 
+  const MD = window.Models3D;
+  const DEFAULT_TYPES = {
+    "Z-KAD": ["tee", "pants", "dress", "sweater", "coat", "shirt"],
+    "Z-ERK": ["shirt", "pants", "sweater", "tee", "coat", "pants"],
+    "Z-COC": ["kidsTee", "kidsSet", "kidsCoat", "kidsTee"],
+    "Z-BEB": ["onesie", "onesie", "fold"],
+    "Z-AYK": ["shoe", "boot", "shoe"],
+    "Z-AKS": ["bag", "fold", "bag"],
+    "Z-EV": ["fold", "fold", "fold"]
+  };
+  const MANNEQUIN = {
+    "Z-KAD": [{ top: "dress", topColor: 0x1f2d55 }, { top: "coat", bottom: "pants", topColor: 0xb98a55, bottomColor: 0x22242a }, { top: "sweater", bottom: "pants", topColor: 0xd9c7a7, bottomColor: 0x9cc3e4 }],
+    "Z-ERK": [{ top: "shirt", bottom: "pants", topColor: 0x4f86c6, bottomColor: 0x7c7a52 }, { top: "coat", bottom: "pants", topColor: 0x22242a, bottomColor: 0x2c4a77 }, { top: "sweater", bottom: "pants", topColor: 0x3f444c, bottomColor: 0x8d939c }]
+  };
+
+  // Bir raf alanına (rect) kıyafet tipine uygun mobilya yerleştir
+  function buildFixture(g, batch, type, ri, px, pz, rw, rd, colors, seed) {
+    if (type === "shoe" || type === "boot" || type === "bag") {
+      const len = Math.min(rw - 0.6, 3);
+      // sırt sırta iki raf: biri koridora (kameraya), biri arkaya bakar
+      MD.shelfUnit(g, batch, { x: px, z: pz + 0.25, len, type, colors, seed });
+      MD.shelfUnit(g, batch, { x: px, z: pz - 0.25, ry: Math.PI, len, type, colors, seed: seed + 5 });
+      return;
+    }
+    const tables = type === "fold" || ((type === "tee" || type === "sweater" || type === "kidsTee") && ri % 3 === 2);
+    if (tables) {
+      const n = rw > 3.6 ? 2 : 1;
+      for (let i = 0; i < n; i++)
+        MD.table(g, batch, { x: px + (n === 1 ? 0 : (i - 0.5) * rw / 2), z: pz, colors, seed: seed + i, stack: type === "fold" ? 5 : 4 });
+      return;
+    }
+    if (ri % 2 === 1) {
+      const kid = /kids|onesie/.test(type);
+      const n = rw > 3.5 ? 2 : 1;
+      for (let i = 0; i < n; i++)
+        MD.round(g, batch, { x: px + (n === 1 ? 0 : (i - 0.5) * rw / 2), z: pz, r: kid ? 0.45 : 0.6, type, colors, seed: seed + i });
+      return;
+    }
+    MD.rail(g, batch, { x: px, z: pz, len: Math.min(rw - 0.9, 3), type, colors, seed });
+  }
+
+  // Mobilya parçalarını malzemeye göre tek geometride birleştir (yüzlerce çizim çağrısı → birkaç tane)
+  function bakeStatic(g) {
+    g.updateMatrixWorld(true);
+    const inv = new T.Matrix4().copy(g.matrixWorld).invert();
+    const byMat = new Map();
+    const remove = [];
+    g.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material)) return;
+      let p = o.parent, fx = false;
+      while (p && p !== g) { if (p.userData.fixture) { fx = true; break; } p = p.parent; }
+      if (!fx) return;
+      const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone());
+      geo.applyMatrix4(new T.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+      ["uv2"].forEach((a) => geo.deleteAttribute(a));
+      if (!byMat.has(o.material)) byMat.set(o.material, []);
+      byMat.get(o.material).push(geo);
+      remove.push(o);
+    });
+    remove.forEach((o) => { o.parent.remove(o); o.geometry.dispose(); });
+    byMat.forEach((geos, m) => {
+      const merged = T.BufferGeometryUtils.mergeBufferGeometries(geos);
+      geos.forEach((x) => x.dispose());
+      if (merged) g.add(new T.Mesh(merged, m));
+    });
+  }
+
+  function floorMat(dark) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const x = c.getContext("2d");
+    x.fillStyle = dark ? "#39424f" : "#eef0f2";
+    x.fillRect(0, 0, 128, 128);
+    x.strokeStyle = dark ? "#2e3641" : "#dcdfe3";
+    x.lineWidth = 2;
+    x.strokeRect(1, 1, 126, 126);
+    const tex = new T.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(40 / 0.8, 27 / 0.8);
+    tex.anisotropy = 4;
+    return new T.MeshStandardMaterial({ map: tex, roughness: 0.55 });
+  }
+
+  function buildWalls(g, dark) {
+    const wm = new T.MeshStandardMaterial({ color: dark ? 0x5b6472 : 0xf7f5f1, roughness: 0.9 });
+    const back = new T.Mesh(new T.BoxGeometry(40, 3.4, 0.2), wm);
+    back.position.set(0, 1.7, -13.4);
+    const left = new T.Mesh(new T.BoxGeometry(0.2, 3.4, 27), wm);
+    left.position.set(-19.9, 1.7, 0);
+    g.add(back, left);
+  }
+
+  // Çift yüzlü, tavandan sarkan reyon tabelası
+  function sign(text, color, w, x, z) {
+    const c = document.createElement("canvas");
+    c.width = 512; c.height = 96;
+    const g = c.getContext("2d");
+    g.fillStyle = color; g.fillRect(0, 0, 512, 96);
+    g.fillStyle = "#fff";
+    g.font = "800 52px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(text.toLocaleUpperCase("tr"), 256, 52, 480);
+    const tex = new T.CanvasTexture(c);
+    tex.anisotropy = 4;
+    const face = new T.MeshBasicMaterial({ map: tex });
+    const side = new T.MeshBasicMaterial({ color });
+    const h = w * 96 / 512;
+    const grp = new T.Group();
+    const b = new T.Mesh(new T.BoxGeometry(w, h, 0.06), [side, side, side, side, face, face]);
+    b.position.y = 3.1;
+    grp.add(b);
+    const cm = new T.MeshBasicMaterial({ color: 0x888888 });
+    [-w / 2 + 0.2, w / 2 - 0.2].forEach((cx) => {
+      const cb = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.6, 4), cm);
+      cb.position.set(cx, 3.1 + h / 2 + 0.3, 0);
+      grp.add(cb);
+    });
+    grp.position.set(x, 0, z);
+    return grp;
+  }
+
   /**
    * opts: { store, zoneById, shelfRects(zone), target: { zone, shelf } }
    */
   function show(el, opts) {
     hide();
     const { store, zoneById, shelfRects, target } = opts;
+    const products = opts.products || [];
     const tz = zoneById[target.zone];
     const tf = tz.floor;
 
@@ -76,7 +198,7 @@
     const renderer = new T.WebGLRenderer({ antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height);
-    renderer.outputEncoding = T.sRGBEncoding;
+    renderer.outputEncoding = T.LinearEncoding; // renkler tasarlandığı gibi (sRGB çıkışı soluklaştırıyordu)
     el.innerHTML = "";
     el.appendChild(renderer.domElement);
 
@@ -85,7 +207,7 @@
     scene.background = new T.Color(bg);
     const dark = scene.background.getHSL({}).l < 0.3;
 
-    scene.add(new T.HemisphereLight(0xffffff, dark ? 0x223040 : 0xb8c2d0, dark ? 0.75 : 0.9));
+    scene.add(new T.HemisphereLight(0xffffff, dark ? 0x223040 : 0x9aa3b0, dark ? 0.85 : 0.75));
     const sun = new T.DirectionalLight(0xffffff, 0.7);
     sun.position.set(-15, 40, 25);
     scene.add(sun);
@@ -110,7 +232,7 @@
         return;
       }
 
-      const slab = box(40, 0.4, 27, mat(dark ? 0x2a3442 : 0xe9edf3, op));
+      const slab = box(40, 0.4, 27, active ? floorMat(dark) : mat(dark ? 0x2a3442 : 0xe9edf3, op));
       slab.position.set(0, -0.2, 0);
       g.add(slab);
       const edges = new T.LineSegments(new T.EdgesGeometry(slab.geometry),
@@ -119,57 +241,95 @@
       g.add(edges);
 
       if (active) {
-      const floorTag = label(f.name, { size: 1.1, bg: active ? "#1f3a93" : "rgba(120,130,150,0.85)", color: "#fff", opacity: active ? 1 : 0.7 });
-      floorTag.position.set(-19.5, 0.8, -12.5);
-      floorTag.center.set(0, 0.5);
-      g.add(floorTag);
+        const floorTag = label(f.name, { size: 1.1, bg: "#1f3a93", color: "#fff" });
+        floorTag.position.set(-19.5, 4.2, -12.5);
+        floorTag.center.set(0, 0.5);
+        g.add(floorTag);
+        buildWalls(g, dark);
       }
 
-      f.zones.forEach((z) => {
+      const batch = active && MD ? new MD.Batch() : null;
+      f.zones.forEach((z, zi) => {
         const isT = z.id === target.zone;
         const zc = new T.Color(z.color);
         const w = z.w * SCALE, d = z.h * SCALE;
         const cx = X(z.x + z.w / 2), cz = Z(z.y + z.h / 2);
 
-        const pad = box(w, 0.06, d, mat(zc, active ? (isT ? 0.55 : 0.32) : op * 0.6));
-        pad.position.set(cx, 0.03, cz);
+        // Reyon zemini: departmanın renginde hafif bir halı (shop-in-shop)
+        const pad = box(w, 0.03, d, mat(zc, active ? (isT ? 0.34 : 0.2) : op * 0.5));
+        pad.position.set(cx, 0.015, cz);
         g.add(pad);
+        if (!active) return;
 
-        if (z.service) {
-          const hgt = z.id === "Z-DEN" ? 2.4 : 1.1;
-          const b = box(w * 0.85, hgt, d * 0.7, mat(0xaab3bf, op));
-          b.position.set(cx, hgt / 2, cz);
-          g.add(b);
+        if (!batch) {                         // modeller yüklenemezse basit kutular
+          if (!z.service) shelfRects(z).forEach((r) => {
+            const s = box(r.w * SCALE * 0.9, SHELF_H, r.h * SCALE * 0.7, mat(zc, 1));
+            s.position.set(X(r.x + r.w / 2), SHELF_H / 2, Z(r.y + r.h / 2)); g.add(s);
+          });
+        } else if (z.service) {
+          if (z.id === "Z-KAS") MD.cashDesk(g, { x: cx, z: cz + 0.4, w: Math.min(w - 1.2, 4) });
+          else MD.fittingRooms(g, { x: cx, z: cz, w: w - 0.6, d: d - 0.8, n: Math.max(2, Math.round((w - 0.6) / 1.5)), accent: 0x1f3a93 });
         } else {
-          shelfRects(z).forEach((r) => {
+          const pal = MD.PALETTES[z.id] || [0x8d939c];
+          const defs = DEFAULT_TYPES[z.id] || ["tee"];
+          let lowest = 0;
+          shelfRects(z).forEach((r, ri) => {
             const hit = isT && r.id === target.shelf;
-            const sw = r.w * SCALE * 0.92, sd = r.h * SCALE * 0.7;
-            const m = hit
-              ? mat(HL, 1, { emissive: HL, emissiveIntensity: 0.45 })
-              : mat(zc.clone().lerp(new T.Color(0xffffff), dark ? 0.1 : 0.35), op);
-            const s = box(sw, SHELF_H, sd, m);
             const px = X(r.x + r.w / 2), pz = Z(r.y + r.h / 2);
-            s.position.set(px, SHELF_H / 2, pz);
-            g.add(s);
-            if (active) {
-              const id = label(r.id, { size: 0.55, bg: hit ? "#ff3b6b" : "rgba(255,255,255,0.85)", color: hit ? "#fff" : "#445" });
-              id.position.set(px, SHELF_H + 0.35, pz);
-              g.add(id);
-            }
+            const rw = r.w * SCALE, rd = r.h * SCALE;
+            lowest = Math.max(lowest, r.y + r.h);
+            const here = products.filter((p) => p.zone === z.id && p.shelf === r.id);
+            const type = here.length ? MD.typeOf(here[0].name, here[0].cat) : defs[ri % defs.length];
+            const colors = here.length ? here.map((p) => MD.colorOf(p.color)) : pal;
+            buildFixture(g, batch, type, ri, px, pz, rw, rd, colors, zi * 31 + ri);
+
+            const id = label(r.id, { size: 0.55, bg: hit ? "#ff3b6b" : "rgba(255,255,255,0.88)", color: hit ? "#fff" : "#445" });
+            id.position.set(px, 2.25, pz + rd / 2 - 0.2);
+            g.add(id);
+
             if (hit) {
+              const hm = mat(HL, 0.55, { emissive: HL, emissiveIntensity: 0.6 });
+              const hp = box(rw - 0.25, 0.04, rd - 0.25, hm);
+              hp.position.set(px, 0.05, pz);
+              g.add(hp);
               targetShelfPos = new T.Vector3(px, Y(f.id), pz);
               targetShelfPos.front = Z(r.y + r.h) + 0.25;
               targetShelfPos.cx = px;
-              animated.push((t) => { m.emissiveIntensity = 0.3 + 0.35 * (0.5 + 0.5 * Math.sin(t * 4)); });
+              animated.push((t) => { hm.opacity = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 4)); });
             }
           });
+
+          // Duvar üniteleri (arka ve sol duvar boyunca)
+          const accent = zc.clone().lerp(new T.Color(0xffffff), 0.55).getHex();
+          const wallType = defs[0];
+          if (z.y <= 25) {
+            const n = Math.floor((w - 0.4) / 1.25);
+            for (let i = 0; i < n; i++)
+              MD.wallBay(g, batch, { x: X(z.x) + 0.2 + 0.625 + i * 1.25, z: -13.28, type: wallType, colors: pal, seed: zi * 13 + i, accent });
+          }
+          if (z.x <= 25) {
+            const n = Math.floor((d - 0.4) / 1.25);
+            for (let i = 0; i < n; i++)
+              MD.wallBay(g, batch, { x: -19.78, z: Z(z.y) + 0.2 + 0.625 + i * 1.25, ry: Math.PI / 2, type: defs[1 % defs.length], colors: pal, seed: zi * 17 + i, accent });
+          }
+          // Reyon önünde boş alan varsa manken podyumu
+          const free = (z.y + z.h - lowest) * SCALE;
+          if (free > 2 && MANNEQUIN[z.id]) {
+            const mz = Z(lowest) + free / 2;
+            const pod = box(Math.min(w - 2, 4.2), 0.15, 1.2, mat(0xf5f5f2, 1));
+            pod.position.set(cx, 0.075, mz);
+            g.add(pod);
+            MANNEQUIN[z.id].forEach((mq, i, arr) => {
+              const mx = cx + (i - (arr.length - 1) / 2) * 1.2;
+              const g2 = new T.Group(); g2.position.y = 0.15; g.add(g2);
+              MD.mannequin(g2, batch, { x: mx, z: mz, ry: (i - 1) * 0.25, ...mq });
+            });
+          }
         }
-        if (active) {
-          const zl = label(z.name, { size: 0.8 });
-          zl.position.set(cx, (z.service ? 2.9 : SHELF_H + 1.3), Z(z.y) + 0.6);
-          g.add(zl);
-        }
+        // Tavandan sarkan reyon tabelası
+        g.add(sign(z.name, z.color, Math.min(w - 1.2, 5.5), cx, Z(z.y) + 0.8));
       });
+      if (batch) { bakeStatic(g); batch.build(g); }
 
       if (f.entrance) {
         const ex = X(f.entrance.x), ez = 13.5;
@@ -246,7 +406,7 @@
       tip.position.y = 0.15;
       pin.add(head, tip);
       const base = targetShelfPos.clone();
-      base.y += SHELF_H + 1.4;
+      base.y += 2.9;
       pin.position.copy(base);
       scene.add(pin);
       const ring = new T.Mesh(new T.RingGeometry(0.9, 1.15, 40),
@@ -264,7 +424,7 @@
     }
 
     // Kamera
-    const camera = new T.PerspectiveCamera(42, width / height, 0.1, 400);
+    const camera = new T.PerspectiveCamera(42, width / height, 0.05, 400);
     const focusY = Y(tf);
     const look = new T.Vector3(0, focusY, 1);
     camera.position.set(-5, focusY + 25, 28);
@@ -320,8 +480,8 @@
       renderer, scene, controls, ro, raf: () => raf,
       focusShelf() {
         if (!targetShelfPos) return;
-        const tgt = new T.Vector3(targetShelfPos.x, targetShelfPos.y + 0.8, targetShelfPos.z);
-        flyTo(new T.Vector3(tgt.x - 3, tgt.y + 7, tgt.z + 10), tgt);
+        const tgt = new T.Vector3(targetShelfPos.x, targetShelfPos.y + 1.0, targetShelfPos.z);
+        flyTo(new T.Vector3(tgt.x - 2.2, tgt.y + 3.4, tgt.z + 6), tgt);
       },
       overview() {
         flyTo(new T.Vector3(-5, focusY + 25, 28), look.clone());
@@ -337,10 +497,8 @@
     ctx.controls.dispose();
     ctx.scene.traverse((o) => {
       if (o.geometry) o.geometry.dispose();
-      if (o.material) {
-        if (o.material.map) o.material.map.dispose();
-        o.material.dispose();
-      }
+      const ms = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+      ms.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
     });
     ctx.renderer.dispose();
     ctx.renderer.domElement.remove();

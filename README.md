@@ -20,6 +20,9 @@ Mağazada müşteriye açmak için: her reyona / girişe **QR kod** asılır, QR
 ## Prototipte neler var
 
 - **3D mağaza görünümü (varsayılan):** Katlar üst üste 3D olarak çizilir. Raflar gerçek kutular, hedef raf kırmızı parlar ve üstünde zıplayan bir işaret durur. Girişten (gerekirse merdivenden yukarı) rafa kadar hareketli bir rota çizilir. Parmakla döndürülür / yakınlaştırılır; "Rafa yaklaş" ve "Tüm mağaza" düğmeleri kamerayı uçurur. WebGL olmayan cihazlarda otomatik 2D plana düşer.
+- **Gerçekçi mağaza içi (3D):** Her raf alanına ürün tipine göre mobilya kurulur: çift askılık (H stand), yuvarlak askılık, katlı ürün masası, ayakkabı/çanta rafı. Arka ve sol duvarlarda duvar üniteleri (önden asılı ürün + katlı raf), reyon önlerinde manken podyumları, kasa bankosu, deneme kabinleri ve tavandan sarkan reyon tabelaları var. Ürünler gerçek renkleriyle askıda görünür. Aranan ürünün rafındaki kıyafetler o ürünün tipi ve rengindedir.
+- **Kıyafet modelleri:** tişört, gömlek, kazak, mont/kaban, elbise, pantolon/jean, çocuk tişört, eşofman ve mont, bebek tulum, sneaker, bot, çanta, katlanmış ürün ve askı. Hepsi kodla üretilir (`js/models3d.js`), dışarıdan model dosyası yok. Yüzlerce kıyafet "instancing" ile tek seferde çizildiği için telefonda akıcı kalır. Tümünü görmek için: `models.html`.
+- **Tasarım referansı:** LC Waikiki'nin İstinye Park konsept mağazası için yayımlanan tasarım yazısındaki "shop-in-shop" yaklaşımı: her departman kendi zemin rengi, duvar rengi ve tabelasıyla ayrışır, çocuk reyonu daha renkli. Gerçek LCY2 fotoğrafları/videosu gelirse mobilya ölçüleri ve renkler ona göre ayarlanmalı.
 - **Müşteri:** Türkçe karakterden bağımsız arama ("cocuk" = "çocuk"), kategori filtreleri, stok durumu (Stokta / Son N / Tükendi), beden bazlı stok. Kat planında hedef raf yanıp söner, girişten rafa rota çizilir. Ürün üst kattaysa zemin katta merdivene giden yol gösterilir.
 - **Personel:** SKU/EPC okutup ürünü bir reyon ve rafa atama, RFID okuyucu okumasını simüle etme, son hareketler kaydı.
 - Her ürünün "konum son doğrulama" zamanı ve kaynağı (sayım, personel, RFID okuyucu) gösterilir.
@@ -56,8 +59,10 @@ Kıyafetteki beyaz, mıknatıslı alarm etiketi (**EAS hard tag**) kasada sökü
 - `index.html`: arayüz iskeleti (müşteri + personel modları, ürün detay paneli)
 - `css/style.css`: mobil öncelikli stil, karanlık mod
 - `js/data.js`: örnek mağaza planı, raflar, ürünler (**gerçek veriyle değiştirilecek**)
+- `models.html`: 3D model galerisi (kıyafetler, askılıklar, reyon mobilyaları)
+- `js/models3d.js`: kıyafet, askı ve mobilya modelleri (prosedürel)
 - `js/map3d.js`: 3D mağaza sahnesi (katlar, raflar, merdiven, rota, kamera)
-- `vendor/`: three.js r147 ve OrbitControls (MIT lisansı, yerel kopya: mağaza wifi'si zayıfsa da çalışır)
+- `vendor/`: three.js r147, OrbitControls ve BufferGeometryUtils (MIT lisansı, yerel kopya: mağaza wifi'si zayıfsa da çalışır)
 - `js/app.js`: arama, 2D kat planı ve rota, 3D/2D geçişi, personel atama, RFID simülasyonu
 
 ## Sonraki adımlar

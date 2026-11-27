@@ -148,7 +148,7 @@
     $("dView").querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.v === (is3 ? "3d" : "2d")));
     if (is3) {
       window.Map3D.show($("map3d"), {
-        store: S, zoneById, shelfRects,
+        store: S, zoneById, shelfRects, products: all(),
         target: { zone: current.zone, shelf: current.shelf }
       });
     } else if (window.Map3D) {
