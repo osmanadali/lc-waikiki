@@ -8,7 +8,7 @@ Pilot mağaza: **LCY2 Mersin**. Mersin bölgesinde iletişimi en kolay kurulan m
 
 ## Çalıştırma
 
-Kurulum gerekmez. `index.html` dosyasını tarayıcıda açmak yeterli. Telefonda denemek için aynı ağda:
+Kurulum gerekmez. `index.html` dosyasını tarayıcıda açmak yeterli. Kamera (QR), sensörler ve çevrimdışı mod için sayfa bir sunucudan (telefonda **https**) açılmalı. Aynı ağda denemek için:
 
 ```bash
 python3 -m http.server 8000
@@ -23,6 +23,11 @@ Mağazada müşteriye açmak için: her reyona / girişe **QR kod** asılır, QR
 - **Gerçekçi mağaza içi (3D):** Her raf alanına ürün tipine göre mobilya kurulur: çift askılık (H stand), yuvarlak askılık, katlı ürün masası, ayakkabı/çanta rafı. Arka ve sol duvarlarda duvar üniteleri (önden asılı ürün + katlı raf), reyon önlerinde manken podyumları, kasa bankosu, deneme kabinleri ve tavandan sarkan reyon tabelaları var. Mankenler kadın, erkek ve çocuk oranlarında, eklemli (omuz, dirsek, kalça, diz) ve üç farklı pozda. Kıyafetler vücudu saran 3D giysiler: elbise eteği, kaban ve gömlek düğmeleri, uzun/kısa kollar, pantolon paçaları. Ürünler gerçek renkleriyle askıda görünür. Aranan ürünün rafındaki kıyafetler o ürünün tipi ve rengindedir.
 - **Kıyafet modelleri:** tişört, gömlek, kazak, mont/kaban, elbise, pantolon/jean, çocuk tişört, eşofman ve mont, bebek tulum, sneaker, bot, çanta, katlanmış ürün ve askı. Hepsi kodla üretilir (`js/models3d.js`), dışarıdan model dosyası yok. Yüzlerce kıyafet "instancing" ile tek seferde çizildiği için telefonda akıcı kalır. Tümünü görmek için: `models.html`.
 - **Tasarım referansı:** LC Waikiki'nin İstinye Park konsept mağazası için yayımlanan tasarım yazısındaki "shop-in-shop" yaklaşımı: her departman kendi zemin rengi, duvar rengi ve tabelasıyla ayrışır, çocuk reyonu daha renkli. Gerçek LCY2 fotoğrafları/videosu gelirse mobilya ölçüleri ve renkler ona göre ayarlanmalı.
+- **Canlı konum ve yol tarifi ("Beni rafa götür"):** Telefonda tam ekran navigasyon. Mavi nokta ve bakış yönü konisi kullanıcının yerini gösterir; raflardan/kabinlerden kaçan en kısa rota (A*) çizilir, katlar arası merdivenden geçer. "8 m sonra sağa dönün", "Merdivenle yukarı çıkın", "Vardınız" gibi talimatlar, titreşim ve isteğe bağlı Türkçe sesli yönlendirme. Ayrıntılar ve yöntem karşılaştırması: [`docs/konum-takibi.md`](docs/konum-takibi.md).
+  - **Konum nasıl bulunur:** (1) reyon/raf önündeki **QR etiketi** okutulur (uygulama içinden ya da telefon kamerasıyla, `index.html?at=K3`); (2) **adım + pusula** takibi aradaki yürüyüşü izler, koridorlara oturtulur, iki QR arasında adım boyu ve pusula sapması kendini kalibre eder; (3) kullanıcı **haritada yerine dokunabilir**; (4) sensörsüz cihazlar için **demo yürüyüş**.
+  - **"📍 Neredeyim?"** butonu ürün seçmeden konumu gösterir.
+  - **QR etiketleri:** `qr.html` (personel ekranından da açılır) tüm noktaların etiketlerini yazdırılabilir halde üretir.
+- **Mobil ve performans:** 3D kütüphanesi ilk açılışta değil, harita açılınca yüklenir (ilk açılış ~80 ms). Çizim boşta 30 fps'e iner, sekme gizliyken durur; kare süresi uzarsa çözünürlük kendiliğinden düşer. Mobilyalar ve mankenler malzemeye göre birleştirilir, kıyafetler instancing ile çizilir. Uygulama **PWA**: ana ekrana eklenebilir ve service worker sayesinde **internetsiz de açılır**.
 - **Müşteri:** Türkçe karakterden bağımsız arama ("cocuk" = "çocuk"), kategori filtreleri, stok durumu (Stokta / Son N / Tükendi), beden bazlı stok. Kat planında hedef raf yanıp söner, girişten rafa rota çizilir. Ürün üst kattaysa zemin katta merdivene giden yol gösterilir.
 - **Personel:** SKU/EPC okutup ürünü bir reyon ve rafa atama, RFID okuyucu okumasını simüle etme, son hareketler kaydı.
 - Her ürünün "konum son doğrulama" zamanı ve kaynağı (sayım, personel, RFID okuyucu) gösterilir.
@@ -59,10 +64,15 @@ Kıyafetteki beyaz, mıknatıslı alarm etiketi (**EAS hard tag**) kasada sökü
 - `index.html`: arayüz iskeleti (müşteri + personel modları, ürün detay paneli)
 - `css/style.css`: mobil öncelikli stil, karanlık mod
 - `js/data.js`: örnek mağaza planı, raflar, ürünler (**gerçek veriyle değiştirilecek**)
+- `js/layout.js`: ortak mağaza yerleşimi (raflar, engeller, merdiven, QR noktaları)
+- `js/nav.js`: konum takibi (QR, adım + pusula, haritada seçim, demo) ve rota motoru (A*), yönlendirme
+- `qr.html`: yazdırılabilir konum QR etiketleri
+- `docs/konum-takibi.md`: iç mekân konum yöntemleri araştırması ve öneri
+- `manifest.webmanifest`, `sw.js`, `icons/`: PWA (ana ekrana ekleme, çevrimdışı)
 - `models.html`: 3D model galerisi (kıyafetler, askılıklar, reyon mobilyaları)
 - `js/models3d.js`: kıyafet, askı ve mobilya modelleri (prosedürel)
 - `js/map3d.js`: 3D mağaza sahnesi (katlar, raflar, merdiven, rota, kamera)
-- `vendor/`: three.js r147, OrbitControls ve BufferGeometryUtils (MIT lisansı, yerel kopya: mağaza wifi'si zayıfsa da çalışır)
+- `vendor/`: three.js r147, OrbitControls, BufferGeometryUtils, jsQR (QR okuma) ve qrcode-generator (QR üretme) (MIT lisansı, yerel kopya: mağaza wifi'si zayıfsa da çalışır)
 - `js/app.js`: arama, 2D kat planı ve rota, 3D/2D geçişi, personel atama, RFID simülasyonu
 
 ## Sonraki adımlar

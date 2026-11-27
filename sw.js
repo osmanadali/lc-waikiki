@@ -1,0 +1,28 @@
+// Çevrimdışı önbellek: mağaza wifi'si zayıf olsa da uygulama ve 3D harita açılır.
+// Dosyalar değişince sürümü artırın.
+const VERSION = "reyonbul-v6";
+const CORE = [
+  "./", "./index.html", "./css/style.css", "./manifest.webmanifest",
+  "./js/data.js", "./js/layout.js", "./js/nav.js", "./js/app.js",
+  "./icons/icon.svg", "./icons/icon-192.png"
+];
+const LAZY = [
+  "./vendor/three.min.js", "./vendor/OrbitControls.js", "./vendor/BufferGeometryUtils.js",
+  "./js/models3d.js", "./js/map3d.js", "./vendor/jsQR.js"
+];
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE).then(() => c.addAll(LAZY).catch(() => {}))));
+  self.skipWaiting();
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+// Önce önbellek, arka planda güncelle (stale-while-revalidate)
+self.addEventListener("fetch", (e) => {
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(caches.open(VERSION).then(async (c) => {
+    const hit = await c.match(e.request, { ignoreSearch: true });
+    const net = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit);
+    return hit || net;
+  }));
+});

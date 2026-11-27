@@ -4,6 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#1f3a93" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <title>Reyon Bul</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -15,6 +20,7 @@
         <h1>Reyon Bul</h1>
         <p class="store" id="storeName"></p>
       </div>
+      <button id="whereBtn" class="where-btn" aria-label="Mağazada neredeyim?">📍 Neredeyim?</button>
     </div>
     <div class="mode" role="tablist" aria-label="Kullanım modu">
       <button role="tab" class="mode-btn active" data-mode="customer" aria-selected="true">Müşteri</button>
@@ -62,7 +68,8 @@
 
     <section class="card">
       <h2>3D modeller</h2>
-      <p class="hint">Haritada kullanılan kıyafet, askı ve reyon modellerini tek tek incele.</p>
+      <p class="hint">Haritada kullanılan kıyafet, askı ve reyon modellerini tek tek incele. Müşteri konumu için reyonlara asılacak QR etiketlerini yazdır.</p>
+      <a class="ghost" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none;color:inherit;margin-right:6px" href="qr.html">QR etiketlerini yazdır →</a>
       <a class="ghost" style="display:inline-block;padding:10px 14px;border-radius:10px;text-decoration:none;color:inherit" href="models.html">Model galerisini aç →</a>
     </section>
 
@@ -79,6 +86,7 @@
       <h2 id="dTitle"></h2>
       <p id="dMeta" class="meta"></p>
       <div class="where" id="dWhere"></div>
+      <button id="dGo" class="go-btn">🧭 Beni rafa götür</button>
       <div class="view-bar">
         <div class="seg" id="dView" role="tablist" aria-label="Harita görünümü">
           <button data-v="3d" class="active">3D</button>
@@ -101,12 +109,47 @@
     </div>
   </div>
 
-  <script src="vendor/three.min.js"></script>
-  <script src="vendor/OrbitControls.js"></script>
-  <script src="vendor/BufferGeometryUtils.js"></script>
+  <!-- NAVİGASYON (tam ekran) -->
+  <div id="navv" class="navv hidden" role="dialog" aria-modal="true" aria-label="Mağaza içi yol tarifi">
+    <div id="navMap" class="nav-map"></div>
+    <header class="nav-top">
+      <button id="nBack" class="fab" aria-label="Geri">←</button>
+      <div class="nav-title"><strong id="nTitle"></strong><span id="nSub"></span></div>
+      <span id="nFloor" class="floor-chip"></span>
+    </header>
+    <div class="nav-fabs">
+      <button id="nFollow" class="fab" aria-label="Konumuma odaklan" title="Konumuma odaklan">◎</button>
+      <button id="nShelf" class="fab" aria-label="Rafa yaklaş" title="Rafa yaklaş">🎯</button>
+      <button id="nQR" class="fab" aria-label="QR okut" title="QR okut">▣</button>
+      <button id="nPick" class="fab" aria-label="Haritada yerimi seç" title="Haritada yerimi seç">✋</button>
+      <button id="nVoice" class="fab" aria-label="Sesli yönlendirme" title="Sesli yönlendirme">🔈</button>
+    </div>
+    <div id="nToast" class="toast hidden" role="status"></div>
+    <section class="nav-card" id="nCard" aria-live="polite">
+      <div class="turn">
+        <svg id="nIcon" viewBox="0 0 48 48" aria-hidden="true"></svg>
+        <div class="turn-text"><div id="nText" class="ntext"></div><div id="nMeta" class="nmeta"></div></div>
+      </div>
+      <div class="nav-progress"><i id="nBar"></i></div>
+      <p id="nStatus" class="nstatus"></p>
+      <div class="nav-actions" id="nActions"></div>
+    </section>
+  </div>
+
+  <!-- QR OKUYUCU -->
+  <div id="qr" class="qr hidden" role="dialog" aria-modal="true" aria-label="QR okut">
+    <video id="qrVideo" playsinline muted></video>
+    <div class="qr-frame"><i></i></div>
+    <div class="qr-panel">
+      <p id="qrMsg"></p>
+      <select id="qrList" aria-label="Konum noktası seç"></select>
+      <button id="qrClose" class="secondary">Kapat</button>
+    </div>
+  </div>
+
   <script src="js/data.js"></script>
-  <script src="js/models3d.js"></script>
-  <script src="js/map3d.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/nav.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

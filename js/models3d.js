@@ -374,7 +374,7 @@
     const gender = kid ? "m" : (opts.gender || (top === "dress" ? "f" : "f"));
     const B = BODY[gender];
     const fx = fixtureGroup(parent, x, z, ry);
-    fx.userData.fixture = false;                // birleştirme (bake) dışı: pozlu parçalar
+    // Pozlu parçalar dahil tüm manken malzemeye göre tek geometride birleştirilir (bakeStatic)
     const root = new T.Group();
     const S = kid ? 0.66 : 1;
     root.scale.setScalar(S);

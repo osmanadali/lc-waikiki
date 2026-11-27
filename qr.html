@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QR Etiketleri</title>
+  <style>
+    :root { --ink: #1b2330; --muted: #667085; --line: #d7dce3; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #f4f6fa; }
+    header { padding: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #fff; border-bottom: 1px solid var(--line); }
+    h1 { font-size: 18px; margin: 0; flex: 1 1 260px; }
+    header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; flex-basis: 100%; }
+    button, a.btn { border: 0; background: #1f3a93; color: #fff; padding: 10px 14px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 14px; }
+    label { font-size: 13px; color: var(--muted); }
+    input { font-size: 14px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; width: min(420px, 90vw); }
+    main { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; padding: 16px; }
+    .tag { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; break-inside: avoid; }
+    .tag svg { width: 100%; height: auto; max-width: 170px; }
+    .tag b { display: block; font-size: 15px; margin-top: 6px; }
+    .tag small { color: var(--muted); font-size: 12px; }
+    .tag .cta { font-size: 12px; margin-top: 6px; font-weight: 700; color: #1f3a93; }
+    @media print {
+      header { display: none; }
+      body { background: #fff; }
+      main { grid-template-columns: repeat(3, 1fr); gap: 8mm; padding: 0; }
+      .tag { border: 1px dashed #999; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📍 Konum QR etiketleri</h1>
+    <button onclick="print()">Yazdır</button>
+    <a class="btn" href="index.html" style="background:#667085">← Uygulama</a>
+    <p>Her etiketi ilgili rafın önüne / reyon tabelasının altına asın. Müşteri telefon kamerasıyla okuttuğunda uygulama açılır ve "Buradasınız" konumu kesinleşir.</p>
+    <label>Uygulama adresi (yayındaki adres):<br><input id="base" /></label>
+  </header>
+  <main id="grid"></main>
+  <script src="js/data.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="vendor/qrcode-generator.js"></script>
+  <script>
+    const base = document.getElementById("base");
+    base.value = new URL("index.html", location.href).href.replace(/^file:.*/, "https://ornek.alan/reyonbul/index.html");
+    function render() {
+      const floors = Object.fromEntries(STORE.floors.map((f) => [f.id, f.name]));
+      document.getElementById("grid").innerHTML = Layout.ANCHORS.map((a) => {
+        const q = qrcode(0, "M");
+        q.addData(`${base.value}?at=${encodeURIComponent(a.id)}`);
+        q.make();
+        return `<div class="tag">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}
+          <b>${a.label}</b><small>${floors[a.floor]} · ${a.id}</small>
+          <div class="cta">Okut, mağazada nerede olduğunu gör</div></div>`;
+      }).join("");
+    }
+    base.addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>

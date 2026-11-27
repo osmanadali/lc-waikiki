@@ -192,12 +192,21 @@
     const { store, zoneById, shelfRects, target } = opts;
     const products = opts.products || [];
     const tz = zoneById[target.zone];
-    const tf = tz.floor;
+    const tf = tz.floor;                                   // hedefin katı
+    const ff = opts.focusFloor ?? tf;                      // ayrıntılı çizilen (odak) kat
+    const fill = !!opts.fill;                              // tam ekran navigasyon modu
 
-    const width = el.clientWidth || 340;
-    const height = Math.round(Math.min(Math.max(width * 0.95, 300), 520));
-    const renderer = new T.WebGLRenderer({ antialias: true, alpha: false });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const sizeOf = () => {
+      const w = el.clientWidth || 340;
+      const h = fill ? (el.clientHeight || 600) : Math.round(Math.min(Math.max(w * 0.95, 300), 520));
+      return [w, h];
+    };
+    const [width, height] = sizeOf();
+    // Zayıf cihazlarda daha düşük çözünürlükle başla; kare süresine göre otomatik ayarlanır
+    const lowEnd = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 2;
+    let dpr = Math.min(window.devicePixelRatio || 1, lowEnd ? 1.5 : 2);
+    const renderer = new T.WebGLRenderer({ antialias: !lowEnd, alpha: false, powerPreference: "high-performance" });
+    renderer.setPixelRatio(dpr);
     renderer.setSize(width, height);
     renderer.outputEncoding = T.LinearEncoding; // renkler tasarlandığı gibi (sRGB çıkışı soluklaştırıyordu)
     el.innerHTML = "";
@@ -215,17 +224,23 @@
 
     const animated = [];
     let targetShelfPos = null;
+    const spot = window.Layout && window.Layout.shelfSpot(target.zone, target.shelf);
+    if (spot) {
+      targetShelfPos = new T.Vector3(X(spot.rect.x + spot.rect.w / 2), Y(tf), Z(spot.rect.y + spot.rect.h / 2));
+      targetShelfPos.front = Z(spot.rect.y + spot.rect.h) + 0.25;
+      targetShelfPos.cx = targetShelfPos.x;
+    }
 
     store.floors.forEach((f) => {
-      const active = f.id === tf;
+      const active = f.id === ff;
       // Hedef kattan yüksekteki katlar görüşü kapatmasın diye çok saydam
-      const op = active ? 1 : (f.id > tf ? 0.12 : 0.35);
+      const op = active ? 1 : (f.id > ff ? 0.12 : 0.35);
       const g = new T.Group();
       g.position.y = Y(f.id);
       scene.add(g);
 
       // Hedefin üstündeki katlar: yalnızca ince dış çizgi (görüşü kapatmasın)
-      if (f.id > tf) {
+      if (f.id > ff) {
         const outline = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(40, 0.4, 27)),
           new T.LineBasicMaterial({ color: dark ? 0x5a6a80 : 0x9aa5b1, transparent: true, opacity: 0.35 }));
         outline.position.y = -0.2;
@@ -293,9 +308,6 @@
               const hp = box(rw - 0.25, 0.04, rd - 0.25, hm);
               hp.position.set(px, 0.05, pz);
               g.add(hp);
-              targetShelfPos = new T.Vector3(px, Y(f.id), pz);
-              targetShelfPos.front = Z(r.y + r.h) + 0.25;
-              targetShelfPos.cx = px;
               animated.push((t) => { hm.opacity = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 4)); });
             }
           });
@@ -348,7 +360,7 @@
     // Merdiven (zemin → 1. kat)
     const st = store.floors[0].stairs;
     const steps = 14, sx0 = X(st.x) + 3.5, sx1 = X(st.x) - 2.5, sz = Z(st.y);
-    const stairMat = mat(dark ? 0x7d8899 : 0xc3cad4, tf === 0 ? 1 : 0.9);
+    const stairMat = mat(dark ? 0x7d8899 : 0xc3cad4, ff === 0 ? 1 : 0.9);
     for (let i = 0; i < steps; i++) {
       const sh = (FLOOR_H / steps);
       const s = box((sx0 - sx1) / steps, sh * (i + 1), 2.6, stairMat);
@@ -359,43 +371,82 @@
     stl.position.set(X(st.x), 2.2, sz + 2);
     scene.add(stl);
 
-    // Rota
-    const pts = [];
-    const lift = 0.15;
-    const ent = store.floors[0].entrance;
-    const v = (x, y, z) => new T.Vector3(x, y + lift, z);
-    if (targetShelfPos) {
-      const cx = X(CORR_X);
-      const fz = targetShelfPos.front;
-      if (tf === 0) {
-        pts.push(v(X(ent.x), 0, 13.2), v(X(ent.x), 0, Z(ent.y)), v(cx, 0, Z(ent.y)), v(cx, 0, fz), v(targetShelfPos.cx, 0, fz));
-      } else {
-        const fy = Y(tf);
-        pts.push(
-          v(X(ent.x), 0, 13.2), v(X(ent.x), 0, Z(ent.y)), v(sx0 + 0.6, 0, Z(ent.y)), v(sx0 + 0.6, 0, sz),
-          v(sx0, 0, sz), v(sx1, fy, sz), v(cx, fy, sz), v(cx, fy, fz), v(targetShelfPos.cx, fy, fz)
-        );
-      }
+    // Rota (rota motorundan gelen yol; katlar arası merdiven boyunca)
+    const routeGroup = new T.Group();
+    scene.add(routeGroup);
+    const routeMat = new T.MeshBasicMaterial({ color: HL, transparent: true, opacity: 0.6 });
+    const dotMat = new T.MeshBasicMaterial({ color: HL });
+    const dotGeo = new T.SphereGeometry(0.22, 12, 8);
+    let routeCurve = null, routeLen = 1, routeDots = [];
+    function setRoute(path) {
+      routeGroup.children.forEach((o) => { if (o.geometry !== dotGeo) o.geometry.dispose(); });
+      routeGroup.clear();
+      routeDots = []; routeCurve = null;
+      if (!path || path.length < 2) { dirty = true; return; }
+      const pts = path.map((p) => new T.Vector3(X(p.x), Y(p.floor) + 0.12, Z(p.y)));
+      const curve = new T.CurvePath();
+      for (let i = 0; i < pts.length - 1; i++) if (pts[i].distanceToSquared(pts[i + 1]) > 1e-6) curve.add(new T.LineCurve3(pts[i], pts[i + 1]));
+      if (!curve.curves.length) return;
+      routeCurve = curve;
+      routeLen = curve.getLength();
+      routeGroup.add(new T.Mesh(new T.TubeGeometry(curve, Math.min(400, Math.max(24, Math.round(routeLen * 6))), 0.11, 6, false), routeMat));
+      const N = Math.max(3, Math.min(24, Math.round(routeLen / 3)));
+      for (let i = 0; i < N; i++) { const d = new T.Mesh(dotGeo, dotMat); routeGroup.add(d); routeDots.push(d); }
+      dirty = true;
     }
-    if (pts.length > 1) {
-      const path = new T.CurvePath();
-      for (let i = 0; i < pts.length - 1; i++) path.add(new T.LineCurve3(pts[i], pts[i + 1]));
-      const tube = new T.Mesh(new T.TubeGeometry(path, 240, 0.12, 8, false),
-        new T.MeshBasicMaterial({ color: HL, transparent: true, opacity: 0.55 }));
-      scene.add(tube);
-      const dotGeo = new T.SphereGeometry(0.26, 16, 12);
-      const dotMat = new T.MeshBasicMaterial({ color: HL });
-      const N = 7;
-      const len = path.getLength();
-      for (let i = 0; i < N; i++) {
-        const d = new T.Mesh(dotGeo, dotMat);
-        scene.add(d);
-        animated.push((t) => {
-          const u = ((t * 6) / len + i / N) % 1;
-          d.position.copy(path.getPointAt(u));
-        });
-      }
+    animated.push((t) => {
+      if (!routeCurve) return;
+      routeDots.forEach((d, i) => d.position.copy(routeCurve.getPointAt(((t * 1.6) / routeLen * 4 + i / routeDots.length) % 1)));
+    });
+
+    // Kullanıcı işareti: mavi nokta + bakış yönü konisi + belirsizlik halkası
+    const user = new T.Group();
+    user.visible = false;
+    scene.add(user);
+    const blue = 0x2f6fed;
+    const dot = new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.12, 28), new T.MeshBasicMaterial({ color: blue }));
+    dot.position.y = 0.2;
+    const rim = new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 0.1, 28), new T.MeshBasicMaterial({ color: 0xffffff }));
+    rim.position.y = 0.17;
+    const beam = new T.Mesh(new T.CircleGeometry(2.6, 24, Math.PI / 2 - Math.PI / 6, Math.PI / 3),
+      new T.MeshBasicMaterial({ color: blue, transparent: true, opacity: 0.28, side: T.DoubleSide, depthWrite: false }));
+    beam.rotation.x = -Math.PI / 2;
+    beam.position.y = 0.14;
+    const beamPivot = new T.Group(); beamPivot.add(beam); beamPivot.visible = false;
+    const accRing = new T.Mesh(new T.CircleGeometry(1, 40),
+      new T.MeshBasicMaterial({ color: blue, transparent: true, opacity: 0.14, depthWrite: false }));
+    accRing.rotation.x = -Math.PI / 2; accRing.position.y = 0.1;
+    const halo = new T.Mesh(new T.RingGeometry(0.6, 0.75, 32), new T.MeshBasicMaterial({ color: blue, transparent: true, side: T.DoubleSide, depthWrite: false }));
+    halo.rotation.x = -Math.PI / 2; halo.position.y = 0.22;
+    const pole = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 2.2, 6), new T.MeshBasicMaterial({ color: blue, transparent: true, opacity: 0.5 }));
+    pole.position.y = 1.2;
+    user.add(accRing, beamPivot, rim, dot, halo, pole);
+    const userTarget = new T.Vector3();
+    let userHeading = null, userAcc = 2, userFloor = null, userInit = false, follow = !!opts.follow;
+    function setUser(pos, heading, acc) {
+      if (!pos) { user.visible = false; dirty = true; return; }
+      userTarget.set(X(pos.x), Y(pos.floor), Z(pos.y));
+      userFloor = pos.floor;
+      if (!userInit) { user.position.copy(userTarget); userInit = true; }
+      user.visible = true;
+      userHeading = heading;
+      userAcc = Math.max(0.6, acc || 1);
+      dirty = true;
     }
+    animated.push((t) => {
+      if (!user.visible) return;
+      user.position.lerp(userTarget, 0.22);
+      const s = userAcc; accRing.scale.set(s, s, 1);
+      if (userHeading != null) {
+        beamPivot.visible = true;
+        const want = -userHeading * Math.PI / 180;
+        let d = want - beamPivot.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d));
+        beamPivot.rotation.y += d * 0.25;
+      }
+      const k = (t * 0.8) % 1;
+      halo.scale.set(1 + k * 1.8, 1 + k * 1.8, 1);
+      halo.material.opacity = 0.7 * (1 - k);
+    });
 
     // Hedefin üstünde zıplayan işaret
     if (targetShelfPos) {
@@ -425,22 +476,48 @@
     }
 
     // Kamera
-    const camera = new T.PerspectiveCamera(42, width / height, 0.05, 400);
-    const focusY = Y(tf);
+    const camera = new T.PerspectiveCamera(fill ? 50 : 42, width / height, 0.05, 400);
+    const focusY = Y(ff);
     const look = new T.Vector3(0, focusY, 1);
-    camera.position.set(-5, focusY + 25, 28);
+    // Dikey (telefon) ekranda mağazanın tamamı sığsın diye kamera uzaklaşır
+    const overviewPos = () => {
+      const [w, h] = sizeOf(), k = fill ? Math.min(2.6, Math.max(1, 0.85 / (w / h))) : 1;
+      return new T.Vector3(-4 * k, focusY + (fill ? 24 : 25) * k, (fill ? 20 : 28) * k);
+    };
+    camera.position.copy(overviewPos());
     const controls = new T.OrbitControls(camera, renderer.domElement);
     controls.target.copy(look);
     controls.enableDamping = true;
+    controls.dampingFactor = 0.12;
     controls.maxPolarAngle = Math.PI * 0.47;
-    controls.minDistance = 8;
+    controls.minDistance = 4;
     controls.maxDistance = 80;
-    controls.autoRotate = true;
+    controls.autoRotate = !fill && !opts.path;
     controls.autoRotateSpeed = 0.6;
-    const stopAuto = () => { controls.autoRotate = false; };
-    renderer.domElement.addEventListener("pointerdown", stopAuto);
-    renderer.domElement.addEventListener("wheel", stopAuto, { passive: true });
-    controls.update();
+    let interacting = false, lastInteract = 0, dirty = true;
+    controls.addEventListener("start", () => { interacting = true; controls.autoRotate = false; follow = false; onFollow && onFollow(false); });
+    controls.addEventListener("end", () => { interacting = false; lastInteract = performance.now(); });
+    controls.addEventListener("change", () => { dirty = true; });
+    renderer.domElement.addEventListener("wheel", () => { controls.autoRotate = false; lastInteract = performance.now(); }, { passive: true });
+
+    // Haritaya dokunarak konum seçme
+    let pickCb = null, onFollow = null, down = null;
+    const ray = new T.Raycaster(), ndc = new T.Vector2();
+    renderer.domElement.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    renderer.domElement.addEventListener("pointerup", (e) => {
+      if (!pickCb || !down) return;
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
+      down = null;
+      if (moved > 8 || dt > 600) return;
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const plane = new T.Plane(new T.Vector3(0, 1, 0), -focusY), hit = new T.Vector3();
+      if (!ray.ray.intersectPlane(plane, hit)) return;
+      const px = hit.x / SCALE + CX, py = hit.z / SCALE + CZ;
+      if (px < 0 || py < 0 || px > 400 || py > 270) return;
+      pickCb({ floor: ff, x: px, y: py });
+    });
 
     // Animasyonlu kamera geçişi
     let fly = null;
@@ -449,44 +526,79 @@
       controls.autoRotate = false;
     }
 
+    setRoute(opts.path);
+
+    // Çizim döngüsü — pil dostu:
+    //  • etkileşim/geçiş/takip varken 60 fps, boşta 30 fps, sekme gizliyken hiç
+    //  • kare süresi uzarsa çözünürlük kademeli düşer (adaptif DPR)
     const clock = new T.Clock();
-    let raf = 0;
-    const loop = () => {
+    let raf = 0, lastRender = 0, slow = 0, fast = 0;
+    const tmp = new T.Vector3();
+    const loop = (now) => {
       raf = requestAnimationFrame(loop);
+      if (document.hidden) return;
       const t = clock.getElapsedTime();
+      const busy = interacting || fly || controls.autoRotate || (follow && user.visible) || now - lastInteract < 800;
+      const minGap = busy ? 0 : 1000 / 30;
+      if (now - lastRender < minGap - 1) return;
+      const frame = now - lastRender;
+      lastRender = now;
       if (fly) {
         let k = Math.min((t - fly.start) / fly.dur, 1);
         k = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
         camera.position.lerpVectors(fly.p0, fly.p1, k);
         controls.target.lerpVectors(fly.t0, fly.t1, k);
         if (k >= 1) fly = null;
+      } else if (follow && user.visible) {
+        tmp.copy(user.position).sub(controls.target).multiplyScalar(0.12);
+        controls.target.add(tmp); camera.position.add(tmp);
       }
       animated.forEach((fn) => fn(t));
       controls.update();
       renderer.render(scene, camera);
+      dirty = false;
+      if (busy && frame < 200) {
+        if (frame > 26) { slow++; fast = 0; } else if (frame < 18) { fast++; slow = Math.max(0, slow - 1); }
+        if (slow > 45 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); slow = 0; }
+        else if (fast > 240 && dpr < Math.min(window.devicePixelRatio || 1, 2)) { dpr = Math.min(dpr + 0.25, 2); renderer.setPixelRatio(dpr); fast = 0; }
+      }
     };
-    loop();
+    raf = requestAnimationFrame(loop);
 
     const ro = new ResizeObserver(() => {
-      const w = el.clientWidth;
-      if (!w) return;
-      const h = Math.round(Math.min(Math.max(w * 0.95, 300), 520));
+      const [w, h] = sizeOf();
+      if (!w || !h) return;
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      dirty = true;
     });
     ro.observe(el);
 
     ctx = {
       renderer, scene, controls, ro, raf: () => raf,
+      setRoute, setUser,
+      focusFloor: ff,
+      onPick(cb) { pickCb = cb; renderer.domElement.style.cursor = cb ? "crosshair" : ""; },
+      onFollowChange(cb) { onFollow = cb; },
+      follow(on) {
+        follow = on;
+        if (on && user.visible) {
+          const tgt = user.position.clone();
+          flyTo(new T.Vector3(tgt.x - 3, tgt.y + 14, tgt.z + 12), tgt, 0.8);
+        }
+      },
       focusShelf() {
         if (!targetShelfPos) return;
+        follow = false; onFollow && onFollow(false);
         const tgt = new T.Vector3(targetShelfPos.x, targetShelfPos.y + 1.0, targetShelfPos.z);
         flyTo(new T.Vector3(tgt.x - 2.2, tgt.y + 3.4, tgt.z + 6), tgt);
       },
       overview() {
-        flyTo(new T.Vector3(-5, focusY + 25, 28), look.clone());
+        follow = false; onFollow && onFollow(false);
+        flyTo(overviewPos(), look.clone());
       },
+      info: () => ({ dpr, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
       cancel() { cancelAnimationFrame(raf); }
     };
   }
@@ -511,6 +623,14 @@
     show,
     hide,
     focusShelf: () => ctx && ctx.focusShelf(),
-    overview: () => ctx && ctx.overview()
+    overview: () => ctx && ctx.overview(),
+    setRoute: (p) => ctx && ctx.setRoute(p),
+    setUser: (p, h, a) => ctx && ctx.setUser(p, h, a),
+    follow: (on) => ctx && ctx.follow(on),
+    onPick: (cb) => ctx && ctx.onPick(cb),
+    onFollowChange: (cb) => ctx && ctx.onFollowChange(cb),
+    focusFloor: () => ctx && ctx.focusFloor,
+    active: () => !!ctx,
+    info: () => ctx && ctx.info()
   };
 })();

@@ -5,6 +5,9 @@
 window.STORE = {
   code: "LCY2",
   name: "LCY2 Mersin (örnek yerleşim)",
+  // Kat planının "yukarı" kenarının pusula yönü (derece, kuzey = 0). Mağazada bir kez ölçülmeli;
+  // adım takibi bu açıyla planın üzerine oturur. Kullanıcı iki QR arasında yürüdükçe ince ayar otomatik.
+  northDeg: 0,
   floors: [
     {
       id: 0,
