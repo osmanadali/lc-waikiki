@@ -1,13 +1,13 @@
 // Çevrimdışı önbellek: mağaza wifi'si zayıf olsa da uygulama ve 3D harita açılır.
 // Dosyalar değişince sürümü artırın.
-const VERSION = "reyonbul-v21";
+const VERSION = "reyonbul-v22";
 const CORE = [
   "./", "./index.html", "./css/style.css", "./manifest.webmanifest",
   "./js/data.js", "./js/synth.js", "./js/barcode.js", "./js/api.js", "./js/catalog.js", "./js/layout.js", "./js/nav.js", "./js/beacons.js", "./js/search.js", "./js/app.js",
   "./icons/icon.svg", "./icons/icon-192.png"
 ];
 const LAZY = [
-  "./vendor/three.min.js", "./vendor/OrbitControls.js", "./vendor/BufferGeometryUtils.js",
+  "./vendor/three.min.js", "./vendor/OrbitControls.js", "./vendor/BufferGeometryUtils.js", "./vendor/GLTFLoader.js", "./models/garments.glb",
   "./js/models3d.js", "./js/map3d.js", "./js/rack3d.js", "./vendor/jsQR.js"
 ];
 self.addEventListener("install", (e) => {

@@ -41,7 +41,41 @@
   }
 
   // Askıda duran kıyafet: kanca noktası (0,0,0), kıyafet aşağı sarkar, ön yüz +Z
-  function garmentGeo(type) {
+  // Blender modelleri (models/garments.glb): kumaş simülasyonuyla dökülmüş giysiler, ayakkabı,
+  // çanta… Yüklenirse prosedürel geometrinin yerini alır. <tip> = ayrıntılı, <tip>_lod = hafif,
+  // <tip>_acc = ayrı renkte parçalar (taban, bağcık, fermuar, metal).
+  const glb = {};
+  const ACC = { shoe: 0xf2efe9, boot: 0x3a2e24, bag: 0xc9b27a };     // taban / fermuar-metal rengi
+  let glbPromise = null;
+  function load(url = "models/garments.glb") {
+    if (glbPromise) return glbPromise;
+    if (!T.GLTFLoader) return (glbPromise = Promise.resolve(false));
+    glbPromise = new Promise((res) => {
+      new T.GLTFLoader().load(url, (g) => {
+        g.scene.traverse((o) => {
+          if (!o.isMesh) return;
+          const geo = o.geometry;
+          // glTF'de V ekseni ters: kumaş dokusu için metre cinsinden (x, y) koordinata geri çevir
+          const uv = geo.attributes.uv;
+          if (uv) { for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); uv.needsUpdate = true; }
+          if (geo.attributes.color && geo.attributes.color.itemSize === 4) {     // RGBA → RGB (örnekli renkle çarpılır)
+            const c = geo.attributes.color, rgb = new Float32Array(c.count * 3);
+            for (let i = 0; i < c.count; i++) { rgb[i * 3] = c.getX(i); rgb[i * 3 + 1] = c.getY(i); rgb[i * 3 + 2] = c.getZ(i); }
+            geo.setAttribute("color", new T.BufferAttribute(rgb, 3));
+          }
+          geo.computeBoundingSphere();
+          glb[o.name] = geo;
+        });
+        res(true);
+      }, undefined, () => res(false));
+    });
+    return glbPromise;
+  }
+  const hasGlb = (name) => !!glb[name];
+  // Haritada hafif sürüm; raf önizlemede ayrıntılı (hq)
+  function garmentGeo(type, hq) {
+    const fromGlb = hq ? (glb[type] || glb[type + "_lod"]) : (glb[type + "_lod"] || glb[type]);
+    if (fromGlb) return fromGlb;
     if (cache[type]) return cache[type];
     let g;
     if (isHanging(type)) {
@@ -92,15 +126,18 @@
     constructor() { this.items = {}; }
     add(type, matrix, color) {
       (this.items[type] ||= []).push({ m: matrix.clone(), c: new T.Color(color) });
+      if (glb[type + "_acc_lod"] || glb[type + "_acc"]) (this.items[type + "_acc"] ||= []).push({ m: matrix.clone(), c: new T.Color(ACC[type] || 0xf2efe9) });
     }
     build(parent) {
       const meshes = [];
       Object.entries(this.items).forEach(([type, list]) => {
+        const geo = garmentGeo(type);
         const matl = new T.MeshStandardMaterial({
+          vertexColors: !!geo.attributes.color,
           roughness: type === "hanger" ? 0.4 : (type === "bag" || type === "shoe" || type === "boot" ? 0.55 : 0.92),
           metalness: 0.0
         });
-        const im = new T.InstancedMesh(garmentGeo(type), matl, list.length);
+        const im = new T.InstancedMesh(geo, matl, list.length);
         list.forEach((it, i) => { im.setMatrixAt(i, it.m); im.setColorAt(i, it.c); });
         im.instanceMatrix.needsUpdate = true;
         if (im.instanceColor) im.instanceColor.needsUpdate = true;
@@ -514,7 +551,7 @@
   }
 
   window.Models3D = {
-    COLORS, PALETTES, colorOf, typeOf, isHanging, garmentGeo, garmentLength, Batch, mats,
+    COLORS, PALETTES, colorOf, typeOf, isHanging, garmentGeo, garmentLength, Batch, mats, load, hasGlb, ACC,
     rail, round, table, shelfUnit, wallBay, mannequin, cashDesk, fittingRooms
   };
 })();

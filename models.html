@@ -34,6 +34,7 @@
   <script src="vendor/three.min.js"></script>
   <script src="vendor/OrbitControls.js"></script>
   <script src="vendor/BufferGeometryUtils.js"></script>
+  <script src="vendor/GLTFLoader.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/models3d.js"></script>
   <script>
@@ -172,7 +173,10 @@
       camera.updateProjectionMatrix();
     }
     addEventListener("resize", resize); resize();
-    load(scenes[new URLSearchParams(location.search).get("s")] ? new URLSearchParams(location.search).get("s") : "garments");
+    // Blender modelleri (models/garments.glb) yüklenince sahne onlarla kurulur
+    const first = scenes[new URLSearchParams(location.search).get("s")] ? new URLSearchParams(location.search).get("s") : "garments";
+    scene = new T.Scene();
+    MD.load().finally(() => load(first));
     (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
   })();
   </script>

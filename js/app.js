@@ -255,6 +255,14 @@
     if (o.focus) setTimeout(() => $("q").focus(), 60);
   }
   $("listBack").addEventListener("click", () => setTab("home"));
+  // Filtre satırı arama çubuğunun hemen altına yapışsın (yükseklik ölçülür; arada boşluk kalmasın)
+  (function () {
+    const lb = document.querySelector("#tab-list .list-bar"), fb = document.querySelector("#tab-list .filter-bar");
+    if (!lb || !fb) return;
+    const fit = () => { fb.style.top = Math.floor(lb.getBoundingClientRect().height) - 1 + "px"; };
+    fit();
+    if ("ResizeObserver" in window) new ResizeObserver(fit).observe(lb);
+  })();
   function renderChips() {
     const ctx = list.zone ? `<button class="chip active" data-clear="zone">${esc(zoneById[list.zone].name)} ✕</button>` :
       list.preset ? `<button class="chip active" data-clear="preset">${esc(PRESETS[list.preset].title)} ✕</button>` : "";
@@ -546,10 +554,13 @@
     if (window.Map3D) return Promise.resolve(true);
     if (!has3D) return Promise.resolve(false);
     if (!loading3D) {
-      const files = ["vendor/three.min.js", "vendor/OrbitControls.js", "vendor/BufferGeometryUtils.js", "js/models3d.js", "js/map3d.js", "js/rack3d.js"];
+      const files = ["vendor/three.min.js", "vendor/OrbitControls.js", "vendor/BufferGeometryUtils.js", "vendor/GLTFLoader.js", "js/models3d.js", "js/map3d.js", "js/rack3d.js"];
       loading3D = files.reduce((pr, src) => pr.then(() => new Promise((res, rej) => {
         const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
-      })), Promise.resolve()).then(() => !!window.Map3D).catch(() => false);
+      })), Promise.resolve())
+        // Blender modelleri: en çok 6 sn beklenir; gelmezse prosedürel modellerle açılır
+        .then(() => window.Models3D && Promise.race([window.Models3D.load(), new Promise((r) => setTimeout(r, 6000))]))
+        .then(() => !!window.Map3D).catch(() => !!window.Map3D);
     }
     return loading3D;
   }

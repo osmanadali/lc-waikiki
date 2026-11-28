@@ -175,13 +175,17 @@
       const swing = new T.Group(); pivot.add(swing);
       const turn = new T.Group(); swing.add(turn);
       const color = C.colorOf(p.color);
-      const mat = new T.MeshStandardMaterial({ color: 0xffffff, map: MD.isHanging(type) ? fabricTex(color, type) : null, roughness: 0.88 });
+      const realModel = MD.hasGlb && MD.hasGlb(type);       // Blender modelinde düğme/pat gerçek geometri
+      const mat = new T.MeshStandardMaterial({ color: 0xffffff, map: MD.isHanging(type) ? fabricTex(color, realModel ? "plain" : type) : null, roughness: 0.88 });
       if (!MD.isHanging(type)) { mat.color.set(color); mat.roughness = 0.5; }
       mats.push(mat);
-      const g = new T.Mesh(MD.garmentGeo(type), mat);
+      const geo = MD.garmentGeo(type, true);
+      if (geo.attributes.color) mat.vertexColors = true;
+      const g = new T.Mesh(geo, mat);
+      const glbModel = MD.hasGlb && MD.hasGlb(type);
       g.userData.idx = i;
       if (MD.isHanging(type)) {
-        const hanger = new T.Mesh(MD.garmentGeo("hanger"), m.black);
+        const hanger = new T.Mesh(MD.garmentGeo("hanger", true), m.black);
         turn.add(hanger);
         // fiyat kartonu: boyun etiketinden ipe asılı
         const tt = tagTex(p); texs.push(tt);
@@ -197,7 +201,14 @@
         g.scale.setScalar(type === "fold" ? 1.1 : 1.3);
       }
       turn.add(g);
-      return { p, type, pivot, swing, turn, mesh: g, mat, base: mat.color.clone(), th: 0, w: 0, thx: 0, wx: 0, drop: 0.55 + i * 0.07, dropV: 0, x: 0, vx: 0, ry: Math.PI / 2, ryV: 0 };
+      const accGeo = MD.hasGlb && MD.hasGlb(type + "_acc") ? MD.garmentGeo(type + "_acc", true) : null;
+      if (accGeo) {
+        const am = new T.MeshStandardMaterial({ color: (MD.ACC && MD.ACC[type]) || 0xf2efe9, roughness: 0.55 });
+        mats.push(am);
+        const a = new T.Mesh(accGeo, am); a.position.copy(g.position); a.scale.copy(g.scale); a.userData.idx = i;
+        turn.add(a);
+      }
+      return { glb: glbModel, p, type, pivot, swing, turn, mesh: g, mat, base: mat.color.clone(), th: 0, w: 0, thx: 0, wx: 0, drop: 0.55 + i * 0.07, dropV: 0, x: 0, vx: 0, ry: Math.PI / 2, ryV: 0 };
     });
 
     // ---------------------------------------------------------------- Durum
@@ -383,7 +394,7 @@
         nd.pivot.position.set(L.x, railY + nd.drop, L.z);
         nd.swing.rotation.set(nd.thx, 0, nd.th);
         nd.turn.rotation.y = nd.ry;
-        if (MD.isHanging(nd.type)) nd.mesh.scale.z = 1 + 1.3 * (1 - Math.min(L.ad, 1));   // odaktaki kumaşa hacim
+        if (MD.isHanging(nd.type) && !nd.glb) nd.mesh.scale.z = 1 + 1.3 * (1 - Math.min(L.ad, 1));   // (prosedürel modelde) kumaşa hacim
         // kenardakiler hafif kararır (Cover Flow gölgesi)
         const dim = 1 - 0.25 * Math.min(L.ad, 1.6);
         nd.mat.color.copy(nd.base).multiplyScalar(dim);
