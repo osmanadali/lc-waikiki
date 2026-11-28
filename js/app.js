@@ -51,7 +51,10 @@
     : `<span class="price"><b>${tl(p.price)}</b></span>`;
   const floorShort = (id) => (id === 0 ? "Zemin" : floorName(id));
   const tint = (p) => `--tint:${C.hex(C.colorOf(p.color))}`;
-  const thumb = (p, cls = "") => `<div class="thumb ${cls}" style="${tint(p)}">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}</div>`;
+  // Gerçek ürün fotoğrafı (lcw.com görsel sunucusu); yüklenemezse altındaki çizim görünür
+  const photo = (p) => (p.img && /^https:\/\//.test(p.img) ? `<img class="ph" src="${esc(p.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb>` : "");
+  document.addEventListener("error", (e) => { const t = e.target; if (t && t.tagName === "IMG" && t.hasAttribute("data-fb")) t.remove(); }, true);
+  const thumb = (p, cls = "") => `<div class="thumb ${cls}" style="${tint(p)}">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}${photo(p)}</div>`;
   const swatch = (p) => `<i class="swatch" style="background:${C.hex(C.colorOf(p.color))}"></i>`;
   const buzz = (ms = 10) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
   function spotOf(p) {
@@ -114,6 +117,7 @@
   }
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { buzz(); setTab(b.dataset.tab); }));
   $("storeName").textContent = S.name;
+  if (window.PRODUCTS_FETCHED_AT && $("fetchedAt")) $("fetchedAt").textContent = window.PRODUCTS_FETCHED_AT;
 
   // ================================================================ ARA
   const cats = ["Tümü", ...new Set(window.PRODUCTS.map((p) => p.cat))];
@@ -142,7 +146,7 @@
   function itemHTML(p) {
     const z = zoneById[p.zone], d = pct(p), t = total(p);
     return `<button class="pcard${t ? "" : " out"}" data-sku="${p.sku}" aria-label="${esc(p.name)}, ${tl(p.price)}${d ? `, yüzde ${d} indirim` : ""}, ${t ? "stokta" : "tükendi"}, ${esc(floorName(z.floor))} ${esc(z.name)} raf ${esc(p.shelf)}">
-      <div class="img" style="${tint(p)}">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}${d ? `<span class="tagl">−%${d}</span>` : ""}<span class="tagr">${badge(p)}</span></div>
+      <div class="img" style="${tint(p)}">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}${photo(p)}${d ? `<span class="tagl">−%${d}</span>` : ""}<span class="tagr">${badge(p)}</span></div>
       <div class="body"><span class="eyebrow">${esc(C.splitName(p.name).brand || p.cat)}</span><h3>${esc(C.splitName(p.name).title)}</h3>${priceHTML(p)}
         <span class="loc"><i class="dot" style="background:${z.color}"></i><span>${floorShort(z.floor)} · ${esc(z.name)} · ${esc(p.shelf)}</span></span></div>
     </button>`;
@@ -190,12 +194,15 @@
     current = p;
     recent = [sku, ...recent.filter((s) => s !== sku)].slice(0, 8);
     persist("reyonbul.recent", recent);
-    $("dThumb").innerHTML = C.garmentSVG(C.typeOf(p.name, p.cat), p.color);
+    $("dThumb").innerHTML = C.garmentSVG(C.typeOf(p.name, p.cat), p.color) + photo(p);
     $("dThumb").setAttribute("style", tint(p));
+    $("dThumb").classList.toggle("has-photo", !!p.img);
+    $("dLink").hidden = !(p.url && /^https:\/\/www\.lcw\.com\//.test(p.url));
+    if (p.url) $("dLink").href = p.url;
     const nm = C.splitName(p.name);
     $("dBrand").textContent = nm.brand || p.cat;
     $("dTitle").textContent = nm.title;
-    $("dMeta").innerHTML = `${swatch(p)}${esc(p.color)} · ${p.sku}`;
+    $("dMeta").innerHTML = `${swatch(p)}${esc(p.color)} · Kod ${esc(p.sku)}${p.rating ? ` · <span class="stars" aria-label="Puan ${p.rating}">★ ${String(p.rating).replace(".", ",")}</span>` : ""}`;
     $("dPrice").innerHTML = priceHTML(p) + (pct(p) ? `<span class="off">−%${pct(p)}${p.promo ? " · örnek kampanya" : ""}</span>` : "");
     const t = total(p), avail = Object.entries(p.stock).filter(([, n]) => n > 0).map(([sz]) => sz);
     $("dStock").innerHTML = `${badge(p)}<span>${t ? `${t} adet · ${avail.length} bedende var: ${esc(avail.join(", "))}` : "Şu an hiçbir bedende yok"}</span>`;
@@ -570,7 +577,7 @@
     $("fVoice").hidden = !route;
     if (route) {
       const p = route.product;
-      $("mRouteThumb").innerHTML = p ? C.garmentSVG(C.typeOf(p.name, p.cat), p.color) : "";
+      $("mRouteThumb").innerHTML = p ? C.garmentSVG(C.typeOf(p.name, p.cat), p.color) + photo(p) : "";
       $("mRouteThumb").setAttribute("style", p ? tint(p) : "");
       $("mRouteName").textContent = p ? C.splitName(p.name).title : route.label;
       $("mRouteSub").textContent = `${floorName(zoneById[route.zone].floor)} · ${route.label}`;

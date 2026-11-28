@@ -1,0 +1,3060 @@
+{
+ "fetchedAt": "28.11.2026",
+ "source": "https://www.lcw.com",
+ "products": [
+  {
+   "sku": "5402816",
+   "name": "LCW EVERYDAY Yüksek Bel Wideleg Kadın Jean Pantolon",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 1099.99,
+   "zone": "Z-KAD",
+   "shelf": "K1",
+   "stock": {
+    "36": 9,
+    "38": 5,
+    "40": 5,
+    "42": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9069682/v2/l_20262-w69778z8-j0f-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/yuksek-bel-wideleg-kadin-jean-pantolon-siyah-o-5402816",
+   "rating": 4.33
+  },
+  {
+   "sku": "5595988",
+   "name": "LCW JEANS Wideleg Jean",
+   "cat": "Kadın",
+   "color": "Kahve",
+   "price": 989.99,
+   "zone": "Z-KAD",
+   "shelf": "K1",
+   "stock": {
+    "36": 7,
+    "38": 8,
+    "40": 0,
+    "42": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15482447/v3/l_20262-w6hq13z8-hdt-80-62-91-176_5.jpg",
+   "url": "https://www.lcw.com/wideleg-jean-kahverengi-o-5595988",
+   "rating": 4.25
+  },
+  {
+   "sku": "5506101",
+   "name": "LCW JEANS Kate Flare Jean",
+   "cat": "Kadın",
+   "color": "Kahve",
+   "price": 1099.99,
+   "zone": "Z-KAD",
+   "shelf": "K1",
+   "stock": {
+    "36": 0,
+    "38": 5,
+    "40": 4,
+    "42": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9269449/v2/l_20262-w6h278z8-hdt-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/kate-flare-jean-kahverengi-o-5506101",
+   "rating": 4.7
+  },
+  {
+   "sku": "5409648",
+   "name": "LCW EVERYDAY Flare Kadın Jean Pantolon",
+   "cat": "Kadın",
+   "color": "Kahve",
+   "price": 1099.99,
+   "zone": "Z-KAD",
+   "shelf": "K1",
+   "stock": {
+    "36": 6,
+    "38": 4,
+    "40": 9,
+    "42": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9137267/v2/l_20262-w6bs16z8-zp7-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/flare-kadin-jean-pantolon-kahverengi-o-5409648",
+   "rating": null
+  },
+  {
+   "sku": "5600269",
+   "name": "LC WAIKIKI Beli Lastikli Wideleg Jean",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 899.99,
+   "zone": "Z-KAD",
+   "shelf": "K1",
+   "stock": {
+    "36": 0,
+    "38": 4,
+    "40": 4,
+    "42": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15518526/v2/l_20262-w6if62z8-326-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/beli-lastikli-wideleg-jean-siyah-o-5600269",
+   "rating": null
+  },
+  {
+   "sku": "5353090",
+   "name": "LCW JEANS Kate Flare Jean",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 1099.99,
+   "zone": "Z-KAD",
+   "shelf": "K1",
+   "stock": {
+    "36": 9,
+    "38": 8,
+    "40": 5,
+    "42": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9193700/v3/l_20262-w6c362z8-327-80-62-91-176_5.jpg",
+   "url": "https://www.lcw.com/kate-flare-jean-siyah-o-5353090",
+   "rating": null
+  },
+  {
+   "sku": "5431991",
+   "name": "LCW STUDIO Dik Yaka Desenli Katkat Şifon Elbise",
+   "cat": "Kadın",
+   "color": "Bordo",
+   "price": 1299.99,
+   "zone": "Z-KAD",
+   "shelf": "K2",
+   "stock": {
+    "XS": 4,
+    "S": 0,
+    "M": 2,
+    "L": 6,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15076285/v4/l_20262-w6p307z8-lqv-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/dik-yaka-desenli-katkat-sifon-elbise-bordo-o-5431991",
+   "rating": null
+  },
+  {
+   "sku": "5680265",
+   "name": "LCW MODEST Fiyonk Nakışlı Sweat Elbise",
+   "cat": "Kadın",
+   "color": "Kahve",
+   "price": 1099.99,
+   "zone": "Z-KAD",
+   "shelf": "K8",
+   "stock": {
+    "XS": 4,
+    "S": 9,
+    "M": 9,
+    "L": 9,
+    "XL": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15159630/v2/l_20262-w6u714z8-zrr-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/fiyonk-nakisli-sweat-elbise-kahverengi-o-5680265",
+   "rating": null
+  },
+  {
+   "sku": "5525308",
+   "name": "LCW MODEST Bisiklet Yaka A Kesim Sweat Elbise",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 799.99,
+   "zone": "Z-KAD",
+   "shelf": "K2",
+   "stock": {
+    "XS": 8,
+    "S": 5,
+    "M": 2,
+    "L": 3,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15275649/v2/l_20262-w6ee14z8-cvl-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-a-kesim-sweat-elbise-siyah-o-5525308",
+   "rating": null
+  },
+  {
+   "sku": "5137436",
+   "name": "LCW COMFORT Taşlı Mini Triko Elbise",
+   "cat": "Kadın",
+   "color": "Bordo",
+   "price": 449.99,
+   "zone": "Z-KAD",
+   "shelf": "K8",
+   "stock": {
+    "XS": 5,
+    "S": 7,
+    "M": 0,
+    "L": 6,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20252/8789827/v1/l_20252-w5ne51z8-2l8-85-61-89-180_a.jpg",
+   "url": "https://www.lcw.com/tasli-mini-triko-elbise-bordo-o-5137436",
+   "rating": null
+  },
+  {
+   "sku": "5685564",
+   "name": "LCW CURVE Büyük Beden Taşlı Elbise",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 1499.99,
+   "zone": "Z-KAD",
+   "shelf": "K2",
+   "stock": {
+    "XS": 9,
+    "S": 8,
+    "M": 9,
+    "L": 8,
+    "XL": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15789670/v2/l_20262-w6lg08z8-cvl-104-81-111-176_p.jpg",
+   "url": "https://www.lcw.com/buyuk-beden-tasli-elbise-siyah-o-5685564",
+   "rating": null
+  },
+  {
+   "sku": "5487821",
+   "name": "LCW MODEST Fırfırlı Dik Yaka Nakışlı A Kesim Elbise",
+   "cat": "Kadın",
+   "color": "Lacivert",
+   "price": 1099.99,
+   "zone": "Z-KAD",
+   "shelf": "K8",
+   "stock": {
+    "XS": 8,
+    "S": 6,
+    "M": 8,
+    "L": 7,
+    "XL": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15159630/v2/l_20262-w6u714z8-zzu-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/firfirli-dik-yaka-nakisli-a-kesim-elbise-lacivert-o-5487821",
+   "rating": 3.73
+  },
+  {
+   "sku": "5131311",
+   "name": "LCW MODEST Bisiklet Yaka Kuşaklı Triko Elbise",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 1099.99,
+   "zone": "Z-KAD",
+   "shelf": "K2",
+   "stock": {
+    "XS": 6,
+    "S": 3,
+    "M": 8,
+    "L": 4,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20252/8785367/v1/l_20252-w5nc74z8-cvl-80-60-88-173_a.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-kusakli-triko-elbise-siyah-o-5131311",
+   "rating": null
+  },
+  {
+   "sku": "5552423",
+   "name": "LCW MODEST Beli Kemerli Ekose Gömlek Elbise",
+   "cat": "Kadın",
+   "color": "Lacivert",
+   "price": 1799.99,
+   "zone": "Z-KAD",
+   "shelf": "K8",
+   "stock": {
+    "XS": 7,
+    "S": 6,
+    "M": 9,
+    "L": 2,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15366717/v2/l_20262-w6gd12z8-ln6-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/beli-kemerli-ekose-gomlek-elbise-lacivert-o-5552423",
+   "rating": null
+  },
+  {
+   "sku": "5138237",
+   "name": "LCW MODEST Desenli Belden Oturtmalı Şifon Elbise",
+   "cat": "Kadın",
+   "color": "Bordo",
+   "price": 1499.99,
+   "zone": "Z-KAD",
+   "shelf": "K2",
+   "stock": {
+    "XS": 9,
+    "S": 5,
+    "M": 5,
+    "L": 6,
+    "XL": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20252/8773581/v1/l_20252-w5n675z8-lqv-82-62-92-172_a.jpg",
+   "url": "https://www.lcw.com/desenli-belden-oturtmali-sifon-elbise-bordo-o-5138237",
+   "rating": 3.49
+  },
+  {
+   "sku": "5658135",
+   "name": "SOULIFE Kemerli Ekose Mini Gömlek Elbise",
+   "cat": "Kadın",
+   "color": "Kahve",
+   "price": 1799.99,
+   "zone": "Z-KAD",
+   "shelf": "K8",
+   "stock": {
+    "XS": 7,
+    "S": 8,
+    "M": 9,
+    "L": 9,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15651520/v2/l_20262-w6kc80z8-mjd-80-62-91-176_5.jpg",
+   "url": "https://www.lcw.com/kemerli-ekose-mini-gomlek-elbise-kahverengi-o-5658135",
+   "rating": null
+  },
+  {
+   "sku": "5413447",
+   "name": "LCW VISION Dik Yaka Oversize Kadın Deri Görünümlü Ceket",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 2069.99,
+   "zone": "Z-KAD",
+   "shelf": "K3",
+   "stock": {
+    "XS": 6,
+    "S": 9,
+    "M": 0,
+    "L": 0,
+    "XL": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15089020/v4/l_20262-w6p685z8-cvl-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/dik-yaka-oversize-kadin-deri-gorunumlu-ceket-siyah-o-5413447",
+   "rating": null
+  },
+  {
+   "sku": "5461655",
+   "name": "LCW VISION Kruvaze Yaka Kadın Kaşe Kaban",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 2799.99,
+   "zone": "Z-KAD",
+   "shelf": "K9",
+   "stock": {
+    "XS": 3,
+    "S": 9,
+    "M": 0,
+    "L": 7,
+    "XL": 2
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15189910/v15/l_20262-w7i437z8-cvl_a.jpg",
+   "url": "https://www.lcw.com/kruvaze-yaka-kadin-kase-kaban-siyah-o-5461655",
+   "rating": 4.83
+  },
+  {
+   "sku": "5400216",
+   "name": "LCW VISION Kürk Yaka Oversize Kadın Süet Görünümlü Ceket",
+   "cat": "Kadın",
+   "color": "Bej",
+   "price": 2104.49,
+   "zone": "Z-KAD",
+   "shelf": "K3",
+   "stock": {
+    "XS": 4,
+    "S": 5,
+    "M": 9,
+    "L": 8,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9120239/v2/l_20262-w6bh32z8-d6h-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/kurk-yaka-oversize-kadin-suet-gorunumlu-ceket-bej-o-5400216",
+   "rating": null
+  },
+  {
+   "sku": "4283155",
+   "name": "LCW VISION Kürklü Yaka Kadın Süet Görünümlü Mont",
+   "cat": "Kadın",
+   "color": "Bej",
+   "price": 2299.99,
+   "zone": "Z-KAD",
+   "shelf": "K9",
+   "stock": {
+    "XS": 0,
+    "S": 0,
+    "M": 0,
+    "L": 0,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9120221/v2/l_20262-w6bh31z8-cr8-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/kurklu-yaka-kadin-suet-gorunumlu-mont-bej-o-4283155",
+   "rating": null
+  },
+  {
+   "sku": "5370885",
+   "name": "LCW VISION Çıkarılabilir Kürk Yaka Deri Görünümlü Mont",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 1799.99,
+   "zone": "Z-KAD",
+   "shelf": "K3",
+   "stock": {
+    "XS": 4,
+    "S": 8,
+    "M": 3,
+    "L": 7,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9121354/v3/l_20262-w6bh79z8-cvl-80-62-91-176_5.jpg",
+   "url": "https://www.lcw.com/cikarilabilir-kurk-yaka-deri-gorunumlu-mont-siyah-o-5370885",
+   "rating": null
+  },
+  {
+   "sku": "5389599",
+   "name": "XSIDE Oversize Kadın Süet Görünümlü Mont",
+   "cat": "Kadın",
+   "color": "Kahve",
+   "price": 2999.99,
+   "zone": "Z-KAD",
+   "shelf": "K9",
+   "stock": {
+    "XS": 5,
+    "S": 5,
+    "M": 3,
+    "L": 8,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9116393/v4/l_20262-w6bf71z8-3zp_5.jpg",
+   "url": "https://www.lcw.com/oversize-kadin-suet-gorunumlu-mont-kahverengi-o-5389599",
+   "rating": null
+  },
+  {
+   "sku": "5389612",
+   "name": "XSIDE Kürk Yaka Kadın Süet Görünümlü Mont",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 2249.99,
+   "zone": "Z-KAD",
+   "shelf": "K3",
+   "stock": {
+    "XS": 0,
+    "S": 7,
+    "M": 3,
+    "L": 4,
+    "XL": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9064118/v2/l_20262-w69109z8-cvl-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/kurk-yaka-kadin-suet-gorunumlu-mont-siyah-o-5389612",
+   "rating": null
+  },
+  {
+   "sku": "5392950",
+   "name": "LCW VISION Kuşaklı Yün Karışımlı Kadın Kaşe Kaban",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 3149.99,
+   "zone": "Z-KAD",
+   "shelf": "K9",
+   "stock": {
+    "XS": 7,
+    "S": 3,
+    "M": 6,
+    "L": 9,
+    "XL": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9141708/v4/l_20262-w6bu22z8-cvl-80-62-91-176_5.jpg",
+   "url": "https://www.lcw.com/kusakli-yun-karisimli-kadin-kase-kaban-siyah-o-5392950",
+   "rating": null
+  },
+  {
+   "sku": "5398681",
+   "name": "LCW VISION Kruvaze Yaka Oversize Kadın Kaşe Kaban",
+   "cat": "Kadın",
+   "color": "Beyaz",
+   "price": 2339.99,
+   "zone": "Z-KAD",
+   "shelf": "K3",
+   "stock": {
+    "XS": 0,
+    "S": 4,
+    "M": 5,
+    "L": 8,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9105671/v4/l_20262-w6ba93z8-r9j-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/kruvaze-yaka-oversize-kadin-kase-kaban-beyaz-o-5398681",
+   "rating": 3.3
+  },
+  {
+   "sku": "5431891",
+   "name": "LCW VISION Kruvaze Yaka Oversize Kadın Kaşe Kaban",
+   "cat": "Kadın",
+   "color": "Kahve",
+   "price": 2799.99,
+   "zone": "Z-KAD",
+   "shelf": "K9",
+   "stock": {
+    "XS": 7,
+    "S": 5,
+    "M": 9,
+    "L": 7,
+    "XL": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9042977/v2/l_20262-w66946z8-dj7-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/kruvaze-yaka-oversize-kadin-kase-kaban-kahverengi-o-5431891",
+   "rating": null
+  },
+  {
+   "sku": "5375955",
+   "name": "LC WAIKIKI Baklava Desenli Kadın Triko Kazak",
+   "cat": "Kadın",
+   "color": "Gri",
+   "price": 719.99,
+   "zone": "Z-KAD",
+   "shelf": "K4",
+   "stock": {
+    "XS": 3,
+    "S": 4,
+    "M": 8,
+    "L": 6,
+    "XL": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9309650/v2/l_20262-w6k648z8-mkj-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/baklava-desenli-kadin-triko-kazak-gri-o-5375955",
+   "rating": null
+  },
+  {
+   "sku": "5398972",
+   "name": "LCW VISION V Yaka Oversize Kadın Triko Kazak",
+   "cat": "Kadın",
+   "color": "Kahve",
+   "price": 899.99,
+   "zone": "Z-KAD",
+   "shelf": "K4",
+   "stock": {
+    "XS": 4,
+    "S": 4,
+    "M": 3,
+    "L": 8,
+    "XL": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15020453/v5/l_20262-w6m386z8-4z0-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/v-yaka-oversize-kadin-triko-kazak-kahverengi-o-5398972",
+   "rating": 4.29
+  },
+  {
+   "sku": "5486036",
+   "name": "LC WAIKIKI Polo Yaka Çizgili Kadın Triko Kazak",
+   "cat": "Kadın",
+   "color": "Lacivert",
+   "price": 809.99,
+   "zone": "Z-KAD",
+   "shelf": "K4",
+   "stock": {
+    "XS": 2,
+    "S": 3,
+    "M": 5,
+    "L": 3,
+    "XL": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15270455/v2/l_20262-w6ea85z8-lgs-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/polo-yaka-cizgili-kadin-triko-kazak-lacivert-o-5486036",
+   "rating": 3.6
+  },
+  {
+   "sku": "5621331",
+   "name": "LCW EVERYDAY Desenli Kadın Triko Kazak",
+   "cat": "Kadın",
+   "color": "Kırmızı",
+   "price": 809.99,
+   "zone": "Z-KAD",
+   "shelf": "K4",
+   "stock": {
+    "XS": 6,
+    "S": 6,
+    "M": 0,
+    "L": 3,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15374392/v2/l_20262-w6gg41z8-crt-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/desenli-kadin-triko-kazak-kirmizi-o-5621331",
+   "rating": 3.5
+  },
+  {
+   "sku": "5369673",
+   "name": "LCW MODEST Yarım Balıkçı Yaka Oversize Kadın Triko Tunik",
+   "cat": "Kadın",
+   "color": "Yeşil",
+   "price": 719.99,
+   "zone": "Z-KAD",
+   "shelf": "K4",
+   "stock": {
+    "XS": 0,
+    "S": 5,
+    "M": 8,
+    "L": 0,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9275853/v1/l_20262-w6h674z8-zk8_u.jpg",
+   "url": "https://www.lcw.com/yarim-balikci-yaka-oversize-kadin-triko-tunik-yesil-o-5369673",
+   "rating": 4.5
+  },
+  {
+   "sku": "5369672",
+   "name": "LCW MODEST Yarım Balıkçı Yaka Oversize Kadın Triko Tunik",
+   "cat": "Kadın",
+   "color": "Mavi",
+   "price": 799.99,
+   "zone": "Z-KAD",
+   "shelf": "K4",
+   "stock": {
+    "XS": 5,
+    "S": 6,
+    "M": 6,
+    "L": 9,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9275853/v1/l_20262-w6h674z8-kah_u.jpg",
+   "url": "https://www.lcw.com/yarim-balikci-yaka-oversize-kadin-triko-tunik-mavi-o-5369670",
+   "rating": null
+  },
+  {
+   "sku": "5398071",
+   "name": "LCW MODEST Kadın Gömlek Tunik",
+   "cat": "Kadın",
+   "color": "Bordo",
+   "price": 999.99,
+   "zone": "Z-KAD",
+   "shelf": "K5",
+   "stock": {
+    "XS": 0,
+    "S": 4,
+    "M": 0,
+    "L": 0,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15043744/v3/l_20262-w6n324z8-d1h-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/kadin-gomlek-tunik-bordo-o-5398071",
+   "rating": 4.0
+  },
+  {
+   "sku": "5388053",
+   "name": "LCW EVERYDAY Basic Kadın Gömlek",
+   "cat": "Kadın",
+   "color": "Beyaz",
+   "price": 809.99,
+   "zone": "Z-KAD",
+   "shelf": "K5",
+   "stock": {
+    "XS": 3,
+    "S": 5,
+    "M": 8,
+    "L": 7,
+    "XL": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15016612/v2/l_20262-w6m095z8-ffb-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/basic-kadin-gomlek-beyaz-o-5388053",
+   "rating": null
+  },
+  {
+   "sku": "5532685",
+   "name": "LCW STUDIO Dik Yaka Çizgili Kadın Gömlek",
+   "cat": "Kadın",
+   "color": "Pembe",
+   "price": 629.99,
+   "zone": "Z-KAD",
+   "shelf": "K5",
+   "stock": {
+    "XS": 8,
+    "S": 0,
+    "M": 0,
+    "L": 0,
+    "XL": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15341635/v2/l_20262-w6fm61z8-lhk-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/dik-yaka-cizgili-kadin-gomlek-pembe-o-5532685",
+   "rating": 3.55
+  },
+  {
+   "sku": "5398072",
+   "name": "LCW MODEST Kadın Kadife Gömlek Tunik",
+   "cat": "Kadın",
+   "color": "Kahve",
+   "price": 999.99,
+   "zone": "Z-KAD",
+   "shelf": "K5",
+   "stock": {
+    "XS": 9,
+    "S": 6,
+    "M": 3,
+    "L": 0,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15043744/v2/l_20262-w6n324z8-dj7-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/kadin-kadife-gomlek-tunik-kahverengi-o-5398072",
+   "rating": 5.0
+  },
+  {
+   "sku": "5337541",
+   "name": "LCW VISION Kadın Gömlek Ceket",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 1619.99,
+   "zone": "Z-KAD",
+   "shelf": "K5",
+   "stock": {
+    "XS": 3,
+    "S": 8,
+    "M": 3,
+    "L": 6,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9197780/v2/l_20262-w6a409z8-egl-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/kadin-gomlek-ceket-siyah-o-5337541",
+   "rating": null
+  },
+  {
+   "sku": "5690202",
+   "name": "LCW MODEST Oversize Poplin Gömlek",
+   "cat": "Kadın",
+   "color": "Haki",
+   "price": 1099.99,
+   "zone": "Z-KAD",
+   "shelf": "K5",
+   "stock": {
+    "XS": 8,
+    "S": 9,
+    "M": 8,
+    "L": 7,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15747069/v3/l_20262-w6kv66z8-lmu-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/oversize-poplin-gomlek-haki-o-5690202",
+   "rating": null
+  },
+  {
+   "sku": "5284581",
+   "name": "LCW EVERYDAY Bisiklet Yaka Kadın Body",
+   "cat": "Fırsat",
+   "color": "Siyah",
+   "price": 349.99,
+   "zone": "Z-FRS",
+   "shelf": "F2",
+   "stock": {
+    "XS": 6,
+    "S": 3,
+    "M": 7,
+    "L": 8,
+    "XL": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9083383/v6/l_20262-w6ai65z8-q6k_u.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-kadin-body-siyah-o-5284581",
+   "rating": 2.9,
+   "old": 499.99,
+   "promo": true
+  },
+  {
+   "sku": "5479966",
+   "name": "LCW EVERYDAY Bisiklet Yaka Kadın Body",
+   "cat": "Fırsat",
+   "color": "Kahve",
+   "price": 349.99,
+   "zone": "Z-FRS",
+   "shelf": "F3",
+   "stock": {
+    "XS": 0,
+    "S": 0,
+    "M": 0,
+    "L": 0,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9083383/v1/l_20262-w6ai65z8-hdt_u.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-kadin-body-kahverengi-o-5479965",
+   "rating": null,
+   "old": 499.99,
+   "promo": true
+  },
+  {
+   "sku": "5479968",
+   "name": "LCW MODEST Dik Yaka Kadın Fitilli Body",
+   "cat": "Kadın",
+   "color": "Ekru",
+   "price": 499.99,
+   "zone": "Z-KAD",
+   "shelf": "K6",
+   "stock": {
+    "XS": 3,
+    "S": 5,
+    "M": 3,
+    "L": 6,
+    "XL": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9155358/v11/l_20262-w6f027z8-fdl-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/dik-yaka-kadin-fitilli-body-ekru-o-5489125",
+   "rating": null
+  },
+  {
+   "sku": "5489124",
+   "name": "LCW MODEST Dik Yaka Kadın Fitilli Body",
+   "cat": "Kadın",
+   "color": "Kahve",
+   "price": 499.99,
+   "zone": "Z-KAD",
+   "shelf": "K6",
+   "stock": {
+    "XS": 6,
+    "S": 4,
+    "M": 8,
+    "L": 0,
+    "XL": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9155358/v8/l_20262-w6f027z8-hmk_u.jpg",
+   "url": "https://www.lcw.com/dik-yaka-kadin-fitilli-body-kahverengi-o-5489126",
+   "rating": null
+  },
+  {
+   "sku": "5632944",
+   "name": "LCW MODEST Dik Yaka Fitilli Body",
+   "cat": "Kadın",
+   "color": "Kırmızı",
+   "price": 499.99,
+   "zone": "Z-KAD",
+   "shelf": "K6",
+   "stock": {
+    "XS": 9,
+    "S": 3,
+    "M": 0,
+    "L": 4,
+    "XL": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9155358/v2/l_20262-w6f027z8-h6l_u.jpg",
+   "url": "https://www.lcw.com/dik-yaka-fitilli-body-turuncu-o-5685100",
+   "rating": null
+  },
+  {
+   "sku": "5573808",
+   "name": "LCW MODEST Dik Yaka Fitilli Body",
+   "cat": "Kadın",
+   "color": "Mürdüm",
+   "price": 499.99,
+   "zone": "Z-KAD",
+   "shelf": "K6",
+   "stock": {
+    "XS": 3,
+    "S": 5,
+    "M": 3,
+    "L": 0,
+    "XL": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9155358/v1/l_20262-w6f027z8-fye_u.jpg",
+   "url": "https://www.lcw.com/dik-yaka-fitilli-body-lila-o-5683236",
+   "rating": null
+  },
+  {
+   "sku": "5461481",
+   "name": "LCW EVERYDAY Yüksek Bel İspanyol Paça Kadın Pantolon",
+   "cat": "Kadın",
+   "color": "Lacivert",
+   "price": 899.99,
+   "zone": "Z-KAD",
+   "shelf": "K7",
+   "stock": {
+    "36": 8,
+    "38": 9,
+    "40": 8,
+    "42": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15172053/v3/l_20262-w6v506z8-e1j-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/yuksek-bel-ispanyol-paca-kadin-pantolon-lacivert-o-5461481",
+   "rating": 4.18
+  },
+  {
+   "sku": "5495781",
+   "name": "LCW MODEST Yüksek Bel Dar Fit Kadın Pantolon",
+   "cat": "Kadın",
+   "color": "Lacivert",
+   "price": 899.99,
+   "zone": "Z-KAD",
+   "shelf": "K7",
+   "stock": {
+    "36": 8,
+    "38": 6,
+    "40": 5,
+    "42": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15278042/v2/l_20262-w6ef16z8-vd4-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/yuksek-bel-dar-fit-kadin-pantolon-lacivert-o-5495781",
+   "rating": null
+  },
+  {
+   "sku": "5658133",
+   "name": "LCW EVERYDAY Geniş Paça Ekose Kadın Kumaş Pantolon",
+   "cat": "Kadın",
+   "color": "Kahve",
+   "price": 1199.99,
+   "zone": "Z-KAD",
+   "shelf": "K7",
+   "stock": {
+    "36": 9,
+    "38": 0,
+    "40": 0,
+    "42": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15651397/v2/l_20262-w6kc77z8-lll-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/genis-paca-ekose-kadin-kumas-pantolon-kahverengi-o-5658133",
+   "rating": 4.63
+  },
+  {
+   "sku": "5392546",
+   "name": "LCW VISION İspanyol Paça Kadın Kadife Pantolon",
+   "cat": "Kadın",
+   "color": "Kahve",
+   "price": 1199.99,
+   "zone": "Z-KAD",
+   "shelf": "K7",
+   "stock": {
+    "36": 6,
+    "38": 3,
+    "40": 4,
+    "42": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9296194/v2/l_20262-w6j428z8-jr3-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/ispanyol-paca-kadin-kadife-pantolon-kahverengi-o-5392546",
+   "rating": null
+  },
+  {
+   "sku": "5461480",
+   "name": "LCW EVERYDAY Yüksek Bel İspanyol Paça Kadın Pantolon",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 899.99,
+   "zone": "Z-KAD",
+   "shelf": "K7",
+   "stock": {
+    "36": 4,
+    "38": 7,
+    "40": 4,
+    "42": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15172053/v2/l_20262-w6v506z8-cvl-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/yuksek-bel-ispanyol-paca-kadin-pantolon-siyah-o-5461480",
+   "rating": null
+  },
+  {
+   "sku": "5665614",
+   "name": "LCW VISION Balloon Fit Paçası Düğmeli Pantolon",
+   "cat": "Kadın",
+   "color": "Siyah",
+   "price": 1299.99,
+   "zone": "Z-KAD",
+   "shelf": "K7",
+   "stock": {
+    "36": 3,
+    "38": 7,
+    "40": 7,
+    "42": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20271/15669601/v2/l_20271-s7qt37z8-cvl-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/balloon-fit-pacasi-dugmeli-pantolon-siyah-o-5665614",
+   "rating": null
+  },
+  {
+   "sku": "5634154",
+   "name": "LCW ACCESSORIES Süet Görünümlü Kadın Omuz Çantası",
+   "cat": "Aksesuar",
+   "color": "Kahve",
+   "price": 699.99,
+   "zone": "Z-AKS",
+   "shelf": "A1",
+   "stock": {
+    "STD": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15545367/v2/l_20262-w6io70z8-heh_5.jpg",
+   "url": "https://www.lcw.com/suet-gorunumlu-kadin-omuz-cantasi-kahverengi-o-5634154",
+   "rating": 4.89
+  },
+  {
+   "sku": "5684286",
+   "name": "LCW ACCESSORIES Çıkarılabilir Askılı Kadın Omuz Çantası",
+   "cat": "Aksesuar",
+   "color": "Kahve",
+   "price": 699.99,
+   "zone": "Z-AKS",
+   "shelf": "A2",
+   "stock": {
+    "STD": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20271/15782998/v2/l_20271-s7fr47z8-heh_5.jpg",
+   "url": "https://www.lcw.com/cikarilabilir-askili-kadin-omuz-cantasi-kahverengi-o-5684286",
+   "rating": null
+  },
+  {
+   "sku": "5443488",
+   "name": "LCW ACCESSORIES Süet Kadın Omuz Çantası",
+   "cat": "Aksesuar",
+   "color": "Kahve",
+   "price": 799.99,
+   "zone": "Z-AKS",
+   "shelf": "A3",
+   "stock": {
+    "STD": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15149861/v2/l_20262-w6u026z8-heh_5.jpg",
+   "url": "https://www.lcw.com/suet-kadin-omuz-cantasi-kahverengi-o-5443488",
+   "rating": null
+  },
+  {
+   "sku": "5513908",
+   "name": "LCW ACCESSORIES Süet Görünümlü Kadın El ve Omuz Çantası",
+   "cat": "Aksesuar",
+   "color": "Kahve",
+   "price": 799.99,
+   "zone": "Z-AKS",
+   "shelf": "A1",
+   "stock": {
+    "STD": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15049593/v4/l_20262-w6n734z8-heh-80-62-91-176_b.jpg",
+   "url": "https://www.lcw.com/suet-gorunumlu-kadin-el-ve-omuz-cantasi-kahverengi-o-5513908",
+   "rating": 2.5
+  },
+  {
+   "sku": "5455675",
+   "name": "LCW ACCESSORIES Deri Görünümlü Kadın Omuz Çantası",
+   "cat": "Aksesuar",
+   "color": "Kahve",
+   "price": 719.99,
+   "zone": "Z-AKS",
+   "shelf": "A2",
+   "stock": {
+    "STD": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15149388/v3/l_20262-w6t986z8-heh_5.jpg",
+   "url": "https://www.lcw.com/deri-gorunumlu-kadin-omuz-cantasi-kahverengi-o-5455675",
+   "rating": null
+  },
+  {
+   "sku": "5420632",
+   "name": "LCW ACCESSORIES Fular Aksesuarlı Deri Görünümlü Kadın Omuz Çantası",
+   "cat": "Aksesuar",
+   "color": "Bej",
+   "price": 549.99,
+   "zone": "Z-AKS",
+   "shelf": "A3",
+   "stock": {
+    "STD": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20261/15108329/v1/l_20261-s6y560z8-cr8_u.jpg",
+   "url": "https://www.lcw.com/fular-aksesuarli-deri-gorunumlu-kadin-omuz-cantasi-bej-o-5420632",
+   "rating": 3.71
+  },
+  {
+   "sku": "5669427",
+   "name": "LCW ACCESSORIES Paraşüt Kumaş Kadın Omuz Çantası",
+   "cat": "Aksesuar",
+   "color": "Kahve",
+   "price": 823.49,
+   "zone": "Z-AKS",
+   "shelf": "A1",
+   "stock": {
+    "STD": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15681538/v2/l_20262-w6kj12z8-heh_5.jpg",
+   "url": "https://www.lcw.com/parasut-kumas-kadin-omuz-cantasi-kahverengi-o-5669427",
+   "rating": 5.0
+  },
+  {
+   "sku": "5468699",
+   "name": "LCW ACCESSORIES Deri Görünümlü Kadın Omuz Çantası",
+   "cat": "Aksesuar",
+   "color": "Siyah",
+   "price": 404.99,
+   "zone": "Z-AKS",
+   "shelf": "A2",
+   "stock": {
+    "STD": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15195394/v1/l_20262-w6cg59z8-cvl_u.jpg",
+   "url": "https://www.lcw.com/deri-gorunumlu-kadin-omuz-cantasi-siyah-o-5468699",
+   "rating": 3.4
+  },
+  {
+   "sku": "5417059",
+   "name": "LCW ACCESSORIES Fular Aksesuarlı Kadın Omuz Çantası",
+   "cat": "Aksesuar",
+   "color": "Kahve",
+   "price": 539.99,
+   "zone": "Z-AKS",
+   "shelf": "A3",
+   "stock": {
+    "STD": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9059301/v2/l_20262-w68679z8-vc8_a.jpg",
+   "url": "https://www.lcw.com/fular-aksesuarli-kadin-omuz-cantasi-kahverengi-o-5417059",
+   "rating": 3.67
+  },
+  {
+   "sku": "5593745",
+   "name": "LCW STEPS Küt Burun Kadın Topuklu Ayakkabı",
+   "cat": "Ayakkabı",
+   "color": "Bej",
+   "price": 1299.99,
+   "zone": "Z-AYK",
+   "shelf": "Y1",
+   "stock": {
+    "36": 9,
+    "37": 8,
+    "38": 3,
+    "39": 6,
+    "40": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15472158/v2/l_20262-w6ho09z8-eym-80-62-91-176_5.jpg",
+   "url": "https://www.lcw.com/kut-burun-kadin-topuklu-ayakkabi-bej-o-5593745",
+   "rating": null
+  },
+  {
+   "sku": "5593744",
+   "name": "LCW STEPS Küt Burun Kadın Topuklu Ayakkabı",
+   "cat": "Ayakkabı",
+   "color": "Siyah",
+   "price": 1299.99,
+   "zone": "Z-AYK",
+   "shelf": "Y2",
+   "stock": {
+    "36": 7,
+    "37": 8,
+    "38": 4,
+    "39": 6,
+    "40": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15472156/v1/l_20262-w6ho08z8-cvl_u.jpg",
+   "url": "https://www.lcw.com/kut-burun-kadin-topuklu-ayakkabi-siyah-o-5593744",
+   "rating": null
+  },
+  {
+   "sku": "5593494",
+   "name": "LCW STEPS Sivri Burun Kadın Topuklu Ayakkabı",
+   "cat": "Ayakkabı",
+   "color": "Bordo",
+   "price": 1299.99,
+   "zone": "Z-AYK",
+   "shelf": "Y3",
+   "stock": {
+    "36": 9,
+    "37": 3,
+    "38": 0,
+    "39": 3,
+    "40": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15385205/v2/l_20262-w6gj78z8-czf-80-62-91-176_5.jpg",
+   "url": "https://www.lcw.com/sivri-burun-kadin-topuklu-ayakkabi-bordo-o-5593494",
+   "rating": null
+  },
+  {
+   "sku": "5595580",
+   "name": "LCW STEPS Zımba Detaylı Kadın  Babet",
+   "cat": "Ayakkabı",
+   "color": "Siyah",
+   "price": 1799.99,
+   "zone": "Z-AYK",
+   "shelf": "Y1",
+   "stock": {
+    "36": 8,
+    "37": 6,
+    "38": 3,
+    "39": 4,
+    "40": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15385187/v1/l_20262-w6gj76z8-huc_u.jpg",
+   "url": "https://www.lcw.com/zimba-detayli-kadin-babet-siyah-o-5595580",
+   "rating": null
+  },
+  {
+   "sku": "5602404",
+   "name": "LCW STEPS Metal Aksesuar Detaylı Kadın Babet",
+   "cat": "Ayakkabı",
+   "color": "Siyah",
+   "price": 1169.99,
+   "zone": "Z-AYK",
+   "shelf": "Y2",
+   "stock": {
+    "36": 6,
+    "37": 3,
+    "38": 6,
+    "39": 8,
+    "40": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15506240/v1/l_20262-w6ib30z8-huc_u.jpg",
+   "url": "https://www.lcw.com/metal-aksesuar-detayli-kadin-babet-siyah-o-5602404",
+   "rating": null
+  },
+  {
+   "sku": "5056106",
+   "name": "KOOR Süet Görünümlü Kadın Babet",
+   "cat": "Ayakkabı",
+   "color": "Siyah",
+   "price": 999.99,
+   "zone": "Z-AYK",
+   "shelf": "Y3",
+   "stock": {
+    "36": 0,
+    "37": 9,
+    "38": 8,
+    "39": 0,
+    "40": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20252/8613212/v1/l_20252-w5l198z8-cvl_a.jpg",
+   "url": "https://www.lcw.com/suet-gorunumlu-kadin-babet-siyah-o-5056106",
+   "rating": null
+  },
+  {
+   "sku": "5606734",
+   "name": "LCW STEPS Toka Detaylı Babet",
+   "cat": "Ayakkabı",
+   "color": "Kırmızı",
+   "price": 999.99,
+   "zone": "Z-AYK",
+   "shelf": "Y1",
+   "stock": {
+    "36": 4,
+    "37": 0,
+    "38": 5,
+    "39": 0,
+    "40": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20272/15449477/v1/l_20272-w7i852z8-z2h_u.jpg",
+   "url": "https://www.lcw.com/toka-detayli-babet-kirmizi-o-5606734",
+   "rating": null
+  },
+  {
+   "sku": "5602246",
+   "name": "LCW STEPS Arkası Büzgülü Loafer",
+   "cat": "Ayakkabı",
+   "color": "Siyah",
+   "price": 1372.49,
+   "zone": "Z-AYK",
+   "shelf": "Y2",
+   "stock": {
+    "36": 3,
+    "37": 4,
+    "38": 0,
+    "39": 3,
+    "40": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15385216/v1/l_20262-w6gj79z8-huc_u.jpg",
+   "url": "https://www.lcw.com/arkasi-buzgulu-loafer-siyah-o-5602246",
+   "rating": null
+  },
+  {
+   "sku": "5636257",
+   "name": "LCW STEPS Tokalı Kadın Babet",
+   "cat": "Ayakkabı",
+   "color": "Siyah",
+   "price": 899.99,
+   "zone": "Z-AYK",
+   "shelf": "Y3",
+   "stock": {
+    "36": 9,
+    "37": 9,
+    "38": 9,
+    "39": 6,
+    "40": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20272/15597187/v1/l_20272-w7j166z8-huc_u.jpg",
+   "url": "https://www.lcw.com/tokali-kadin-babet-siyah-o-5636257",
+   "rating": null
+  },
+  {
+   "sku": "5450945",
+   "name": "LCW DREAM Ekose Kadın Pijama Takım",
+   "cat": "İç Giyim",
+   "color": "Kırmızı",
+   "price": 1299.99,
+   "zone": "Z-ICG",
+   "shelf": "I1",
+   "stock": {
+    "XS": 9,
+    "S": 2,
+    "M": 3,
+    "L": 6,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15089068/v4/l_20262-w6p698z8-ltq-80-62-91-176_5.jpg",
+   "url": "https://www.lcw.com/ekose-kadin-pijama-takim-kirmizi-o-5450945",
+   "rating": 4.75
+  },
+  {
+   "sku": "5489064",
+   "name": "LCW DREAM Ayı Teddy Baskılı Kadın Pijama Takımı",
+   "cat": "İç Giyim",
+   "color": "Bordo",
+   "price": 1099.99,
+   "zone": "Z-ICG",
+   "shelf": "I2",
+   "stock": {
+    "XS": 5,
+    "S": 4,
+    "M": 4,
+    "L": 2,
+    "XL": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15115191/v4/l_20262-w6r896z8-hrw_5.jpg",
+   "url": "https://www.lcw.com/ayi-teddy-baskili-kadin-pijama-takimi-bordo-o-5489064",
+   "rating": null
+  },
+  {
+   "sku": "5558767",
+   "name": "LCW YOUNG Bisiklet Yaka Baskılı Kadın Pijama Takım",
+   "cat": "İç Giyim",
+   "color": "Siyah",
+   "price": 809.99,
+   "zone": "Z-ICG",
+   "shelf": "I1",
+   "stock": {
+    "XS": 3,
+    "S": 0,
+    "M": 0,
+    "L": 8,
+    "XL": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15404295/v4/l_20262-w6gq93z8-lqj-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-baskili-kadin-pijama-takim-siyah-o-5558767",
+   "rating": 4.27
+  },
+  {
+   "sku": "5684842",
+   "name": "LCW DREAM Bisiklet Yaka Desenli Pijama Takım",
+   "cat": "İç Giyim",
+   "color": "Kahve",
+   "price": 999.99,
+   "zone": "Z-ICG",
+   "shelf": "I2",
+   "stock": {
+    "XS": 8,
+    "S": 0,
+    "M": 4,
+    "L": 9,
+    "XL": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20271/15736172/v2/l_20271-s7d822z8-lqy-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-desenli-pijama-takim-kahverengi-o-5684842",
+   "rating": null
+  },
+  {
+   "sku": "5448223",
+   "name": "LCW DREAM Yeni Yıl Temalı Kadın Pijama Takımı",
+   "cat": "İç Giyim",
+   "color": "Kırmızı",
+   "price": 1199.99,
+   "zone": "Z-ICG",
+   "shelf": "I1",
+   "stock": {
+    "XS": 5,
+    "S": 0,
+    "M": 5,
+    "L": 0,
+    "XL": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9302507/v3/l_20262-w6k038z8-ltq_5.jpg",
+   "url": "https://www.lcw.com/yeni-yil-temali-kadin-pijama-takimi-kirmizi-o-5448223",
+   "rating": 3.5
+  },
+  {
+   "sku": "5622680",
+   "name": "LCW DREAM Yeni Yıl Temalı Kadın Pijama Takımı",
+   "cat": "İç Giyim",
+   "color": "Lacivert",
+   "price": 899.99,
+   "zone": "Z-ICG",
+   "shelf": "I2",
+   "stock": {
+    "XS": 4,
+    "S": 5,
+    "M": 0,
+    "L": 5,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15505658/v2/l_20262-w6ia77z8-lsj-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/yeni-yil-temali-kadin-pijama-takimi-lacivert-o-5622680",
+   "rating": 4.75
+  },
+  {
+   "sku": "5450942",
+   "name": "LCW DREAM Bisiklet Yaka Kadın Pijama Takımı",
+   "cat": "İç Giyim",
+   "color": "Kırmızı",
+   "price": 999.99,
+   "zone": "Z-ICG",
+   "shelf": "I1",
+   "stock": {
+    "XS": 5,
+    "S": 3,
+    "M": 8,
+    "L": 8,
+    "XL": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15089056/v4/l_20262-w6p693z8-ltq-80-62-91-176_5.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-kadin-pijama-takimi-kirmizi-o-5450942",
+   "rating": 3.67
+  },
+  {
+   "sku": "5560815",
+   "name": "LCW DREAM Büyük Beden Desenli Pijama Takımı",
+   "cat": "İç Giyim",
+   "color": "Bordo",
+   "price": 1099.99,
+   "zone": "Z-ICG",
+   "shelf": "I2",
+   "stock": {
+    "XS": 4,
+    "S": 5,
+    "M": 6,
+    "L": 5,
+    "XL": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15286781/v2/l_20262-w6ej34z8-lqv-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/buyuk-beden-desenli-pijama-takimi-bordo-o-5560815",
+   "rating": null
+  },
+  {
+   "sku": "5640978",
+   "name": "LCW JEANS 745 Baggy Jean",
+   "cat": "Erkek",
+   "color": "İndigo",
+   "price": 1299.99,
+   "zone": "Z-ERK",
+   "shelf": "E1",
+   "stock": {
+    "30": 6,
+    "32": 8,
+    "34": 2,
+    "36": 2
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15485481/v1/l_20262-w6hq51z8-309-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/745-baggy-jean-indigo-o-5640978",
+   "rating": null
+  },
+  {
+   "sku": "5603804",
+   "name": "LCW JEANS 779 Regular Jean",
+   "cat": "Erkek",
+   "color": "Gri",
+   "price": 899.99,
+   "zone": "Z-ERK",
+   "shelf": "E2",
+   "stock": {
+    "30": 5,
+    "32": 0,
+    "34": 8,
+    "36": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15496293/v3/l_20262-w6hu19z8-grd-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/779-regular-jean-gri-o-5603804",
+   "rating": null
+  },
+  {
+   "sku": "5603805",
+   "name": "LCW JEANS 779 Regular Fit Erkek Jean Pantolon",
+   "cat": "Erkek",
+   "color": "Gri",
+   "price": 1299.99,
+   "zone": "Z-ERK",
+   "shelf": "E1",
+   "stock": {
+    "30": 8,
+    "32": 8,
+    "34": 5,
+    "36": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15496290/v3/l_20262-w6hu17z8-grd-99-76-96-188_5.jpg",
+   "url": "https://www.lcw.com/779-regular-fit-erkek-jean-pantolon-gri-o-5603805",
+   "rating": null
+  },
+  {
+   "sku": "5383293",
+   "name": "LCW JEANS 780 Jogger Jean",
+   "cat": "Erkek",
+   "color": "İndigo",
+   "price": 799.99,
+   "zone": "Z-ERK",
+   "shelf": "E2",
+   "stock": {
+    "30": 8,
+    "32": 8,
+    "34": 5,
+    "36": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9219755/v6/l_20262-w6c617z8-309-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/780-jogger-jean-indigo-o-5383293",
+   "rating": null
+  },
+  {
+   "sku": "5449272",
+   "name": "LCW JEANS Super Baggy Fit Erkek Jean Pantolon",
+   "cat": "Erkek",
+   "color": "İndigo",
+   "price": 799.99,
+   "zone": "Z-ERK",
+   "shelf": "E1",
+   "stock": {
+    "30": 5,
+    "32": 7,
+    "34": 8,
+    "36": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15028720/v4/l_20262-w6m720z8-309-99-76-96-188_5.jpg",
+   "url": "https://www.lcw.com/super-baggy-fit-erkek-jean-pantolon-indigo-o-5449272",
+   "rating": null
+  },
+  {
+   "sku": "5509670",
+   "name": "LCW JEANS 710 Loose Fit Erkek Jean Pantolon",
+   "cat": "Erkek",
+   "color": "İndigo",
+   "price": 799.99,
+   "zone": "Z-ERK",
+   "shelf": "E2",
+   "stock": {
+    "30": 0,
+    "32": 6,
+    "34": 4,
+    "36": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9283276/v2/l_20262-w6i287z8-309-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/710-loose-fit-erkek-jean-pantolon-indigo-o-5509670",
+   "rating": null
+  },
+  {
+   "sku": "5640979",
+   "name": "LCW JEANS 700 Straight Fit Erkek Jean Pantolon",
+   "cat": "Erkek",
+   "color": "İndigo",
+   "price": 799.99,
+   "zone": "Z-ERK",
+   "shelf": "E1",
+   "stock": {
+    "30": 9,
+    "32": 7,
+    "34": 2,
+    "36": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15482092/v2/l_20262-w6hp99z8-309-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/700-straight-fit-erkek-jean-pantolon-indigo-o-5640979",
+   "rating": null
+  },
+  {
+   "sku": "5640981",
+   "name": "LCW JEANS 779 Regular Fit Erkek Jean Pantolon",
+   "cat": "Erkek",
+   "color": "Gri",
+   "price": 799.99,
+   "zone": "Z-ERK",
+   "shelf": "E2",
+   "stock": {
+    "30": 6,
+    "32": 7,
+    "34": 5,
+    "36": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15486494/v2/l_20262-w6hq87z8-grd-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/779-regular-fit-erkek-jean-pantolon-gri-o-5640981",
+   "rating": null
+  },
+  {
+   "sku": "5506268",
+   "name": "SOUTHBLUE Slim Fit Erkek Gömlek",
+   "cat": "Erkek",
+   "color": "Kahve",
+   "price": 449.99,
+   "zone": "Z-ERK",
+   "shelf": "E3",
+   "stock": {
+    "XS": 0,
+    "S": 7,
+    "M": 5,
+    "L": 9,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9040866/v2/l_20262-w66796z8-1up-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/slim-fit-erkek-gomlek-kahverengi-o-5506268",
+   "rating": null
+  },
+  {
+   "sku": "5425144",
+   "name": "XSIDE Relax Fit Ekose Kadife Erkek Gömlek",
+   "cat": "Erkek",
+   "color": "Lacivert",
+   "price": 1349.99,
+   "zone": "Z-ERK",
+   "shelf": "E3",
+   "stock": {
+    "XS": 9,
+    "S": 0,
+    "M": 0,
+    "L": 0,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9286395/v4/l_20262-w6i516z8-ln6-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/relax-fit-ekose-kadife-erkek-gomlek-lacivert-o-5425144",
+   "rating": null
+  },
+  {
+   "sku": "5493923",
+   "name": "LCW CLASSIC Regular Fit Gabardin Erkek Gömlek",
+   "cat": "Erkek",
+   "color": "Lacivert",
+   "price": 899.99,
+   "zone": "Z-ERK",
+   "shelf": "E3",
+   "stock": {
+    "XS": 0,
+    "S": 4,
+    "M": 0,
+    "L": 3,
+    "XL": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/8985304/v2/l_20262-w63173z8-hjt-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/regular-fit-gabardin-erkek-gomlek-lacivert-o-5493923",
+   "rating": null
+  },
+  {
+   "sku": "5461426",
+   "name": "XSIDE Relax Fit Ekose Kadife Erkek Gömlek",
+   "cat": "Erkek",
+   "color": "Bej",
+   "price": 809.99,
+   "zone": "Z-ERK",
+   "shelf": "E3",
+   "stock": {
+    "XS": 5,
+    "S": 3,
+    "M": 0,
+    "L": 4,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9286395/v2/l_20262-w6i516z8-lkq-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/relax-fit-ekose-kadife-erkek-gomlek-bej-o-5461426",
+   "rating": null
+  },
+  {
+   "sku": "5445178",
+   "name": "LCW BUSINESS Slim Fit Armürlü Erkek Gömlek",
+   "cat": "Erkek",
+   "color": "Siyah",
+   "price": 899.99,
+   "zone": "Z-ERK",
+   "shelf": "E3",
+   "stock": {
+    "XS": 8,
+    "S": 6,
+    "M": 7,
+    "L": 0,
+    "XL": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/8967733/v4/l_20262-w62521z8-rql-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/slim-fit-armurlu-erkek-gomlek-siyah-o-5445178",
+   "rating": null
+  },
+  {
+   "sku": "5455373",
+   "name": "LCW BUSINESS Slim Fit Armürlü Erkek Gömlek",
+   "cat": "Erkek",
+   "color": "Beyaz",
+   "price": 899.99,
+   "zone": "Z-ERK",
+   "shelf": "E3",
+   "stock": {
+    "XS": 5,
+    "S": 3,
+    "M": 5,
+    "L": 6,
+    "XL": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/8967733/v6/l_20262-w62521z8-q6k-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/slim-fit-armurlu-erkek-gomlek-beyaz-o-5455373",
+   "rating": null
+  },
+  {
+   "sku": "5415760",
+   "name": "LCW VISION Regular Fit Kapüşonlu Erkek Şişme Mont",
+   "cat": "Erkek",
+   "color": "Mavi",
+   "price": 2999.99,
+   "zone": "Z-ERK",
+   "shelf": "E4",
+   "stock": {
+    "XS": 0,
+    "S": 6,
+    "M": 9,
+    "L": 8,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/8992050/v3/l_20262-w63537z8-ctd-99-76-96-188_5.jpg",
+   "url": "https://www.lcw.com/regular-fit-kapusonlu-erkek-sisme-mont-mavi-o-5415760",
+   "rating": null
+  },
+  {
+   "sku": "5415766",
+   "name": "LCW VISION Dik Yaka Erkek Şişme Mont",
+   "cat": "Erkek",
+   "color": "Yeşil",
+   "price": 2499.99,
+   "zone": "Z-ERK",
+   "shelf": "E5",
+   "stock": {
+    "XS": 9,
+    "S": 8,
+    "M": 6,
+    "L": 9,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9186422/v2/l_20262-w6a276z8-dyg-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/dik-yaka-erkek-sisme-mont-yesil-o-5415766",
+   "rating": null
+  },
+  {
+   "sku": "5413445",
+   "name": "LCW VISION Regular Fit Gömlek Yaka Erkek Kaşe Mont",
+   "cat": "Erkek",
+   "color": "Kahve",
+   "price": 2499.99,
+   "zone": "Z-ERK",
+   "shelf": "E4",
+   "stock": {
+    "XS": 9,
+    "S": 5,
+    "M": 4,
+    "L": 4,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9048307/v7/l_20262-w67490z8-hdc-99-76-96-188_5.jpg",
+   "url": "https://www.lcw.com/regular-fit-gomlek-yaka-erkek-kase-mont-kahverengi-o-5413445",
+   "rating": null
+  },
+  {
+   "sku": "5360035",
+   "name": "SOUTHBLUE Regular Fit Kapitone Erkek Mont",
+   "cat": "Erkek",
+   "color": "Kahve",
+   "price": 2499.99,
+   "zone": "Z-ERK",
+   "shelf": "E5",
+   "stock": {
+    "XS": 4,
+    "S": 6,
+    "M": 5,
+    "L": 3,
+    "XL": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9233468/v2/l_20262-w6f743z8-yd6-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/regular-fit-kapitone-erkek-mont-kahverengi-o-5360035",
+   "rating": null
+  },
+  {
+   "sku": "5256293",
+   "name": "SOUTHBLUE Regular Fit Gömlek Yaka Erkek Mont",
+   "cat": "Erkek",
+   "color": "Antrasit",
+   "price": 1799.99,
+   "zone": "Z-ERK",
+   "shelf": "E4",
+   "stock": {
+    "XS": 5,
+    "S": 8,
+    "M": 9,
+    "L": 4,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/8999787/v2/l_20262-w63809z8-hgg-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/regular-fit-gomlek-yaka-erkek-mont-antrasit-o-5256293",
+   "rating": null
+  },
+  {
+   "sku": "5456818",
+   "name": "LCW VISION Regular Fit Gömlek Yaka Erkek Mont",
+   "cat": "Erkek",
+   "color": "Antrasit",
+   "price": 2499.99,
+   "zone": "Z-ERK",
+   "shelf": "E5",
+   "stock": {
+    "XS": 5,
+    "S": 7,
+    "M": 5,
+    "L": 6,
+    "XL": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9178680/v2/l_20262-w6a209z8-cth-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/regular-fit-gomlek-yaka-erkek-mont-antrasit-o-5456818",
+   "rating": null
+  },
+  {
+   "sku": "5381375",
+   "name": "LCW VISION Regular Fit Kapüşonlu Erkek Şişme Mont",
+   "cat": "Erkek",
+   "color": "Lacivert",
+   "price": 2999.99,
+   "zone": "Z-ERK",
+   "shelf": "E4",
+   "stock": {
+    "XS": 0,
+    "S": 4,
+    "M": 3,
+    "L": 5,
+    "XL": 2
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/8992050/v2/l_20262-w63537z8-rfh-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/regular-fit-kapusonlu-erkek-sisme-mont-lacivert-o-5381375",
+   "rating": null
+  },
+  {
+   "sku": "5257627",
+   "name": "LCW VISION Regular Fit Kadife Yaka Erkek Mont",
+   "cat": "Erkek",
+   "color": "Haki",
+   "price": 2069.99,
+   "zone": "Z-ERK",
+   "shelf": "E5",
+   "stock": {
+    "XS": 8,
+    "S": 9,
+    "M": 0,
+    "L": 7,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/8988038/v4/l_20262-w63268z8-crr-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/regular-fit-kadife-yaka-erkek-mont-haki-o-5257627",
+   "rating": null
+  },
+  {
+   "sku": "5409450",
+   "name": "LCW VISION Regular Fit Gömlek Yaka Erkek Deri Görünümlü Mont",
+   "cat": "Erkek",
+   "color": "Mürdüm",
+   "price": 1999.99,
+   "zone": "Z-ERK",
+   "shelf": "E4",
+   "stock": {
+    "XS": 3,
+    "S": 2,
+    "M": 8,
+    "L": 0,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15100036/v2/l_20262-w6q739z8-5xc-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/regular-fit-gomlek-yaka-erkek-deri-gorunumlu-mont-murdum-o-5409450",
+   "rating": null
+  },
+  {
+   "sku": "5397864",
+   "name": "SOUTHBLUE Standart Kalıp Kapüşonlu Erkek Şişme Mont",
+   "cat": "Erkek",
+   "color": "Siyah",
+   "price": 1439.99,
+   "zone": "Z-ERK",
+   "shelf": "E5",
+   "stock": {
+    "XS": 3,
+    "S": 4,
+    "M": 2,
+    "L": 2,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9174848/v4/l_20262-w6b174z8-cvl-99-76-96-188_5.jpg",
+   "url": "https://www.lcw.com/standart-kalip-kapusonlu-erkek-sisme-mont-siyah-o-5397864",
+   "rating": null
+  },
+  {
+   "sku": "5493468",
+   "name": "LCW VISION Dik Yaka Baskılı Erkek Kalın Sweatshirt",
+   "cat": "Erkek",
+   "color": "Bej",
+   "price": 1199.99,
+   "zone": "Z-ERK",
+   "shelf": "E6",
+   "stock": {
+    "XS": 0,
+    "S": 8,
+    "M": 0,
+    "L": 5,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15205239/v3/l_20262-w6cm32z8-qvk-99-76-96-188_5.jpg",
+   "url": "https://www.lcw.com/dik-yaka-baskili-erkek-kalin-sweatshirt-bej-o-5493468",
+   "rating": null
+  },
+  {
+   "sku": "5649206",
+   "name": "LCW VISION Dik Yaka Baskılı Erkek Sweatshirt",
+   "cat": "Erkek",
+   "color": "Lacivert",
+   "price": 999.99,
+   "zone": "Z-ERK",
+   "shelf": "E6",
+   "stock": {
+    "XS": 6,
+    "S": 7,
+    "M": 7,
+    "L": 8,
+    "XL": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15205230/v3/l_20262-w6cm29z8-r48-99-76-96-188_5.jpg",
+   "url": "https://www.lcw.com/dik-yaka-baskili-erkek-sweatshirt-lacivert-o-5649206",
+   "rating": null
+  },
+  {
+   "sku": "5362116",
+   "name": "LCW VISION Bisiklet Yaka Fitilli Erkek Sweatshirt",
+   "cat": "Erkek",
+   "color": "Bordo",
+   "price": 899.99,
+   "zone": "Z-ERK",
+   "shelf": "E6",
+   "stock": {
+    "XS": 6,
+    "S": 5,
+    "M": 6,
+    "L": 5,
+    "XL": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9290892/v2/l_20262-w6i872z8-znw-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-fitilli-erkek-sweatshirt-bordo-o-5362116",
+   "rating": null
+  },
+  {
+   "sku": "5433042",
+   "name": "LCW VISION Polo Yaka Çizgili Erkek Sweatshirt",
+   "cat": "Erkek",
+   "color": "Lacivert",
+   "price": 1199.99,
+   "zone": "Z-ERK",
+   "shelf": "E6",
+   "stock": {
+    "XS": 5,
+    "S": 7,
+    "M": 8,
+    "L": 6,
+    "XL": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15078750/v4/l_20262-w6p393z8-lgs-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/polo-yaka-cizgili-erkek-sweatshirt-lacivert-o-5433042",
+   "rating": null
+  },
+  {
+   "sku": "5607745",
+   "name": "XSIDE Bisiklet Yaka Nakışlı Erkek Sweatshirt",
+   "cat": "Erkek",
+   "color": "Siyah",
+   "price": 809.99,
+   "zone": "Z-ERK",
+   "shelf": "E6",
+   "stock": {
+    "XS": 0,
+    "S": 9,
+    "M": 4,
+    "L": 3,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15134690/v3/l_20262-w6t097z8-cvl-99-76-96-188_5.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-nakisli-erkek-sweatshirt-siyah-o-5607745",
+   "rating": null
+  },
+  {
+   "sku": "5606917",
+   "name": "LCW CLASSIC Dik Yaka Erkek Kalın Sweatshirt",
+   "cat": "Erkek",
+   "color": "Siyah",
+   "price": 899.99,
+   "zone": "Z-ERK",
+   "shelf": "E6",
+   "stock": {
+    "XS": 5,
+    "S": 6,
+    "M": 4,
+    "L": 0,
+    "XL": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9210672/v3/l_20262-w6e546z8-cvl-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/dik-yaka-erkek-kalin-sweatshirt-siyah-o-5606917",
+   "rating": null
+  },
+  {
+   "sku": "5385608",
+   "name": "LCW CLASSIC Bisiklet Yaka Uzun Kollu Penye Erkek Tişört",
+   "cat": "Erkek",
+   "color": "Lacivert",
+   "price": 449.99,
+   "zone": "Z-ERK",
+   "shelf": "E7",
+   "stock": {
+    "XS": 8,
+    "S": 0,
+    "M": 4,
+    "L": 0,
+    "XL": 2
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9025700/v4/l_20262-w65202z8-cvl_u.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-uzun-kollu-penye-erkek-tisort-lacivert-o-5385608",
+   "rating": 4.5
+  },
+  {
+   "sku": "5393453",
+   "name": "LCW CLASSIC Bisiklet Yaka Uzun Kollu Penye Erkek Tişört",
+   "cat": "Erkek",
+   "color": "Yeşil",
+   "price": 404.99,
+   "zone": "Z-ERK",
+   "shelf": "E7",
+   "stock": {
+    "XS": 5,
+    "S": 9,
+    "M": 2,
+    "L": 3,
+    "XL": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9025700/v3/l_20262-w65202z8-4rm_u.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-uzun-kollu-penye-erkek-tisort-yesil-o-5391112",
+   "rating": null
+  },
+  {
+   "sku": "5415774",
+   "name": "LCW CLASSIC Regular Fit İnce Kumaş Tişört /03",
+   "cat": "Fırsat",
+   "color": "Beyaz",
+   "price": 251.99,
+   "zone": "Z-FRS",
+   "shelf": "F1",
+   "stock": {
+    "XS": 9,
+    "S": 7,
+    "M": 4,
+    "L": 8,
+    "XL": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/8993390/v3/l_20262-w63566z8-q6k-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/regular-fit-ince-kumas-tisort-03-beyaz-o-5271243",
+   "rating": null,
+   "old": 359.99,
+   "promo": true
+  },
+  {
+   "sku": "5271247",
+   "name": "LCW CLASSIC Bisiklet Yaka Penye Erkek Tişört",
+   "cat": "Fırsat",
+   "color": "Mürdüm",
+   "price": 251.99,
+   "zone": "Z-FRS",
+   "shelf": "F2",
+   "stock": {
+    "XS": 0,
+    "S": 3,
+    "M": 7,
+    "L": 2,
+    "XL": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/8993390/v1/l_20262-w63566z8-5xc_u.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-penye-erkek-tisort-murdum-o-5460072",
+   "rating": null,
+   "old": 359.99,
+   "promo": true
+  },
+  {
+   "sku": "5483983",
+   "name": "LCW CLASSIC Bisiklet Yaka Penye Erkek Tişört",
+   "cat": "Fırsat",
+   "color": "Yeşil",
+   "price": 251.99,
+   "zone": "Z-FRS",
+   "shelf": "F3",
+   "stock": {
+    "XS": 0,
+    "S": 7,
+    "M": 8,
+    "L": 2,
+    "XL": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/8993390/v1/l_20262-w63566z8-6cv_u.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-penye-erkek-tisort-yesil-o-5483981",
+   "rating": 4.0,
+   "old": 359.99,
+   "promo": true
+  },
+  {
+   "sku": "5271241",
+   "name": "LCW CLASSIC Regular Fit İnce Kumaş Tişört /03",
+   "cat": "Fırsat",
+   "color": "Antrasit",
+   "price": 251.99,
+   "zone": "Z-FRS",
+   "shelf": "F1",
+   "stock": {
+    "XS": 0,
+    "S": 0,
+    "M": 3,
+    "L": 9,
+    "XL": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/8993390/v2/l_20262-w63566z8-ykz_u.jpg",
+   "url": "https://www.lcw.com/regular-fit-ince-kumas-tisort-03-antrasit-o-5483986",
+   "rating": null,
+   "old": 359.99,
+   "promo": true
+  },
+  {
+   "sku": "5628608",
+   "name": "SOUTHBLUE Regular Fit %100 Yün Pantolon",
+   "cat": "Erkek",
+   "color": "Kahve",
+   "price": 1799.99,
+   "zone": "Z-ERK",
+   "shelf": "E8",
+   "stock": {
+    "36": 5,
+    "38": 8,
+    "40": 5,
+    "42": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15518935/v3/l_20262-w6if75z8-hnm-99-76-96-188_a.jpg",
+   "url": "https://www.lcw.com/regular-fit-100-yun-pantolon-kahverengi-o-5628608",
+   "rating": null
+  },
+  {
+   "sku": "5504834",
+   "name": "SOUTHBLUE Regular Fit Erkek Pantolon",
+   "cat": "Erkek",
+   "color": "Gri",
+   "price": 1499.99,
+   "zone": "Z-ERK",
+   "shelf": "E9",
+   "stock": {
+    "36": 4,
+    "38": 0,
+    "40": 5,
+    "42": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15195001/v3/l_20262-w6cg26z8-lam-99-76-96-188_5.jpg",
+   "url": "https://www.lcw.com/regular-fit-erkek-pantolon-gri-o-5504834",
+   "rating": null
+  },
+  {
+   "sku": "5590318",
+   "name": "LCW VISION Regular Fit Gabardin Erkek Pileli Pantolon",
+   "cat": "Erkek",
+   "color": "Lacivert",
+   "price": 1299.99,
+   "zone": "Z-ERK",
+   "shelf": "E8",
+   "stock": {
+    "36": 8,
+    "38": 4,
+    "40": 7,
+    "42": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15264855/v3/l_20262-w6dv84z8-5mr-99-76-96-188_5.jpg",
+   "url": "https://www.lcw.com/regular-fit-gabardin-erkek-pileli-pantolon-lacivert-o-5590318",
+   "rating": null
+  },
+  {
+   "sku": "5504568",
+   "name": "SOUTHBLUE Regular Fit Erkek Pantolon",
+   "cat": "Erkek",
+   "color": "Siyah",
+   "price": 1499.99,
+   "zone": "Z-ERK",
+   "shelf": "E9",
+   "stock": {
+    "36": 4,
+    "38": 6,
+    "40": 6,
+    "42": 2
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15189201/v3/l_20262-w6y698z8-cvl-99-76-96-188_5.jpg",
+   "url": "https://www.lcw.com/regular-fit-erkek-pantolon-siyah-o-5504568",
+   "rating": null
+  },
+  {
+   "sku": "5417707",
+   "name": "LCW VISION Standart Kalıp Erkek Pantolon",
+   "cat": "Erkek",
+   "color": "Siyah",
+   "price": 1099.99,
+   "zone": "Z-ERK",
+   "shelf": "E8",
+   "stock": {
+    "36": 6,
+    "38": 0,
+    "40": 0,
+    "42": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15005192/v1/l_20262-w6l170z8-ct9_u.jpg",
+   "url": "https://www.lcw.com/regular-fit-erkek-pantolon-siyah-o-5417707",
+   "rating": null
+  },
+  {
+   "sku": "5591710",
+   "name": "LCW VISION Regular Fit Erkek Pantolon",
+   "cat": "Erkek",
+   "color": "Kahve",
+   "price": 1099.99,
+   "zone": "Z-ERK",
+   "shelf": "E9",
+   "stock": {
+    "36": 2,
+    "38": 3,
+    "40": 4,
+    "42": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15005192/v1/l_20262-w6l170z8-du7_u.jpg",
+   "url": "https://www.lcw.com/regular-fit-erkek-pantolon-kahverengi-o-5417711",
+   "rating": null
+  },
+  {
+   "sku": "5417709",
+   "name": "LCW VISION Regular Fit Erkek Pantolon",
+   "cat": "Erkek",
+   "color": "Yeşil",
+   "price": 1099.99,
+   "zone": "Z-ERK",
+   "shelf": "E8",
+   "stock": {
+    "36": 6,
+    "38": 3,
+    "40": 0,
+    "42": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15005192/v1/l_20262-w6l170z8-5t3_u.jpg",
+   "url": "https://www.lcw.com/regular-fit-erkek-pantolon-yesil-o-5417713",
+   "rating": null
+  },
+  {
+   "sku": "5389414",
+   "name": "LCW CLASSIC Regular Fit Kadife Erkek Chino Pantolon",
+   "cat": "Erkek",
+   "color": "Haki",
+   "price": 1299.99,
+   "zone": "Z-ERK",
+   "shelf": "E9",
+   "stock": {
+    "36": 0,
+    "38": 7,
+    "40": 6,
+    "42": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9043873/v1/l_20262-w67043z8-cvl_u.jpg",
+   "url": "https://www.lcw.com/regular-fit-kadife-erkek-pantolon-haki-o-5389414",
+   "rating": null
+  },
+  {
+   "sku": "5479752",
+   "name": "KOOR SPORT Soft Touch Oversize Kadın Sweatshirt",
+   "cat": "Spor",
+   "color": "Siyah",
+   "price": 719.99,
+   "zone": "Z-SPR",
+   "shelf": "S1",
+   "stock": {
+    "XS": 2,
+    "S": 7,
+    "M": 7,
+    "L": 0,
+    "XL": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15240049/v5/l_20262-w6di02z8-cvl-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/soft-touch-oversize-kadin-sweatshirt-siyah-o-5479752",
+   "rating": null
+  },
+  {
+   "sku": "5599292",
+   "name": "KOOR SPORT Yüksek Bel Kadın Spor Tayt Pantolon",
+   "cat": "Spor",
+   "color": "Kahve",
+   "price": 584.99,
+   "zone": "Z-SPR",
+   "shelf": "S2",
+   "stock": {
+    "36": 5,
+    "38": 8,
+    "40": 9,
+    "42": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15491467/v2/l_20262-w6hs58z8-hnm-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/yuksek-bel-kadin-spor-tayt-pantolon-kahverengi-o-5599292",
+   "rating": null
+  },
+  {
+   "sku": "5474975",
+   "name": "KOOR SPORT İspanyol Paça Kadın Spor Tayt Pantolon",
+   "cat": "Spor",
+   "color": "Siyah",
+   "price": 599.99,
+   "zone": "Z-SPR",
+   "shelf": "S3",
+   "stock": {
+    "36": 8,
+    "38": 7,
+    "40": 4,
+    "42": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15240046/v7/l_20262-w6di01z8-cvl-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/ispanyol-paca-kadin-spor-tayt-pantolon-siyah-o-5474975",
+   "rating": null
+  },
+  {
+   "sku": "5641529",
+   "name": "KOOR SPORT Yüksek Bel Kadın Spor Tayt",
+   "cat": "Spor",
+   "color": "Mürdüm",
+   "price": 404.99,
+   "zone": "Z-SPR",
+   "shelf": "S1",
+   "stock": {
+    "XS": 9,
+    "S": 9,
+    "M": 4,
+    "L": 0,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15588281/v3/l_20262-w6jg65z8-hq4-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/yuksek-bel-kadin-spor-tayt-murdum-o-5641529",
+   "rating": null
+  },
+  {
+   "sku": "5519759",
+   "name": "KOOR SPORT Dik Yaka Parmak Geçmeli Kadın Fermuarlı Sweatshirt",
+   "cat": "Spor",
+   "color": "Mürdüm",
+   "price": 999.99,
+   "zone": "Z-SPR",
+   "shelf": "S2",
+   "stock": {
+    "XS": 0,
+    "S": 8,
+    "M": 8,
+    "L": 5,
+    "XL": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15239963/v1/l_20262-w6dh96z8-cvl_u.jpg",
+   "url": "https://www.lcw.com/dik-yaka-kadin-fermuarli-sweatshirt-murdum-o-5519759",
+   "rating": null
+  },
+  {
+   "sku": "5482381",
+   "name": "KOOR SPORT Dik Yaka Parmak Geçmeli Kadın Fermuarlı Sweatshirt",
+   "cat": "Spor",
+   "color": "Kahve",
+   "price": 999.99,
+   "zone": "Z-SPR",
+   "shelf": "S3",
+   "stock": {
+    "XS": 6,
+    "S": 5,
+    "M": 8,
+    "L": 5,
+    "XL": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15239963/v1/l_20262-w6dh96z8-hnm_u.jpg",
+   "url": "https://www.lcw.com/dik-yaka-parmak-gecmeli-kadin-fermuarli-sweatshirt-kahverengi-o-5519760",
+   "rating": null
+  },
+  {
+   "sku": "5545051",
+   "name": "KOOR SPORT Dik Yaka Kadın Fermuarlı Sweatshirt",
+   "cat": "Spor",
+   "color": "Mürdüm",
+   "price": 899.99,
+   "zone": "Z-SPR",
+   "shelf": "S1",
+   "stock": {
+    "XS": 5,
+    "S": 6,
+    "M": 6,
+    "L": 8,
+    "XL": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15490594/v3/l_20262-w6hs45z8-hqt-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/dik-yaka-kadin-fermuarli-sweatshirt-murdum-o-5597979",
+   "rating": null
+  },
+  {
+   "sku": "5479804",
+   "name": "KOOR SPORT Soft Touch Oversize Kadın Sweatshirt",
+   "cat": "Spor",
+   "color": "Bordo",
+   "price": 809.99,
+   "zone": "Z-SPR",
+   "shelf": "S2",
+   "stock": {
+    "XS": 8,
+    "S": 9,
+    "M": 9,
+    "L": 9,
+    "XL": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15240374/v2/l_20262-w6di59z8-hms-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/soft-touch-oversize-kadin-sweatshirt-bordo-o-5479804",
+   "rating": null
+  },
+  {
+   "sku": "5599293",
+   "name": "KOOR SPORT Yüksek Bel Kadın Spor Tayt Pantolon",
+   "cat": "Spor",
+   "color": "Mürdüm",
+   "price": 649.99,
+   "zone": "Z-SPR",
+   "shelf": "S3",
+   "stock": {
+    "36": 8,
+    "38": 9,
+    "40": 4,
+    "42": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15491467/v2/l_20262-w6hs58z8-hq4-80-62-91-176_a.jpg",
+   "url": "https://www.lcw.com/yuksek-bel-kadin-spor-tayt-pantolon-murdum-o-5599293",
+   "rating": null
+  },
+  {
+   "sku": "5597778",
+   "name": "LCW KIDS Sırt Baskılı Kız Çocuk Sweatshirt",
+   "cat": "Çocuk",
+   "color": "Ekru",
+   "price": 449.99,
+   "zone": "Z-COC",
+   "shelf": "C1",
+   "stock": {
+    "7-8": 4,
+    "9-10": 0,
+    "11-12": 5,
+    "13-14": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15453297/v3/l_20262-w6hi31z4-fes_a.jpg",
+   "url": "https://www.lcw.com/sirt-baskili-kiz-cocuk-sweatshirt-ekru-o-5597778",
+   "rating": null
+  },
+  {
+   "sku": "5597780",
+   "name": "LCW KIDS Baskılı Kız Çocuk Kalın Sweatshirt",
+   "cat": "Çocuk",
+   "color": "Siyah",
+   "price": 399.99,
+   "zone": "Z-COC",
+   "shelf": "C2",
+   "stock": {
+    "7-8": 3,
+    "9-10": 8,
+    "11-12": 4,
+    "13-14": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15453258/v2/l_20262-w6hi25z4-cvl_a.jpg",
+   "url": "https://www.lcw.com/baskili-kiz-cocuk-kalin-sweatshirt-siyah-o-5597780",
+   "rating": null
+  },
+  {
+   "sku": "5483848",
+   "name": "LCW KIDS Bisiklet Yaka Baskılı Kız Çocuk 2'li Sweatshirt",
+   "cat": "Çocuk",
+   "color": "Ekru",
+   "price": 799.99,
+   "zone": "Z-COC",
+   "shelf": "C1",
+   "stock": {
+    "7-8": 9,
+    "9-10": 7,
+    "11-12": 6,
+    "13-14": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15149219/v2/l_20262-w6t969z4-few_u.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-baskili-kiz-cocuk-2li-sweatshirt-ekru-o-5483848",
+   "rating": 2.4
+  },
+  {
+   "sku": "5597773",
+   "name": "LCW KIDS NYC Baskılı Kız Çocuk Sweatshirt",
+   "cat": "Çocuk",
+   "color": "Ekru",
+   "price": 449.99,
+   "zone": "Z-COC",
+   "shelf": "C2",
+   "stock": {
+    "7-8": 0,
+    "9-10": 0,
+    "11-12": 0,
+    "13-14": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15453283/v2/l_20262-w6hi30z4-fes_a.jpg",
+   "url": "https://www.lcw.com/nyc-baskili-kiz-cocuk-sweatshirt-ekru-o-5597773",
+   "rating": 4.33
+  },
+  {
+   "sku": "5575203",
+   "name": "LCW KIDS 2'li Baskılı Kız Çocuk Kalın Sweatshirt",
+   "cat": "Çocuk",
+   "color": "Bej",
+   "price": 1199.99,
+   "zone": "Z-COC",
+   "shelf": "C1",
+   "stock": {
+    "7-8": 4,
+    "9-10": 8,
+    "11-12": 5,
+    "13-14": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15044413/v1/l_20262-w6n373z4-ff7_u.jpg",
+   "url": "https://www.lcw.com/2li-baskili-kiz-cocuk-kalin-sweatshirt-bej-o-5575203",
+   "rating": null
+  },
+  {
+   "sku": "5483817",
+   "name": "LCW KIDS Bisiklet Yaka Nakışlı Kız Çocuk Kalın Sweatshirt",
+   "cat": "Çocuk",
+   "color": "Ekru",
+   "price": 649.99,
+   "zone": "Z-COC",
+   "shelf": "C2",
+   "stock": {
+    "7-8": 9,
+    "9-10": 5,
+    "11-12": 7,
+    "13-14": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15258629/v4/l_20262-w6ds82z4-kx0-32-138_5.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-nakisli-kiz-cocuk-kalin-sweatshirt-ekru-o-5483817",
+   "rating": null
+  },
+  {
+   "sku": "5545229",
+   "name": "LCW KIDS Baggy Fit Nakışlı Kız Çocuk Jean Pantolon",
+   "cat": "Çocuk",
+   "color": "Karışık",
+   "price": 799.99,
+   "zone": "Z-COC",
+   "shelf": "C3",
+   "stock": {
+    "7-8": 8,
+    "9-10": 6,
+    "11-12": 4,
+    "13-14": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15393980/v2/l_20262-w6gn22z4-shn_a.jpg",
+   "url": "https://www.lcw.com/baggy-fit-nakisli-kiz-cocuk-jean-pantolon-karisik-o-5545229",
+   "rating": null
+  },
+  {
+   "sku": "5543385",
+   "name": "LCW KIDS Baggy Fit Nakışlı Kız Çocuk Jean Pantolon",
+   "cat": "Çocuk",
+   "color": "Mavi",
+   "price": 799.99,
+   "zone": "Z-COC",
+   "shelf": "C4",
+   "stock": {
+    "7-8": 7,
+    "9-10": 0,
+    "11-12": 4,
+    "13-14": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15393980/v2/l_20262-w6gn22z4-shk-32-138_a.jpg",
+   "url": "https://www.lcw.com/baggy-fit-nakisli-kiz-cocuk-jean-pantolon-mavi-o-5543385",
+   "rating": 4.5
+  },
+  {
+   "sku": "5542802",
+   "name": "LCW KIDS Wideleg Taşlı Kız Çocuk Jean Pantolon",
+   "cat": "Çocuk",
+   "color": "Karışık",
+   "price": 799.99,
+   "zone": "Z-COC",
+   "shelf": "C3",
+   "stock": {
+    "7-8": 6,
+    "9-10": 7,
+    "11-12": 3,
+    "13-14": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15393990/v2/l_20262-w6gn23z4-shn_a.jpg",
+   "url": "https://www.lcw.com/wideleg-tasli-kiz-cocuk-jean-pantolon-karisik-o-5542802",
+   "rating": null
+  },
+  {
+   "sku": "5542803",
+   "name": "LCW KIDS Wideleg Taşlı Kız Çocuk Jean Pantolon",
+   "cat": "Çocuk",
+   "color": "Mavi",
+   "price": 799.99,
+   "zone": "Z-COC",
+   "shelf": "C4",
+   "stock": {
+    "7-8": 9,
+    "9-10": 3,
+    "11-12": 4,
+    "13-14": 2
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15393990/v2/l_20262-w6gn23z4-v2t_a.jpg",
+   "url": "https://www.lcw.com/wideleg-tasli-kiz-cocuk-jean-pantolon-mavi-o-5542803",
+   "rating": null
+  },
+  {
+   "sku": "5513884",
+   "name": "LCW KIDS Baggy Fit Stitch Baskılı Kız Çocuk Jean",
+   "cat": "Çocuk",
+   "color": "Mavi",
+   "price": 1079.99,
+   "zone": "Z-COC",
+   "shelf": "C3",
+   "stock": {
+    "7-8": 0,
+    "9-10": 9,
+    "11-12": 3,
+    "13-14": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9145996/v4/l_20262-w6by69z4-v2t_a.jpg",
+   "url": "https://www.lcw.com/baggy-fit-stitch-baskili-kiz-cocuk-jean-mavi-o-5513884",
+   "rating": 4.5
+  },
+  {
+   "sku": "5397033",
+   "name": "LCW KIDS Wideleg Stitch ve Angel Baskılı Kız Çocuk Jean Pantolon",
+   "cat": "Çocuk",
+   "color": "Mavi",
+   "price": 1079.99,
+   "zone": "Z-COC",
+   "shelf": "C4",
+   "stock": {
+    "7-8": 2,
+    "9-10": 9,
+    "11-12": 0,
+    "13-14": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9038168/v7/l_20262-w66583z4-v2t_a.jpg",
+   "url": "https://www.lcw.com/wideleg-stitch-ve-angel-baskili-kiz-cocuk-jean-pantolon-mavi-o-5397033",
+   "rating": null
+  },
+  {
+   "sku": "5353143",
+   "name": "LCW KIDS Bisiklet Yaka Fırfırlı Nakışlı Kız Çocuk Eşofman Takımı",
+   "cat": "Çocuk",
+   "color": "Mürdüm",
+   "price": 629.99,
+   "zone": "Z-COC",
+   "shelf": "C5",
+   "stock": {
+    "7-8": 9,
+    "9-10": 3,
+    "11-12": 7,
+    "13-14": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9188618/v3/l_20262-w6a296z1-hre_a.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-firfirli-nakisli-kiz-cocuk-esofman-takimi-mor-o-5353143",
+   "rating": 4.25
+  },
+  {
+   "sku": "5529114",
+   "name": "LCW KIDS Bisiklet Yaka Çizgili Kız Çocuk Sweatshirt 2'li",
+   "cat": "Çocuk",
+   "color": "Lacivert",
+   "price": 809.99,
+   "zone": "Z-COC",
+   "shelf": "C6",
+   "stock": {
+    "7-8": 9,
+    "9-10": 5,
+    "11-12": 9,
+    "13-14": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15340953/v1/l_20262-w6fm34z1-lgp_u.jpg",
+   "url": "https://www.lcw.com/bisiklet-yaka-cizgili-kiz-cocuk-sweatshirt-2li-lacivert-o-5529114-mix-match",
+   "rating": null
+  },
+  {
+   "sku": "5376378",
+   "name": "LCW KIDS 3'lü Erkek Çocuk Kalın Eşofman Altı",
+   "cat": "Çocuk",
+   "color": "İndigo",
+   "price": 1079.99,
+   "zone": "Z-COC",
+   "shelf": "C5",
+   "stock": {
+    "7-8": 7,
+    "9-10": 2,
+    "11-12": 0,
+    "13-14": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9018473/v1/l_20262-w64841z1-r2f_u.jpg",
+   "url": "https://www.lcw.com/3lu-erkek-cocuk-kalin-esofman-alti-indigo-o-5376378",
+   "rating": 3.85
+  },
+  {
+   "sku": "5569996",
+   "name": "LCW KIDS Çiçek Desenli Kız Çocuk Takım",
+   "cat": "Çocuk",
+   "color": "Mavi",
+   "price": 809.99,
+   "zone": "Z-COC",
+   "shelf": "C6",
+   "stock": {
+    "7-8": 5,
+    "9-10": 8,
+    "11-12": 5,
+    "13-14": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15411861/v3/l_20262-w6gt03z1-gkm_a.jpg",
+   "url": "https://www.lcw.com/cicek-desenli-kiz-cocuk-takim-mavi-o-5569996",
+   "rating": null
+  },
+  {
+   "sku": "5657836",
+   "name": "LCW KIDS Çiçekli Kız Çocuk Kadife Elbise",
+   "cat": "Çocuk",
+   "color": "Haki",
+   "price": 989.99,
+   "zone": "Z-COC",
+   "shelf": "C5",
+   "stock": {
+    "7-8": 4,
+    "9-10": 9,
+    "11-12": 5,
+    "13-14": 6
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15632194/v2/l_20262-w6ju86z1-1y2_a.jpg",
+   "url": "https://www.lcw.com/cicekli-kiz-cocuk-kadife-elbise-haki-o-5657836",
+   "rating": null
+  },
+  {
+   "sku": "5489367",
+   "name": "LCW KIDS Baskılı Kız Çocuk Kalın Takım",
+   "cat": "Çocuk",
+   "color": "Ekru",
+   "price": 629.99,
+   "zone": "Z-COC",
+   "shelf": "C6",
+   "stock": {
+    "7-8": 4,
+    "9-10": 9,
+    "11-12": 3,
+    "13-14": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15271552/v2/l_20262-w6eb74z1-frc_a.jpg",
+   "url": "https://www.lcw.com/baskili-kiz-cocuk-kalin-takim-ekru-o-5489367",
+   "rating": null
+  },
+  {
+   "sku": "5429842",
+   "name": "LCW KIDS 2'li Baskılı Kız Çocuk Kalın Sweatshirt",
+   "cat": "Bebek",
+   "color": "Kahve",
+   "price": 719.99,
+   "zone": "Z-BEB",
+   "shelf": "B1",
+   "stock": {
+    "6-9 Ay": 9,
+    "9-12 Ay": 4,
+    "12-18 Ay": 5,
+    "18-24 Ay": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15085429/v1/l_20262-w6p600z1-hha_u.jpg",
+   "url": "https://www.lcw.com/2li-baskili-kiz-cocuk-kalin-sweatshirt-kahverengi-o-5429842-mix-match",
+   "rating": 4.55
+  },
+  {
+   "sku": "5396734",
+   "name": "LCW BABY 2'li Kız Bebek Balon Kollu Sweatshirt",
+   "cat": "Bebek",
+   "color": "Bordo",
+   "price": 809.99,
+   "zone": "Z-BEB",
+   "shelf": "B2",
+   "stock": {
+    "6-9 Ay": 0,
+    "9-12 Ay": 3,
+    "12-18 Ay": 5,
+    "18-24 Ay": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9237332/v1/l_20262-w6e774z1-h8a_u.jpg",
+   "url": "https://www.lcw.com/2li-kiz-bebek-balon-kollu-sweatshirt-bordo-o-5396734-mix-match",
+   "rating": null
+  },
+  {
+   "sku": "5402756",
+   "name": "LC WAIKIKI Kalp Nakışlı Kız Çocuk Sweatshirt 2'li",
+   "cat": "Bebek",
+   "color": "Kırmızı",
+   "price": 629.99,
+   "zone": "Z-BEB",
+   "shelf": "B1",
+   "stock": {
+    "6-9 Ay": 0,
+    "9-12 Ay": 9,
+    "12-18 Ay": 5,
+    "18-24 Ay": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15094008/v2/l_20262-w6q116z1-zsq_a.jpg",
+   "url": "https://www.lcw.com/kalp-nakisli-kiz-cocuk-sweatshirt-2li-kirmizi-o-5402756",
+   "rating": null
+  },
+  {
+   "sku": "5374099",
+   "name": "LCW BABY Fırfırlı Kız Bebek Kalın Sweatshirt",
+   "cat": "Bebek",
+   "color": "Ekru",
+   "price": 359.99,
+   "zone": "Z-BEB",
+   "shelf": "B2",
+   "stock": {
+    "6-9 Ay": 9,
+    "9-12 Ay": 6,
+    "12-18 Ay": 5,
+    "18-24 Ay": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9113420/v3/l_20262-w6bd93z1-fdl_a.jpg",
+   "url": "https://www.lcw.com/firfirli-kiz-bebek-kalin-sweatshirt-ekru-o-5374099",
+   "rating": 3.75
+  },
+  {
+   "sku": "5566258",
+   "name": "LCW KIDS Çiçek Nakışlı Kız Çocuk Kalın Sweatshirt",
+   "cat": "Bebek",
+   "color": "Pembe",
+   "price": 269.99,
+   "zone": "Z-BEB",
+   "shelf": "B1",
+   "stock": {
+    "6-9 Ay": 3,
+    "9-12 Ay": 8,
+    "12-18 Ay": 5,
+    "18-24 Ay": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15398215/v2/l_20262-w6go76z1-fzp_a.jpg",
+   "url": "https://www.lcw.com/cicek-nakisli-kiz-cocuk-kalin-sweatshirt-pembe-o-5566258",
+   "rating": null
+  },
+  {
+   "sku": "5685241",
+   "name": "LCW BABY 2'li Fiyonk Baskılı Kız Bebek Sweatshirt",
+   "cat": "Bebek",
+   "color": "Pembe",
+   "price": 899.99,
+   "zone": "Z-BEB",
+   "shelf": "B2",
+   "stock": {
+    "6-9 Ay": 7,
+    "9-12 Ay": 5,
+    "12-18 Ay": 5,
+    "18-24 Ay": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15791658/v1/l_20262-w6lg40z1-fxu_u.jpg",
+   "url": "https://www.lcw.com/2li-fiyonk-baskili-kiz-bebek-sweatshirt-pembe-o-5685241",
+   "rating": null
+  },
+  {
+   "sku": "5512868",
+   "name": "LCW KIDS Dantel Detaylı Wideleg Kız Çocuk Jean Pantolon",
+   "cat": "Bebek",
+   "color": "Mavi",
+   "price": 809.99,
+   "zone": "Z-BEB",
+   "shelf": "B3",
+   "stock": {
+    "6-9 Ay": 9,
+    "9-12 Ay": 7,
+    "12-18 Ay": 7,
+    "18-24 Ay": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15258879/v4/l_20262-w6ds99z1-lr1-20-115_a.jpg",
+   "url": "https://www.lcw.com/dantel-detayli-wideleg-kiz-cocuk-jean-pantolon-mavi-o-5512868",
+   "rating": 5.0
+  },
+  {
+   "sku": "5524480",
+   "name": "LCW KIDS Beli Lastikli Kız Çocuk Kadife Pantolon",
+   "cat": "Bebek",
+   "color": "Mürdüm",
+   "price": 899.99,
+   "zone": "Z-BEB",
+   "shelf": "B3",
+   "stock": {
+    "6-9 Ay": 0,
+    "9-12 Ay": 7,
+    "12-18 Ay": 6,
+    "18-24 Ay": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15081604/v6/l_20262-w6p499z1-fjn_a.jpg",
+   "url": "https://www.lcw.com/beli-lastikli-kiz-cocuk-kadife-pantolon-lila-o-5524480",
+   "rating": null
+  },
+  {
+   "sku": "5606995",
+   "name": "LCW KIDS Stitch Nakışlı Wideleg Kız Çocuk Jean Pantolon",
+   "cat": "Bebek",
+   "color": "Mavi",
+   "price": 989.99,
+   "zone": "Z-BEB",
+   "shelf": "B3",
+   "stock": {
+    "6-9 Ay": 8,
+    "9-12 Ay": 8,
+    "12-18 Ay": 2,
+    "18-24 Ay": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15039503/v2/l_20262-w6n050z1-lr1_a.jpg",
+   "url": "https://www.lcw.com/stitch-nakisli-wideleg-kiz-cocuk-jean-pantolon-mavi-o-5606995",
+   "rating": 5.0
+  },
+  {
+   "sku": "5326487",
+   "name": "LCW KIDS Wideleg Dantel Detaylı Kız Çocuk Pantolon",
+   "cat": "Bebek",
+   "color": "Ekru",
+   "price": 719.99,
+   "zone": "Z-BEB",
+   "shelf": "B3",
+   "stock": {
+    "6-9 Ay": 0,
+    "9-12 Ay": 7,
+    "12-18 Ay": 4,
+    "18-24 Ay": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9181184/v6/l_20262-w6f234z1-s37-20-115_5.jpg",
+   "url": "https://www.lcw.com/wideleg-dantel-detayli-kiz-cocuk-pantolon-ekru-o-5326487",
+   "rating": 4.36
+  },
+  {
+   "sku": "5349889",
+   "name": "LCW HOME Ayı Teddy Baskılı Çift Kişilik Nevresim Seti",
+   "cat": "Ev",
+   "color": "Karışık",
+   "price": 1499.99,
+   "zone": "Z-EV",
+   "shelf": "V1",
+   "stock": {
+    "Tek": 7,
+    "Çift": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9261018/v2/l_20262-w6g427z8-f9c_a.jpg",
+   "url": "https://www.lcw.com/ayi-teddy-baskili-cift-kisilik-nevresim-seti-karisik-o-5349889",
+   "rating": 3.67
+  },
+  {
+   "sku": "5398386",
+   "name": "LCW HOME Atlı Karınca Baskılı Pamuklu Tek Kişilik Nevresim Seti",
+   "cat": "Ev",
+   "color": "Pembe",
+   "price": 1299.99,
+   "zone": "Z-EV",
+   "shelf": "V1",
+   "stock": {
+    "Tek": 0,
+    "Çift": 4
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9205399/v2/l_20262-w6b492z8-lt4_a.jpg",
+   "url": "https://www.lcw.com/atli-karinca-baskili-pamuklu-tek-kisilik-nevresim-seti-pembe-o-5398386",
+   "rating": null
+  },
+  {
+   "sku": "5351617",
+   "name": "LCW HOME Ayı Teddy Baskılı Çift Kişilik Nevresim Seti",
+   "cat": "Ev",
+   "color": "Karışık",
+   "price": 1499.99,
+   "zone": "Z-EV",
+   "shelf": "V1",
+   "stock": {
+    "Tek": 9,
+    "Çift": 0
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9261387/v4/l_20262-w6g468z8-f9c_a.jpg",
+   "url": "https://www.lcw.com/ayi-teddy-baskili-cift-kisilik-nevresim-seti-karisik-o-5351617",
+   "rating": 3.0
+  },
+  {
+   "sku": "5415602",
+   "name": "LCW HOME Yeni Yıl Temalı Çift Kişilik Nevresim Seti",
+   "cat": "Ev",
+   "color": "Karışık",
+   "price": 1499.99,
+   "zone": "Z-EV",
+   "shelf": "V1",
+   "stock": {
+    "Tek": 6,
+    "Çift": 8
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15100159/v2/l_20262-w6q757z8-f9c_a.jpg",
+   "url": "https://www.lcw.com/yeni-yil-temali-cift-kisilik-nevresim-seti-karisik-o-5415602",
+   "rating": 5.0
+  },
+  {
+   "sku": "5549618",
+   "name": "LCW HOME Pamuklu El Havlusu 30x30 cm",
+   "cat": "Ev",
+   "color": "Karışık",
+   "price": 299.99,
+   "zone": "Z-EV",
+   "shelf": "V2",
+   "stock": {
+    "STD": 2
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15307517/v2/l_20262-w6es97z8-m0t_a.jpg",
+   "url": "https://www.lcw.com/pamuklu-el-havlusu-30x30-cm-karisik-o-5549618",
+   "rating": null
+  },
+  {
+   "sku": "5513107",
+   "name": "LCW HOME Ayı Teddy Nakışlı Yüz Havlusu 50x80",
+   "cat": "Ev",
+   "color": "Yeşil",
+   "price": 359.99,
+   "zone": "Z-EV",
+   "shelf": "V3",
+   "stock": {
+    "STD": 3
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15254688/v2/l_20262-w6dq98z8-qr5_a.jpg",
+   "url": "https://www.lcw.com/ayi-teddy-nakisli-yuz-havlusu-50x80-yesil-o-5513107",
+   "rating": null
+  },
+  {
+   "sku": "5353204",
+   "name": "LCW HOME Ekose Desenli Pamuklu Yüz Havlusu 50x80 cm",
+   "cat": "Ev",
+   "color": "Kırmızı",
+   "price": 249.99,
+   "zone": "Z-EV",
+   "shelf": "V2",
+   "stock": {
+    "STD": 2
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/9270913/v2/l_20262-w6h364z8-ltq_a.jpg",
+   "url": "https://www.lcw.com/ekose-desenli-pamuklu-yuz-havlusu-50x80-cm-kirmizi-o-5353204",
+   "rating": 5.0
+  },
+  {
+   "sku": "5549226",
+   "name": "LCW HOME Yeni Yıl Temalı Pamuklu Yüz Havlusu 50x80 cm",
+   "cat": "Ev",
+   "color": "Ekru",
+   "price": 359.99,
+   "zone": "Z-EV",
+   "shelf": "V3",
+   "stock": {
+    "STD": 7
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15238140/v2/l_20262-w6dh01z8-eew_a.jpg",
+   "url": "https://www.lcw.com/yeni-yil-temali-pamuklu-yuz-havlusu-50x80-cm-ekru-o-5549226",
+   "rating": null
+  },
+  {
+   "sku": "5501503",
+   "name": "LCW HOME Yeni Yıl Temalı Nakışlı Yüz Havlusu 50X80 Cm",
+   "cat": "Ev",
+   "color": "Ekru",
+   "price": 359.99,
+   "zone": "Z-EV",
+   "shelf": "V2",
+   "stock": {
+    "STD": 5
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15099814/v3/l_20262-w6q716z8-eew_a.jpg",
+   "url": "https://www.lcw.com/yeni-yil-temali-nakisli-yuz-havlusu-50x80-cm-ekru-o-5501503",
+   "rating": null
+  },
+  {
+   "sku": "5600363",
+   "name": "LCW HOME Çiçek Nakışlı Yüz Havlusu",
+   "cat": "Ev",
+   "color": "Pembe",
+   "price": 249.99,
+   "zone": "Z-EV",
+   "shelf": "V3",
+   "stock": {
+    "STD": 9
+   },
+   "img": "https://img-lcwaikiki.mncdn.com/mnpadding/320/426/ffffff/pim/productimages/20262/15505031/v2/l_20262-w6ia37z8-fwh_a.jpg",
+   "url": "https://www.lcw.com/cicek-nakisli-yuz-havlusu-pembe-o-5600363",
+   "rating": 5.0
+  }
+ ]
+}

@@ -19,7 +19,7 @@ Mağazada müşteriye açmak için: her reyona / girişe **QR kod** asılır, QR
 
 ## Uygulama düzeni (mobil)
 
-- **Ürünler:** 95 ürün; ad, fiyat ve renkler **lcw.com** kategori sayfalarından (28.11.2026): Kadın (jean, elbise, mont/kaban, kazak, gömlek, body, pantolon), Erkek (jean, gömlek, mont, sweatshirt, tişört, pantolon), Çocuk, Bebek, Ayakkabı, Çanta, Pijama, Spor (KOOR SPORT), Ev (LCW HOME). Raf yerleri, stok adetleri ve "örnek kampanya" indirimleri temsilidir. Uygulama LC Waikiki'nin resmi uygulaması değildir.
+- **Ürünler (lcw.com'dan otomatik):** `python3 tools/lcw_import.py` lcw.com'daki 24 kategori sayfasını okur (istekler arası 1,2 sn) ve `js/data.js` içindeki ürün listesini yeniden üretir: ürün kodu, alt marka, ad, güncel fiyat, renk, **ürün fotoğrafı**, puan ve ürün sayfası bağlantısı. Son çekim: 167 ürün. Ham çıktı `tools/lcw-products.json`. Fotoğraflar lcw.com görsel sunucusundan doğrudan gösterilir (kopyalanmaz); yüklenemezse uygulamanın kendi çizimi görünür. Mağaza stoğu ve raf yeri sitede olmadığı için örnektir; liste sayfalarında indirim gösterilmediğinden yalnızca Fırsat Reyonu'nda "örnek kampanya" vardır. Kategori → reyon/raf eşlemesi aracın başındaki `CATEGORIES` listesindedir. Uygulama LC Waikiki'nin resmi uygulaması değildir; görsellerin üretimde kullanımı LC Waikiki'nin iznini gerektirir.
 - **Tasarım:** "vitrin" dili: mürekkep siyahı + kırık beyaz, kobalt vurgu, mercan indirim; başlıklar Bricolage Grotesque, metin Inter. Ürün görselleri ürünün kendi rengiyle tonlanmış zeminde; alt marka (LCW VISION, XSIDE, KOOR SPORT…) üst satırda. Alt gezinme yüzen koyu hap.
 - **Yol haritası:** en üst düzeye taşımak için gerekenler ve pilot planı: [`docs/yol-haritasi.md`](docs/yol-haritasi.md).
 
