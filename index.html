@@ -3,60 +3,105 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#1f3a93" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Reyon Bul</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <div id="app" class="app">
-    <header class="appbar">
-      <div class="appbar-brand">
-        <span class="appbar-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="var(--hl)"/></svg></span>
-        <div>
-          <h1>Reyon Bul</h1>
-          <p id="storeName" class="appbar-store"></p>
-        </div>
-      </div>
-      <button id="helpBtn" class="icon-btn on-brand" aria-label="Nasıl kullanılır?">?</button>
-    </header>
-
     <main class="screens">
-      <!-- ARA -->
-      <section id="tab-search" class="screen" aria-label="Ürün ara">
-        <div class="search-bar">
+
+      <!-- KEŞFET -->
+      <section id="tab-home" class="screen" aria-label="Keşfet">
+        <header class="home-head">
+          <div class="hh-row">
+            <div class="brand">
+              <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6"/></svg></span>
+              <b>Reyon Bul</b>
+              <button id="storeBtn" class="store-chip" aria-label="Mağaza seç"><span id="storeName"></span> <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            </div>
+            <button id="helpBtn" class="icon-btn" aria-label="Nasıl kullanılır?">?</button>
+          </div>
+          <button id="searchOpen" class="search-pill">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <span>Ürün, renk ya da ürün kodu ara</span>
+          </button>
+        </header>
+        <div class="home-body">
+          <button class="store-strip" id="storeStrip"></button>
+          <div class="banners" id="banners" aria-label="Kampanyalar"></div>
+          <div class="banner-dots" id="bannerDots"></div>
+          <section class="block">
+            <div class="block-head"><h2>Reyonlar</h2></div>
+            <div class="cat-circles" id="catCircles"></div>
+          </section>
+          <section class="block">
+            <div class="block-head"><h2>Fırsat Reyonu</h2><button class="link-btn" data-open="sale">Tümü</button></div>
+            <div class="rail" id="railSale"></div>
+          </section>
+          <section class="block">
+            <div class="block-head"><h2>En beğenilenler</h2><button class="link-btn" data-open="top">Tümü</button></div>
+            <div class="rail" id="railTop"></div>
+          </section>
+          <section class="block" id="recentBlock" hidden>
+            <div class="block-head"><h2>Son baktıkların</h2></div>
+            <div class="rail" id="railRecent"></div>
+          </section>
+          <section class="block">
+            <div class="block-head"><h2>Kadın dış giyim</h2><button class="link-btn" data-open="coats">Tümü</button></div>
+            <div class="rail" id="railCoats"></div>
+          </section>
+          <p class="footnote">Prototip · Ürün adları, fiyatlar, renkler ve görseller lcw.com'dan (<span id="fetchedAt"></span>). Raf yerleri, stok adetleri ve "örnek kampanya" indirimleri temsilidir. LC Waikiki'nin resmi uygulaması değildir.</p>
+        </div>
+      </section>
+
+      <!-- ÜRÜN LİSTESİ (arama / reyon) -->
+      <section id="tab-list" class="screen" aria-label="Ürünler" hidden>
+        <header class="list-bar">
+          <button id="listBack" class="icon-btn plain" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
           <label class="search-field">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-            <input id="q" type="search" placeholder="Ne arıyorsun? jean, mont, elbise…" autocomplete="off" enterkeyhint="search" />
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input id="q" type="search" placeholder="Ürün, renk ya da ürün kodu" autocomplete="off" enterkeyhint="search" />
             <button id="qClear" class="q-clear" aria-label="Aramayı temizle" hidden>✕</button>
           </label>
-          <div class="chips" id="chips" role="tablist" aria-label="Kategori"></div>
+        </header>
+        <div class="filter-bar">
+          <label class="sort-chip"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>
+            <select id="sort" aria-label="Sırala">
+              <option value="rec">Önerilen</option>
+              <option value="asc">Fiyat: artan</option>
+              <option value="desc">Fiyat: azalan</option>
+              <option value="rate">En yüksek puan</option>
+              <option value="off">En çok indirim</option>
+            </select>
+          </label>
+          <div class="chips" id="chips"></div>
         </div>
-        <div class="search-body">
-          <div id="recentWrap" hidden>
-            <h2 class="section-title">Son baktıkların</h2>
-            <div id="recent" class="recent"></div>
-          </div>
-          <div class="list-head"><h2 class="section-title" id="listTitle">Tüm ürünler</h2><span id="count" class="count"></span></div>
+        <div class="list-body">
+          <div class="list-head"><h2 id="listTitle">Tüm ürünler</h2><span id="count" class="count"></span></div>
           <div id="results" class="grid"></div>
-          <p class="footnote">Prototip · Ürün adları, fiyatlar, renkler ve görseller lcw.com'dan (<span id="fetchedAt">28.11.2026</span>). Raf yerleri, stok adetleri ve "örnek kampanya" indirimleri temsilidir. LC Waikiki'nin resmi uygulaması değildir.</p>
         </div>
+      </section>
+
+      <!-- KATEGORİLER -->
+      <section id="tab-cats" class="screen" aria-label="Reyonlar" hidden>
+        <header class="page-head"><h1>Reyonlar</h1><p>Mağazadaki her reyon, katı ve ürün sayısı</p></header>
+        <div class="cat-list" id="catList"></div>
       </section>
 
       <!-- HARİTA -->
       <section id="tab-map" class="screen screen-map" aria-label="Mağaza haritası" hidden>
         <div id="mapStage" class="map-stage"></div>
-
         <div class="map-top">
           <button id="mSearch" class="map-pill">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
             <span>Ürün ara</span>
           </button>
           <div id="mRoute" class="map-pill route-pill" hidden>
@@ -66,47 +111,51 @@
           </div>
           <div id="floorSeg" class="floor-seg" role="tablist" aria-label="Kat"></div>
         </div>
-
         <div class="map-fabs fab-stack" id="mapFabs">
-          <button id="fCompass" class="fab" aria-label="Kuzeye çevir ve tüm mağazayı göster" title="Tüm mağaza"><svg viewBox="0 0 24 24" id="needle"><path d="M12 3l3.5 9h-7z" fill="var(--hl)"/><path d="M12 21l-3.5-9h7z" fill="currentColor" opacity=".45"/></svg></button>
+          <button id="fCompass" class="fab" aria-label="Tüm mağazayı göster" title="Tüm mağaza"><svg viewBox="0 0 24 24" id="needle"><path d="M12 3l3.5 9h-7z" fill="#e3000f"/><path d="M12 21l-3.5-9h7z" fill="currentColor" opacity=".45"/></svg></button>
           <button id="fTilt" class="fab fab-text" aria-label="Üstten / açılı görünüm" title="Görünüm">2D</button>
           <button id="fLocate" class="fab" aria-label="Konumuma odaklan; tekrar dokun: yürüdüğün yöne çevir" title="Konumum"><svg viewBox="0 0 24 24" class="ico-follow"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" stroke-width="2"/></svg><svg viewBox="0 0 24 24" class="ico-heading"><path d="M12 2l7 19-7-4-7 4z" fill="currentColor"/></svg></button>
-          <button id="fVoice" class="fab" aria-label="Sesli yönlendirme" title="Ses" hidden><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="voiceWaves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button id="fVoice" class="fab" aria-label="Sesli yönlendirme" title="Ses" hidden><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
         </div>
-
         <div id="gestureHint" class="gesture-hint" hidden>
           <div><span class="g-ico">☝️</span> Tek parmak: kaydır</div>
           <div><span class="g-ico">🤏</span> İki parmak: yakınlaştır</div>
           <div><span class="g-ico">🔄</span> İki parmakla çevir: döndür</div>
-          <div><span class="g-ico">👆👆</span> Çift dokun: o noktaya yaklaş</div>
+          <div><span class="g-ico">👆</span> Rafa dokun: ürünlerini gör</div>
         </div>
-
         <section id="mcard" class="mcard" aria-live="polite">
           <div class="mcard-inner">
-          <button id="mGrab" class="grab" aria-label="Kartı büyüt / küçült"><i></i></button>
-          <div class="mcard-head">
-            <span id="mIcon" class="m-icon"></span>
-            <div class="m-text"><div id="mTitle" class="m-title"></div><div id="mMeta" class="m-meta"></div></div>
-            <button id="mClose" class="icon-btn small" aria-label="Kapat" hidden>✕</button>
-          </div>
-          <div class="mcard-body">
-            <div id="mProgress" class="m-progress" hidden><i id="mBar"></i></div>
-            <div id="mShelf" class="m-shelf" hidden></div>
-            <p id="mStatus" class="m-status"></p>
-            <div id="mActions" class="m-actions"></div>
-          </div>
+            <button id="mGrab" class="grab" aria-label="Kartı büyüt / küçült"><i></i></button>
+            <div class="mcard-head">
+              <span id="mIcon" class="m-icon"></span>
+              <div class="m-text"><div id="mTitle" class="m-title"></div><div id="mMeta" class="m-meta"></div></div>
+              <button id="mClose" class="icon-btn small" aria-label="Kapat" hidden>✕</button>
+            </div>
+            <div class="mcard-body">
+              <div id="mProgress" class="m-progress" hidden><i id="mBar"></i></div>
+              <div id="mShelf" class="m-shelf" hidden></div>
+              <p id="mStatus" class="m-status"></p>
+              <div id="mActions" class="m-actions"></div>
+            </div>
           </div>
         </section>
       </section>
 
+      <!-- FAVORİLER -->
+      <section id="tab-favs" class="screen" aria-label="Favoriler" hidden>
+        <header class="page-head"><h1>Favorilerim</h1><p>Beğendiğin ürünler ve mağazadaki yerleri</p></header>
+        <div class="list-body"><div id="favGrid" class="grid"></div></div>
+      </section>
+
       <!-- PERSONEL -->
       <section id="tab-staff" class="screen" aria-label="Personel" hidden>
+        <header class="page-head"><h1>Personel</h1><p>Ürün yerleri, RFID ve QR araçları</p></header>
         <div class="staff">
           <section class="card">
             <h2>Ürünü rafa ata</h2>
-            <p class="hint">Ürünü rafa koyduğunda etiketin barkodunu veya SKU'sunu yaz, rafı seç. Gerçek sistemde bu adım RFID el terminali veya tavan okuyucusuyla otomatik olacak.</p>
-            <label for="sSku">Ürün (SKU veya EPC)</label>
-            <input id="sSku" list="skuList" placeholder="ör. M-4003" autocomplete="off" />
+            <p class="hint">Ürünü rafa koyduğunda ürün kodunu yaz ya da okut, rafı seç. Gerçek sistemde bu adım RFID el terminali veya tavan okuyucusuyla otomatik olacak.</p>
+            <label for="sSku">Ürün kodu</label>
+            <input id="sSku" list="skuList" placeholder="ör. 5402816" autocomplete="off" />
             <datalist id="skuList"></datalist>
             <div class="row">
               <div><label for="sZone">Reyon</label><select id="sZone"></select></div>
@@ -139,53 +188,64 @@
     </main>
 
     <nav class="tabbar" role="tablist" aria-label="Bölümler">
-      <button class="tab active" data-tab="search" role="tab" aria-selected="true">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Ara</span>
-      </button>
-      <button class="tab" data-tab="map" role="tab" aria-selected="false">
-        <svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Harita</span>
-      </button>
-      <button class="tab" data-tab="staff" role="tab" aria-selected="false">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>Personel</span>
-      </button>
+      <button class="tab active" data-tab="home" role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Keşfet</span></button>
+      <button class="tab" data-tab="cats" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Reyonlar</span></button>
+      <button class="tab" data-tab="map" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>Harita</span></button>
+      <button class="tab" data-tab="favs" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Favoriler</span><i class="tab-badge" id="favCount" hidden></i></button>
+      <button class="tab" data-tab="staff" role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg><span>Personel</span></button>
     </nav>
   </div>
 
-  <!-- ÜRÜN KARTI (alt sayfa) -->
+  <!-- ÜRÜN SAYFASI (tam ekran, aşağı çekince kapanır) -->
   <div id="sheet" class="sheet" hidden>
     <div class="sheet-backdrop" id="sheetBackdrop"></div>
     <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="sheetPanel">
-      <div class="sheet-grab" id="sheetGrab"><i></i></div>
-      <div class="p-head" id="sheetHead">
-        <div class="p-head-text">
-          <span id="dBrand" class="eyebrow"></span>
-          <h2 id="dTitle"></h2>
-        </div>
-        <button id="dClose" class="icon-btn" aria-label="Kapat">✕</button>
+      <div class="sheet-top" id="sheetHead">
+        <div class="sheet-grab" id="sheetGrab"><i></i></div>
+        <button id="dClose" class="icon-btn" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button id="dFav" class="icon-btn fav-btn" aria-label="Favorilere ekle"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
       </div>
       <div class="sheet-scroll">
         <div id="dThumb" class="hero"></div>
-        <div class="p-buy">
-          <div class="p-price-row" id="dPrice"></div>
-          <p id="dMeta" class="p-meta"></p>
+        <div class="pd">
+          <span id="dBrand" class="pd-brand"></span>
+          <h2 id="dTitle" class="pd-title"></h2>
+          <p id="dMeta" class="pd-meta"></p>
+          <div class="pd-price" id="dPrice"></div>
+          <div class="stock-line" id="dStock"></div>
+          <div id="dNotice" class="notice" hidden></div>
+
+          <div class="pd-section" id="dColorsWrap">
+            <h3>Renk <span id="dColorName"></span></h3>
+            <div class="swatches" id="dColors"></div>
+          </div>
+          <div class="pd-section">
+            <h3>Beden <span id="dSizeInfo" class="size-info"></span></h3>
+            <div class="sizes" id="dSizes"></div>
+          </div>
+
+          <div class="pd-section loc-card">
+            <div class="loc-head">
+              <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>
+              <div><b>Bu ürün mağazada</b><span id="dWhereText"></span></div>
+              <button id="dMap" class="btn small">Haritada</button>
+            </div>
+            <div class="where" id="dWhere"></div>
+            <div class="mini-head"><span>Kat planı</span><div class="mini-floors" id="dFloors"></div></div>
+            <svg id="map" class="mini-map" viewBox="0 0 560 360" role="img"></svg>
+          </div>
+
+          <div class="pd-section" id="dSimilarWrap">
+            <h3>Aynı reyonda</h3>
+            <div class="rail" id="dSimilar"></div>
+          </div>
+          <p class="seen" id="dSeen"></p>
+          <a id="dLink" class="btn ghost block ext" href="#" target="_blank" rel="noopener" hidden>lcw.com'da ürün sayfası ↗</a>
         </div>
-        <div class="stock-line" id="dStock"></div>
-        <div id="dNotice" class="notice" hidden></div>
-        <div class="btn-col">
-          <button id="dGo" class="btn primary block go">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 19-7-4-7 4z"/></svg> Beni rafa götür
-          </button>
-          <button id="dMap" class="btn" aria-label="Haritada gör"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg> Harita</button>
-        </div>
-        <div class="where" id="dWhere"></div>
-        <h3>Beden ve stok</h3>
-        <div class="sizes" id="dSizes"></div>
-        <div class="mini">
-          <div class="mini-head"><h3>Kat planı</h3><div class="mini-floors" id="dFloors"></div></div>
-          <svg id="map" class="mini-map" viewBox="0 0 560 360" role="img"></svg>
-        </div>
-        <p class="seen" id="dSeen"></p>
-        <a id="dLink" class="btn ghost block ext" href="#" target="_blank" rel="noopener" hidden>lcw.com'da ürün sayfası ↗</a>
+      </div>
+      <div class="pd-bar">
+        <button id="dFav2" class="btn fav-btn" aria-label="Favorilere ekle"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
+        <button id="dGo" class="btn primary go"><svg viewBox="0 0 24 24"><path d="M12 2l7 19-7-4-7 4z"/></svg> Beni rafa götür</button>
       </div>
     </section>
   </div>
@@ -208,19 +268,19 @@
       <button id="tourSkip" class="tour-skip">Atla</button>
       <div class="tour-track" id="tourTrack">
         <article class="tour-slide">
-          <div class="tour-art"><div class="art-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>mom jean</span></div></div>
-          <h2>Aradığını yaz</h2>
-          <p>Ürünün adını, rengini ya da etiketteki kodu yaz. Hangi katta, hangi reyonda ve rafta olduğunu hemen görürsün.</p>
+          <div class="tour-art"><div class="art-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>wideleg jean</span></div></div>
+          <h2>Aradığını bul</h2>
+          <p>Ürünün adını, rengini ya da etiketteki ürün kodunu yaz. Fotoğrafını, fiyatını, stoktaki bedenleri ve mağazadaki rafını hemen görürsün.</p>
         </article>
         <article class="tour-slide">
-          <div class="tour-art"><div class="art-go"><span>Zemin Kat</span><span>Kadın Giyim</span><span class="hl">Raf K2</span></div><div class="art-btn">Beni rafa götür</div></div>
+          <div class="tour-art"><div class="art-go"><span>Zemin Kat</span><span>Kadın Giyim</span><span class="hl">Raf K1</span></div><div class="art-btn">Beni rafa götür</div></div>
           <h2>Seni rafa götürelim</h2>
-          <p>"Beni rafa götür"e dokun. Haritada mavi nokta sensin, kırmızı yol rafa kadar gider. Dönüşleri kart söyler, istersen sesli de anlatır.</p>
+          <p>"Beni rafa götür"e dokun. Mavi nokta sensin, yol rafın önüne kadar gider. Dönüşleri kart söyler, istersen sesli anlatır.</p>
         </article>
         <article class="tour-slide">
           <div class="tour-art"><div class="art-qr"><i></i><i></i><i></i><i></i></div></div>
-          <h2>Yerini belirle</h2>
-          <p>Reyon tabelalarındaki QR kodu okut ya da haritada durduğun yere dokun. Yürüdükçe telefonun adımlarını sayar, bir sonraki QR'da konumu tazeler.</p>
+          <h2>Yerin otomatik</h2>
+          <p>Yol tarifi girişten başlar ve adımlarını takip eder. Reyon tabelalarındaki QR'ı okutursan ya da haritada yerine dokunursan konum kesinleşir.</p>
         </article>
         <article class="tour-slide">
           <div class="tour-art gestures">
@@ -229,8 +289,8 @@
             <div><span class="g-ico">🔄</span><b>Döndür</b><small>iki parmakla çevir</small></div>
             <div><span class="g-ico">👆</span><b>Rafa dokun</b><small>ürünlerini gör</small></div>
           </div>
-          <h2>Haritayı kullan</h2>
-          <p>Çift dokununca o noktaya yaklaşır. Pusula düğmesi tüm mağazayı gösterir, 2D/3D düğmesi üstten ve açılı görünüm arasında geçer.</p>
+          <h2>Mağazayı gez</h2>
+          <p>3D haritada reyonları, askılıkları ve kampanya panolarını gör. Çift dokununca o noktaya yaklaşır, pusula tüm mağazayı gösterir.</p>
         </article>
       </div>
       <div class="tour-foot">

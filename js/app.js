@@ -17,6 +17,8 @@
   let state = store("reyonbul.v1", { moves: {}, log: [] });
   const save = () => persist("reyonbul.v1", state);
   let recent = store("reyonbul.recent", []);
+  let favs = new Set(store("reyonbul.favs", []));
+  const saveFavs = () => persist("reyonbul.favs", [...favs]);
 
   const base = Object.fromEntries(window.PRODUCTS.map((p) => [p.sku, p]));
   const seedTime = Date.now() - 1000 * 60 * 47;
@@ -51,11 +53,23 @@
     : `<span class="price"><b>${tl(p.price)}</b></span>`;
   const floorShort = (id) => (id === 0 ? "Zemin" : floorName(id));
   const tint = (p) => `--tint:${C.hex(C.colorOf(p.color))}`;
-  // Gerçek ürün fotoğrafı (lcw.com görsel sunucusu); yüklenemezse altındaki çizim görünür
-  const photo = (p) => (p.img && /^https:\/\//.test(p.img) ? `<img class="ph" src="${esc(p.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb>` : "");
-  document.addEventListener("error", (e) => { const t = e.target; if (t && t.tagName === "IMG" && t.hasAttribute("data-fb")) t.remove(); }, true);
-  const thumb = (p, cls = "") => `<div class="thumb ${cls}" style="${tint(p)}">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}${photo(p)}</div>`;
-  const swatch = (p) => `<i class="swatch" style="background:${C.hex(C.colorOf(p.color))}"></i>`;
+  const PIN = '<svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 12 6.4a2.6 2.6 0 0 1 0 5.2z"/></svg>';
+  const HEART = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+
+  // Ürün fotoğrafı: önce yerel kopya (img/<kod>.jpg), olmazsa lcw.com görsel sunucusu, o da olmazsa çizim
+  const photo = (p) => {
+    if (!p.img && !p.sku) return "";
+    const remote = p.img && /^https:\/\//.test(p.img) ? p.img : "";
+    return `<img class="ph" src="img/${esc(p.sku)}.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb${remote ? ` data-remote="${esc(remote)}"` : ""}>`;
+  };
+  document.addEventListener("error", (e) => {
+    const t = e.target;
+    if (!t || t.tagName !== "IMG" || !t.hasAttribute("data-fb")) return;
+    const r = t.getAttribute("data-remote");
+    if (r && t.src !== r) { t.removeAttribute("data-remote"); t.src = r; } else t.remove();
+  }, true);
+  const svgOf = (p) => C.garmentSVG(C.typeOf(p.name, p.cat), p.color);
+  const thumb = (p, cls = "") => `<div class="thumb ${cls}" style="${tint(p)}">${svgOf(p)}${photo(p)}</div>`;
   const buzz = (ms = 10) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
   function spotOf(p) {
     const s = L.shelfSpot(p.zone, p.shelf);
@@ -81,10 +95,43 @@
     toastT = setTimeout(() => (t.hidden = true), ms);
   }
 
+  // Ürün kartı (ızgara, şerit, raf listesi ortak)
+  function card(p) {
+    const z = zoneById[p.zone], d = pct(p), t = total(p), nm = C.splitName(p.name), fav = favs.has(p.sku);
+    return `<div class="pcard${t ? "" : " out"}" data-sku="${p.sku}" role="button" tabindex="0" aria-label="${esc(p.name)}, ${tl(p.price)}${d ? `, yüzde ${d} indirim` : ""}, ${t ? "stokta" : "tükendi"}, ${esc(floorName(z.floor))} ${esc(z.name)} raf ${esc(p.shelf)}">
+      <div class="img" style="${tint(p)}">${svgOf(p)}${photo(p)}${d ? `<span class="tagl">%${d}</span>` : ""}<span class="tagr">${badge(p)}</span></div>
+      <button class="heart${fav ? " on" : ""}" data-fav="${p.sku}" aria-label="${fav ? "Favorilerden çıkar" : "Favorilere ekle"}" aria-pressed="${fav}">${HEART}</button>
+      <div class="body"><span class="brandln">${esc(nm.brand || p.cat)}</span><h3>${esc(nm.title)}</h3>${priceHTML(p)}
+        <span class="loc">${PIN}<span>${floorShort(z.floor)} · ${esc(z.name)} · ${esc(p.shelf)}</span></span></div>
+    </div>`;
+  }
+  function toggleFav(sku) {
+    if (favs.has(sku)) favs.delete(sku); else favs.add(sku);
+    saveFavs();
+    buzz(favs.has(sku) ? [12, 30, 12] : 8);
+    document.querySelectorAll(`[data-fav="${sku}"]`).forEach((b) => { const on = favs.has(sku); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    syncFavUI();
+    if (currentTab === "favs") renderFavs();
+    if (current && current.sku === sku) syncSheetFav();
+  }
+  function syncFavUI() {
+    $("favCount").hidden = !favs.size;
+    $("favCount").textContent = favs.size;
+  }
+  // Kart tıklamaları (tüm ekranlarda tek dinleyici)
+  document.addEventListener("click", (e) => {
+    const f = e.target.closest("[data-fav]");
+    if (f) { e.stopPropagation(); toggleFav(f.dataset.fav); return; }
+    const c = e.target.closest(".pcard");
+    if (c && !e.target.closest("#sheetPanel .pd-bar")) openSheet(c.dataset.sku);
+  });
+  document.addEventListener("keydown", (e) => {
+    const c = e.target.closest && e.target.closest(".pcard");
+    if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSheet(c.dataset.sku); }
+  });
+
   // ================================================================ Geri tuşu
-  // Açık katmanlar (ürün kartı, rota, QR, tur) bir yığında tutulur. Geçmişe yalnızca bir "koruma" kaydı eklenir;
-  // telefonun geri tuşu en üstteki katmanı kapatır. Uygulama kendisi hiç history.back() çağırmaz,
-  // böylece hızlı aç/kapa yarışlarında sayfadan çıkılmaz.
+  // Açık katmanlar bir yığında; geçmişe tek "koruma" kaydı eklenir, geri tuşu en üsttekini kapatır.
   const layers = [];
   let armed = false;
   function arm() { if (armed) return; try { history.pushState({ reyonbul: 1 }, ""); armed = true; } catch (_) {} }
@@ -101,129 +148,235 @@
   });
 
   // ================================================================ Sekmeler
-  let currentTab = "search";
+  let currentTab = "home";
+  const SCREENS = ["home", "list", "cats", "map", "favs", "staff"];
   function setTab(name) {
-    if (name === currentTab) return;
+    if (name === currentTab) { if (name === "home") $("tab-home").scrollTo({ top: 0, behavior: "smooth" }); return; }
+    const prev = currentTab;
     currentTab = name;
+    const tabName = name === "list" ? "home" : name;
     document.querySelectorAll(".tab").forEach((b) => {
-      const on = b.dataset.tab === name;
+      const on = b.dataset.tab === tabName;
       b.classList.toggle("active", on);
       b.setAttribute("aria-selected", on);
     });
-    ["search", "map", "staff"].forEach((t) => ($("tab-" + t).hidden = t !== name));
-    $("app").classList.toggle("on-map", name === "map");
-    if (name === "map") enterMap(); else leaveMap();
+    SCREENS.forEach((t) => ($("tab-" + t).hidden = t !== name));
+    if (name === "map") enterMap(); else if (prev === "map") leaveMap();
     if (name === "staff") renderLog();
+    if (name === "favs") renderFavs();
+    if (name === "cats") renderCats();
+    if (name === "home") renderHome();
+    if (name === "list") pushLayer("list", () => setTab("home"));
+    else popLayer("list");
   }
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => { buzz(); setTab(b.dataset.tab); }));
-  $("storeName").textContent = S.name;
-  if (window.PRODUCTS_FETCHED_AT && $("fetchedAt")) $("fetchedAt").textContent = window.PRODUCTS_FETCHED_AT;
+  $("storeName").textContent = `${S.code} · Mersin`;
+  if (window.PRODUCTS_FETCHED_AT) $("fetchedAt").textContent = window.PRODUCTS_FETCHED_AT;
+  $("storeBtn").addEventListener("click", () => toast("Pilot mağaza: LCY2 Mersin. Diğer mağazalar kat planları gelince eklenecek."));
 
-  // ================================================================ ARA
-  const cats = ["Tümü", ...new Set(window.PRODUCTS.map((p) => p.cat))];
-  let cat = "Tümü", onlySale = false, onlyStock = false;
-  function renderChips() {
-    $("chips").innerHTML =
-      `<button class="chip toggle sale${onlySale ? " active" : ""}" data-t="sale" aria-pressed="${onlySale}">% İndirimli</button>` +
-      `<button class="chip toggle stock${onlyStock ? " active" : ""}" data-t="stock" aria-pressed="${onlyStock}">Stokta olan</button><i class="chip-sep"></i>` +
-      cats.map((c) => `<button class="chip${c === cat ? " active" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  // ================================================================ KEŞFET (vitrin)
+  const PRESETS = {
+    sale: { title: "Fırsat Reyonu", pred: (p) => pct(p) > 0 },
+    top: { title: "En beğenilenler", pred: (p) => (p.rating || 0) >= 4, sort: "rate" },
+    coats: { title: "Kadın dış giyim", pred: (p) => p.zone === "Z-KAD" && /kaban|mont|ceket|trençkot/i.test(p.name) },
+    mjeans: { title: "Erkek jean", pred: (p) => p.zone === "Z-ERK" && /jean/i.test(p.name) },
+    kids: { title: "Çocuk & Bebek", pred: (p) => p.zone === "Z-COC" || p.zone === "Z-BEB" },
+    home: { title: "Ev & Yaşam", pred: (p) => p.zone === "Z-EV" }
+  };
+  const BANNERS = [
+    { key: "coats", eye: "Yeni sezon", title: "Kaban & Mont", sub: "Kadın Giyim · Zemin Kat", col: "#193db0" },
+    { key: "sale", eye: "Fırsat Reyonu", title: "%30'a varan indirim", sub: "Zemin Kat · örnek kampanya", col: "#c8102e" },
+    { key: "mjeans", eye: "Erkek", title: "Jean koleksiyonu", sub: "Erkek Giyim · 1. Kat", col: "#0f2a85" },
+    { key: "kids", eye: "Çocuk & Bebek", title: "Okul ve oyun için", sub: "1. Kat", col: "#0a7a6a" }
+  ];
+  function rail(list, max = 12) { return list.slice(0, max).map(card).join(""); }
+  function renderHome() {
+    const ps = all();
+    // Konum şeridi
+    const pos = Nav.state.pos;
+    $("storeStrip").innerHTML = `<span class="si">${PIN}</span><span class="st"><b>${pos ? `${esc(nearestPlace(pos))} yakınındasın` : "LCY2 Mersin mağazasındasın"}</b><small><span class="open">Açık</span> · 10:00–22:00 · ${S.floors.length} kat · ${ps.length} ürün</small></span><span class="go">Harita ›</span>`;
+    // Kampanya şeridi: her pano o grubun gerçek ürün fotoğraflarıyla
+    $("banners").innerHTML = BANNERS.map((b) => {
+      const items = ps.filter(PRESETS[b.key].pred).slice(0, 2);
+      return `<button class="banner" data-open="${b.key}" style="--bcol:${b.col};background:${b.col}">
+        <span class="bimgs">${items.map((p) => `<img src="img/${esc(p.sku)}.jpg" alt="" loading="lazy" data-fb${p.img ? ` data-remote="${esc(p.img)}"` : ""}>`).join("")}</span>
+        <span class="btxt"><span class="beye">${esc(b.eye)}</span><span class="btitle">${esc(b.title)}</span><span class="bsub">${esc(b.sub)}</span><span class="bcta">Ürünlere bak</span></span>
+      </button>`;
+    }).join("");
+    $("bannerDots").innerHTML = BANNERS.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
+    // Reyon çemberleri
+    $("catCircles").innerHTML = sellZones.map((z) => {
+      const p = ps.find((x) => x.zone === z.id);
+      return `<button class="cat-circle${z.id === "Z-FRS" ? " sale" : ""}" data-zone="${z.id}"><div class="cc"><div style="${p ? tint(p) : ""}">${p ? svgOf(p) + photo(p) : ""}</div></div><span>${esc(z.name.replace(" Giyim", ""))}</span></button>`;
+    }).join("");
+    $("railSale").innerHTML = rail(ps.filter(PRESETS.sale.pred));
+    $("railTop").innerHTML = rail(ps.filter((p) => p.rating).sort((a, b) => b.rating - a.rating));
+    $("railCoats").innerHTML = rail(ps.filter(PRESETS.coats.pred));
+    const rec = recent.filter((s) => base[s]).map(product);
+    $("recentBlock").hidden = !rec.length;
+    $("railRecent").innerHTML = rail(rec);
   }
-  renderChips();
+  $("banners").addEventListener("scroll", () => {
+    const el = $("banners"), i = Math.round(el.scrollLeft / Math.max(1, el.firstElementChild ? el.firstElementChild.offsetWidth + 10 : 1));
+    [...$("bannerDots").children].forEach((d, k) => d.classList.toggle("on", k === i));
+  }, { passive: true });
+  document.addEventListener("click", (e) => {
+    const o = e.target.closest("[data-open]");
+    if (o) { buzz(); openList({ preset: o.dataset.open }); return; }
+    const z = e.target.closest("[data-zone]");
+    if (z) { buzz(); openList({ zone: z.dataset.zone }); }
+  });
+  $("storeStrip").addEventListener("click", () => setTab("map"));
+  $("searchOpen").addEventListener("click", () => { openList({ focus: true }); });
+
+  // ================================================================ ÜRÜN LİSTESİ
+  const cats = ["Tümü", ...new Set(window.PRODUCTS.map((p) => p.cat))];
+  const list = { cat: "Tümü", sale: false, stock: false, zone: null, preset: null };
+  function openList(o = {}) {
+    list.cat = "Tümü"; list.sale = false; list.stock = false;
+    list.zone = o.zone || null; list.preset = o.preset || null;
+    $("q").value = o.q || "";
+    $("sort").value = (o.preset && PRESETS[o.preset].sort) || "rec";
+    renderChips();
+    renderResults();
+    setTab("list");
+    $("tab-list").scrollTop = 0;
+    if (o.focus) setTimeout(() => $("q").focus(), 60);
+  }
+  $("listBack").addEventListener("click", () => setTab("home"));
+  function renderChips() {
+    const ctx = list.zone ? `<button class="chip active" data-clear="zone">${esc(zoneById[list.zone].name)} ✕</button>` :
+      list.preset ? `<button class="chip active" data-clear="preset">${esc(PRESETS[list.preset].title)} ✕</button>` : "";
+    $("chips").innerHTML = ctx +
+      `<button class="chip toggle sale${list.sale ? " active" : ""}" data-t="sale" aria-pressed="${list.sale}">% İndirimli</button>` +
+      `<button class="chip toggle stock${list.stock ? " active" : ""}" data-t="stock" aria-pressed="${list.stock}">Stokta</button><i class="chip-sep"></i>` +
+      cats.map((c) => `<button class="chip${c === list.cat ? " active" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  }
   $("chips").addEventListener("click", (e) => {
     const b = e.target.closest(".chip");
     if (!b) return;
     buzz();
-    if (b.dataset.t === "sale") onlySale = !onlySale;
-    else if (b.dataset.t === "stock") onlyStock = !onlyStock;
-    else cat = b.dataset.c;
+    if (b.dataset.t === "sale") list.sale = !list.sale;
+    else if (b.dataset.t === "stock") list.stock = !list.stock;
+    else if (b.dataset.clear) list[b.dataset.clear] = null;
+    else list.cat = b.dataset.c;
     renderChips();
     renderResults();
   });
   $("q").addEventListener("input", renderResults);
   $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
   $("qClear").addEventListener("click", () => { $("q").value = ""; renderResults(); $("q").focus(); });
-
-  function itemHTML(p) {
-    const z = zoneById[p.zone], d = pct(p), t = total(p);
-    return `<button class="pcard${t ? "" : " out"}" data-sku="${p.sku}" aria-label="${esc(p.name)}, ${tl(p.price)}${d ? `, yüzde ${d} indirim` : ""}, ${t ? "stokta" : "tükendi"}, ${esc(floorName(z.floor))} ${esc(z.name)} raf ${esc(p.shelf)}">
-      <div class="img" style="${tint(p)}">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}${photo(p)}${d ? `<span class="tagl">−%${d}</span>` : ""}<span class="tagr">${badge(p)}</span></div>
-      <div class="body"><span class="eyebrow">${esc(C.splitName(p.name).brand || p.cat)}</span><h3>${esc(C.splitName(p.name).title)}</h3>${priceHTML(p)}
-        <span class="loc"><i class="dot" style="background:${z.color}"></i><span>${floorShort(z.floor)} · ${esc(z.name)} · ${esc(p.shelf)}</span></span></div>
-    </button>`;
-  }
+  $("sort").addEventListener("change", renderResults);
   function renderResults() {
     const raw = $("q").value.trim();
     $("qClear").hidden = !raw;
     const terms = norm(raw).split(/\s+/).filter(Boolean);
-    const list = all().filter((p) => {
-      if (cat !== "Tümü" && p.cat !== cat) return false;
-      if (onlySale && !pct(p)) return false;
-      if (onlyStock && !total(p)) return false;
-      const hay = norm(`${p.name} ${p.sku} ${p.cat} ${p.color} ${zoneById[p.zone].name}`);
+    let ps = all().filter((p) => {
+      if (list.cat !== "Tümü" && p.cat !== list.cat) return false;
+      if (list.zone && p.zone !== list.zone) return false;
+      if (list.preset && !PRESETS[list.preset].pred(p)) return false;
+      if (list.sale && !pct(p)) return false;
+      if (list.stock && !total(p)) return false;
+      const hay = norm(`${p.name} ${p.sku} ${p.cat} ${p.color} ${zoneById[p.zone].name} ${p.shelf}`);
       return terms.every((t) => hay.includes(t));
     });
-    const showRecent = !raw && cat === "Tümü" && !onlySale && !onlyStock && recent.length > 0;
-    $("recentWrap").hidden = !showRecent;
-    if (showRecent) {
-      $("recent").innerHTML = recent.filter((s) => base[s]).map((s) => {
-        const p = product(s);
-        return `<button class="recent-item" data-sku="${s}">${thumb(p)}<b>${esc(C.splitName(p.name).title)}</b><small>${esc(zoneById[p.zone].name)} · ${p.shelf}</small></button>`;
-      }).join("");
-    }
-    $("listTitle").textContent = raw ? "Sonuçlar" : onlySale ? "İndirimdekiler" : cat === "Tümü" ? "Tüm ürünler" : cat;
-    const saleN = list.filter((p) => pct(p)).length;
-    $("count").textContent = `${list.length} ürün${saleN && !onlySale ? ` · ${saleN} indirimli` : ""}`;
-    $("results").innerHTML = list.length ? list.map(itemHTML).join("") :
-      `<div class="empty"><b>${raw ? `"${esc(raw)}" için sonuç yok` : "Bu filtrelerle ürün yok"}</b>Farklı bir kelime dene ya da şunlardan birine bak:
-        <div class="chips">${["jean", "mont", "elbise", "sneaker", "bebek"].map((w) => `<button class="chip" data-w="${w}">${w}</button>`).join("")}</div></div>`;
+    const s = $("sort").value;
+    if (s === "asc") ps.sort((a, b) => a.price - b.price);
+    else if (s === "desc") ps.sort((a, b) => b.price - a.price);
+    else if (s === "rate") ps.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    else if (s === "off") ps.sort((a, b) => pct(b) - pct(a));
+    $("listTitle").textContent = raw ? `"${raw}"` : list.zone ? zoneById[list.zone].name : list.preset ? PRESETS[list.preset].title : list.cat === "Tümü" ? "Tüm ürünler" : list.cat;
+    $("count").textContent = `${ps.length} ürün`;
+    $("results").innerHTML = ps.length ? ps.map(card).join("") :
+      `<div class="empty"><b>${raw ? `"${esc(raw)}" için sonuç yok` : "Bu filtrelerle ürün yok"}</b>Başka bir kelime dene:
+        <div class="chips">${["jean", "kaban", "elbise", "babet", "pijama", "sweatshirt"].map((w) => `<button class="chip" data-w="${w}">${w}</button>`).join("")}</div></div>`;
   }
   $("results").addEventListener("click", (e) => {
     const w = e.target.closest("[data-w]");
-    if (w) { $("q").value = w.dataset.w; cat = "Tümü"; onlySale = onlyStock = false; renderChips(); renderResults(); return; }
-    const li = e.target.closest(".pcard");
-    if (li) openSheet(li.dataset.sku);
+    if (w) { e.stopPropagation(); $("q").value = w.dataset.w; list.cat = "Tümü"; list.sale = list.stock = false; list.zone = list.preset = null; renderChips(); renderResults(); }
   });
-  $("recent").addEventListener("click", (e) => { const b = e.target.closest("[data-sku]"); if (b) openSheet(b.dataset.sku); });
 
-  // ================================================================ ÜRÜN KARTI (alt sayfa)
-  let current = null, sheetFloor = 0;
+  // ================================================================ REYONLAR
+  function renderCats() {
+    const ps = all();
+    $("catList").innerHTML = S.floors.map((f) => `<div class="cat-floor">${f.name}</div>` + f.zones.filter((z) => !z.service).map((z) => {
+      const items = ps.filter((p) => p.zone === z.id);
+      const sale = items.filter((p) => pct(p)).length;
+      return `<button class="cat-row" data-zone="${z.id}">
+        <span class="cimgs">${items.slice(0, 3).map((p) => thumb(p)).join("")}</span>
+        <span class="ct"><b><i class="zone-dot" style="background:${z.color}"></i>${esc(z.name)}</b><small>${items.length} ürün · ${(window.SHELVES[z.id] || []).length} raf${sale ? ` · ${sale} indirimli` : ""}</small></span>
+        <span class="arr">›</span></button>`;
+    }).join("")).join("");
+  }
+
+  // ================================================================ FAVORİLER
+  function renderFavs() {
+    const ps = [...favs].filter((s) => base[s]).map(product);
+    $("favGrid").innerHTML = ps.length ? ps.map(card).join("") :
+      `<div class="empty"><b>Henüz favorin yok</b>Ürün kartlarındaki ♥ ile ekle; mağazada hangi rafta olduklarını burada görürsün.</div>`;
+  }
+
+  // ================================================================ ÜRÜN SAYFASI
+  let current = null, sheetFloor = 0, selSize = null;
+  function syncSheetFav() {
+    const on = current && favs.has(current.sku);
+    ["dFav", "dFav2"].forEach((id) => { $(id).classList.toggle("on", !!on); $(id).setAttribute("aria-label", on ? "Favorilerden çıkar" : "Favorilere ekle"); });
+  }
   function openSheet(sku) {
     buzz();
     const p = product(sku);
     const z = zoneById[p.zone];
     current = p;
-    recent = [sku, ...recent.filter((s) => s !== sku)].slice(0, 8);
+    selSize = null;
+    recent = [sku, ...recent.filter((s) => s !== sku)].slice(0, 12);
     persist("reyonbul.recent", recent);
-    $("dThumb").innerHTML = C.garmentSVG(C.typeOf(p.name, p.cat), p.color) + photo(p);
-    $("dThumb").setAttribute("style", tint(p));
-    $("dThumb").classList.toggle("has-photo", !!p.img);
-    $("dLink").hidden = !(p.url && /^https:\/\/www\.lcw\.com\//.test(p.url));
-    if (p.url) $("dLink").href = p.url;
     const nm = C.splitName(p.name);
+    $("dThumb").innerHTML = svgOf(p) + photo(p);
+    $("dThumb").setAttribute("style", tint(p));
     $("dBrand").textContent = nm.brand || p.cat;
     $("dTitle").textContent = nm.title;
-    $("dMeta").innerHTML = `${swatch(p)}${esc(p.color)} · Kod ${esc(p.sku)}${p.rating ? ` · <span class="stars" aria-label="Puan ${p.rating}">★ ${String(p.rating).replace(".", ",")}</span>` : ""}`;
-    $("dPrice").innerHTML = priceHTML(p) + (pct(p) ? `<span class="off">−%${pct(p)}${p.promo ? " · örnek kampanya" : ""}</span>` : "");
+    $("dMeta").innerHTML = `Ürün kodu ${esc(p.sku)}${p.rating ? ` · <span class="stars"><i>★</i> ${String(p.rating).replace(".", ",")}</span>` : ""}`;
+    $("dPrice").innerHTML = priceHTML(p) + (pct(p) ? `<span class="off">%${pct(p)} indirim${p.promo ? " · örnek kampanya" : ""}</span>` : "");
     const t = total(p), avail = Object.entries(p.stock).filter(([, n]) => n > 0).map(([sz]) => sz);
-    $("dStock").innerHTML = `${badge(p)}<span>${t ? `${t} adet · ${avail.length} bedende var: ${esc(avail.join(", "))}` : "Şu an hiçbir bedende yok"}</span>`;
+    $("dStock").innerHTML = `${badge(p)}<span>${t ? `Bu mağazada ${t} adet · ${avail.length}/${Object.keys(p.stock).length} beden` : "Bu mağazada şu an yok"}</span>`;
     $("dNotice").hidden = t > 0;
-    $("dNotice").textContent = "Bu ürün şu an tükendi. Raftaki benzer ürünlere bakabilir ya da personelden depo kontrolü isteyebilirsin.";
-    $("dWhere").innerHTML = `
-      <div><small>Kat</small><strong>${floorName(z.floor)}</strong></div>
-      <div><small>Reyon</small><strong>${esc(z.name)}</strong></div>
-      <div><small>Raf</small><strong>${esc(p.shelf)}</strong></div>`;
-    $("dSizes").innerHTML = Object.entries(p.stock).map(([s, n]) => `<div class="size${n === 0 ? " zero" : n <= 2 ? " low" : ""}"><b>${esc(s)}</b>${n === 0 ? "yok" : n <= 2 ? `son ${n}` : `${n} adet`}</div>`).join("");
-    $("dSeen").textContent = `Raf bilgisi son doğrulama: ${ago(p.seen)} · ${p.src}`;
-    $("dFloors").innerHTML = S.floors.map((f) => `<button data-f="${f.id}">${f.name}</button>`).join("");
+    $("dNotice").textContent = "Bu ürün bu mağazada tükendi. Benzer ürünler aşağıda; personelden depo kontrolü isteyebilirsin.";
+    // Renk seçenekleri: aynı ad, farklı renk
+    const variants = all().filter((x) => x.name === p.name);
+    $("dColorsWrap").hidden = variants.length < 2;
+    $("dColorName").textContent = p.color;
+    $("dColors").innerHTML = variants.map((v) => `<button class="swatch-btn${v.sku === p.sku ? " on" : ""}" data-variant="${v.sku}" aria-label="${esc(v.color)}">${thumb(v)}</button>`).join("");
+    renderSizes();
+    $("dWhereText").textContent = `${floorName(z.floor)} · ${z.name} · Raf ${p.shelf}`;
+    $("dWhere").innerHTML = `<div><small>Kat</small><strong>${floorShort(z.floor)}</strong></div><div><small>Reyon</small><strong>${esc(z.name)}</strong></div><div><small>Raf</small><strong>${esc(p.shelf)}</strong></div>`;
+    $("dFloors").innerHTML = S.floors.map((f) => `<button data-f="${f.id}">${floorShort(f.id)}</button>`).join("");
     sheetFloor = z.floor;
     drawMini(sheetFloor);
+    const sim = all().filter((x) => x.zone === p.zone && x.sku !== p.sku && x.name !== p.name).slice(0, 10);
+    $("dSimilarWrap").hidden = !sim.length;
+    $("dSimilar").innerHTML = sim.map(card).join("");
+    $("dSeen").textContent = `Raf bilgisi son doğrulama: ${ago(p.seen)} · ${p.src}`;
+    $("dLink").hidden = !(p.url && /^https:\/\/www\.lcw\.com\//.test(p.url));
+    if (p.url) $("dLink").href = p.url;
+    syncSheetFav();
     const wasOpen = !$("sheet").hidden;
     $("sheet").hidden = false;
     document.querySelector(".sheet-scroll").scrollTop = 0;
-    productSheet.open(wasOpen ? productSheet.y : "half");
-    if (!wasOpen) pushLayer("sheet", () => closeSheet(true));
-    renderResults();
+    if (!wasOpen) { productSheet.open("full"); pushLayer("sheet", () => closeSheet(true)); }
+    if (currentTab === "home") renderHome();
   }
+  function renderSizes() {
+    const p = current;
+    $("dSizes").innerHTML = Object.entries(p.stock).map(([s, n]) =>
+      `<button class="size${n === 0 ? " zero" : n <= 2 ? " low" : ""}${selSize === s ? " on" : ""}" data-size="${esc(s)}" aria-label="${esc(s)} beden, ${n ? n + " adet" : "yok"}">${esc(s)}</button>`).join("");
+    if (selSize == null) $("dSizeInfo").textContent = "Stoğu görmek için beden seç";
+    else {
+      const n = p.stock[selSize];
+      $("dSizeInfo").textContent = n ? `${selSize}: ${n} adet · Raf ${p.shelf}` : `${selSize}: bu mağazada yok`;
+    }
+  }
+  $("dSizes").addEventListener("click", (e) => { const b = e.target.closest("[data-size]"); if (!b) return; buzz(); selSize = selSize === b.dataset.size ? null : b.dataset.size; renderSizes(); });
+  $("dColors").addEventListener("click", (e) => { const b = e.target.closest("[data-variant]"); if (b && b.dataset.variant !== current.sku) openSheet(b.dataset.variant); });
   function closeSheet(viaBack) {
     if ($("sheet").hidden) return;
     productSheet.close(() => { $("sheet").hidden = true; });
@@ -231,6 +384,7 @@
   }
   $("dClose").addEventListener("click", () => closeSheet());
   $("sheetBackdrop").addEventListener("click", () => closeSheet());
+  ["dFav", "dFav2"].forEach((id) => $(id).addEventListener("click", (e) => { e.stopPropagation(); if (current) toggleFav(current.sku); }));
   $("dFloors").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { sheetFloor = +b.dataset.f; drawMini(sheetFloor); } });
   $("dGo").addEventListener("click", () => { if (!current) return; const p = current; closeSheet(); startRoute({ product: p, zone: p.zone, shelf: p.shelf }); });
   $("dMap").addEventListener("click", () => {
@@ -243,7 +397,7 @@
     if (currentTab === "map") refreshMap(true); else setTab("map");
   });
 
-  // ---------- Alt sayfa denetleyicisi: parmağı takip eder, duraklara (snap) oturur, hızlı atınca kapanır
+  // ---------- Alt sayfa denetleyicisi: parmağı takip eder, duraklara oturur, hızlı atınca kapanır
   function BottomSheet(panel, o) {
     let y = 0, y0 = null, startY = 0, active = false, lastY = 0, lastT = 0, vel = 0, moved = false, timer = 0;
     const height = () => panel.getBoundingClientRect().height || innerHeight;
@@ -254,19 +408,19 @@
       panel.style.transform = `translateY(${Math.round(v)}px)`;
       o.onMove && o.onMove(v, height());
       clearTimeout(timer);
-      if (done) timer = setTimeout(done, anim ? 290 : 0);
+      if (done) timer = setTimeout(done, anim ? 300 : 0);
     }
     panel.addEventListener("pointerdown", (e) => {
-      moved = false;                                     // önceki sürükleme bir sonraki dokunuşu yutmasın
+      moved = false;
       if (e.button > 0 || (o.canDrag && !o.canDrag(e, y))) return;
-      y0 = e.clientY; startY = y; lastY = e.clientY; lastT = performance.now(); vel = 0; active = false; moved = false;
+      y0 = e.clientY; startY = y; lastY = e.clientY; lastT = performance.now(); vel = 0; active = false;
     });
     window.addEventListener("pointermove", (e) => {
       if (y0 == null) return;
       const dy = e.clientY - y0;
       if (!active) { if (Math.abs(dy) < 7) return; active = moved = true; }
       let v = startY + dy;
-      if (v < 0) v = -Math.sqrt(-v) * 3;                 // en üstte hafif esneme
+      if (v < 0) v = -Math.sqrt(-v) * 3;
       setY(v);
       const now = performance.now();
       vel = 0.7 * vel + 0.3 * ((e.clientY - lastY) / Math.max(1, now - lastT));
@@ -279,7 +433,7 @@
       active = false;
       const pts = Object.values(o.snaps()).sort((a, b) => a - b);
       const proj = y + vel * 220;
-      if (o.onDismiss && proj > pts[pts.length - 1] + 90) { o.onDismiss(); return; }
+      if (o.onDismiss && proj > pts[pts.length - 1] + 110) { o.onDismiss(); return; }
       let best = pts[0];
       pts.forEach((p) => { if (Math.abs(p - proj) < Math.abs(best - proj)) best = p; });
       setY(best, true);
@@ -297,18 +451,19 @@
       get dragging() { return y0 != null; }
     };
   }
-  // Ürün penceresi: yarım ekran açılır, yukarı çekince tam ekran olur, aşağı atınca kapanır
+  // Ürün sayfası tam ekran açılır; üst bölümden (fotoğraf / tutamaç) aşağı çekince kapanır
   const productSheet = BottomSheet($("sheetPanel"), {
-    snaps: () => ({ full: 0, half: Math.round($("sheetPanel").getBoundingClientRect().height * 0.34) }),
-    canDrag: (e, y) => !(y <= 1 && e.target.closest(".sheet-scroll")),
-    onMove: (v, h) => {
-      document.querySelector(".sheet-scroll").classList.toggle("locked", v > 1);
-      $("sheetBackdrop").style.opacity = String(Math.max(0, Math.min(1, 1 - v / h)) * 0.9 + 0.1);
+    snaps: () => ({ full: 0 }),
+    canDrag: (e, y) => {
+      if (e.target.closest(".pd-bar") || e.target.closest("button:not(.sheet-grab)")) return false;
+      const sc = document.querySelector(".sheet-scroll");
+      return !!e.target.closest(".sheet-top") || (sc.scrollTop <= 0 && !!e.target.closest(".hero"));
     },
+    onMove: (v, h) => { $("sheetBackdrop").style.opacity = String(Math.max(0, Math.min(1, 1 - v / h))); },
     onDismiss: () => closeSheet()
   });
 
-  // Kat planı önizlemesi (2D, hızlı)
+  // Kat planı önizlemesi (2D)
   function drawMini(fid) {
     const p = current;
     const f = S.floors.find((x) => x.id === fid);
@@ -318,23 +473,23 @@
     f.zones.forEach((z) => {
       const isT = z.id === p.zone;
       svg += `<g opacity="${!isT && tz.floor === fid ? 0.55 : 1}">
-        <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="8" fill="${z.color}" fill-opacity="${isT ? 0.26 : 0.13}" stroke="${z.color}" stroke-width="${isT ? 2 : 1}"/>
-        <text x="${z.x + 8}" y="${z.y + 15}" font-size="11" font-weight="700" fill="var(--ink)">${esc(z.name)}</text>`;
+        <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="6" fill="${z.color}" fill-opacity="${isT ? 0.24 : 0.12}" stroke="${z.color}" stroke-width="${isT ? 2 : 1}"/>
+        <text x="${z.x + 8}" y="${z.y + 15}" font-size="11" font-weight="800" fill="var(--ink)">${esc(z.name)}</text>`;
       if (!z.service) shelfRects(z).forEach((r) => {
         const hit = isT && r.id === p.shelf;
         if (hit) target = r;
-        svg += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="4" fill="${hit ? "var(--hl)" : "var(--surface)"}" stroke="${hit ? "var(--hl)" : z.color}"/>
-          <text x="${r.x + r.w / 2}" y="${r.y + r.h / 2 + 4}" font-size="10" text-anchor="middle" fill="${hit ? "#fff" : "var(--muted)"}" font-weight="${hit ? 800 : 500}">${r.id}</text>`;
+        svg += `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="3" fill="${hit ? "#e3000f" : "var(--surface)"}" stroke="${hit ? "#e3000f" : z.color}"/>
+          <text x="${r.x + r.w / 2}" y="${r.y + r.h / 2 + 4}" font-size="10" text-anchor="middle" fill="${hit ? "#fff" : "var(--muted)"}" font-weight="${hit ? 800 : 600}">${r.id}</text>`;
       });
       svg += "</g>";
     });
     const path = Nav.route(Nav.state.pos || Nav.entrance(), spotOf(p)).filter((q) => q.floor === fid);
-    if (path.length > 1) svg += `<polyline class="route" points="${path.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" ")}" fill="none" stroke="var(--hl)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
-    if (target && fid === tz.floor) svg += `<rect class="pulse" x="${target.x - 3}" y="${target.y - 3}" width="${target.w + 6}" height="${target.h + 6}" rx="6" fill="none" stroke="var(--hl)" stroke-width="2.5"/>`;
+    if (path.length > 1) svg += `<polyline class="route" points="${path.map((q) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(" ")}" fill="none" stroke="#193db0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (target && fid === tz.floor) svg += `<rect class="pulse" x="${target.x - 3}" y="${target.y - 3}" width="${target.w + 6}" height="${target.h + 6}" rx="5" fill="none" stroke="#e3000f" stroke-width="2.5"/>`;
     const me = Nav.state.pos;
-    if (me && me.floor === fid) svg += `<circle cx="${me.x}" cy="${me.y}" r="11" fill="var(--accent)" opacity=".18"/><circle cx="${me.x}" cy="${me.y}" r="6" fill="var(--accent)" stroke="#fff" stroke-width="2"/>`;
-    else if (fid === 0) { const g = L.anchorById.GIRIS; svg += `<text x="${g.x}" y="${g.y + 10}" font-size="10.5" text-anchor="middle" fill="var(--muted)" font-weight="700">Giriş ▲</text>`; }
-    if (fid !== tz.floor) svg += `<text x="${L.W / 2}" y="${L.H - 8}" font-size="11.5" text-anchor="middle" fill="var(--hl)" font-weight="800">Ürün ${floorName(tz.floor)}'ta · merdivenle ${tz.floor > fid ? "çıkın" : "inin"}</text>`;
+    if (me && me.floor === fid) svg += `<circle cx="${me.x}" cy="${me.y}" r="11" fill="#193db0" opacity=".18"/><circle cx="${me.x}" cy="${me.y}" r="6" fill="#193db0" stroke="#fff" stroke-width="2"/>`;
+    else if (fid === 0) { const g = L.anchorById.GIRIS; svg += `<text x="${g.x}" y="${g.y + 10}" font-size="10.5" text-anchor="middle" fill="var(--muted)" font-weight="800">Giriş ▲</text>`; }
+    if (fid !== tz.floor) svg += `<text x="${L.W / 2}" y="${L.H - 8}" font-size="11.5" text-anchor="middle" fill="#e3000f" font-weight="800">Ürün ${floorName(tz.floor)}'ta · merdivenle ${tz.floor > fid ? "çıkın" : "inin"}</text>`;
     $("map").innerHTML = svg;
     $("map").setAttribute("aria-label", `${f.name} kat planı. Hedef: ${tz.name}, raf ${p.shelf}`);
     document.querySelectorAll("#dFloors button").forEach((b) => b.classList.toggle("active", +b.dataset.f === fid));
@@ -420,7 +575,7 @@
     refreshMap(true);
   }
   $("mEnd").addEventListener("click", () => endRoute());
-  $("mSearch").addEventListener("click", () => { setTab("search"); setTimeout(() => $("q").focus(), 50); });
+  $("mSearch").addEventListener("click", () => openList({ focus: true }));
 
   async function enterMap() {
     if (!mapView.route && !store("reyonbul.gestures", false)) {     // rota sırasında bildirimlerle çakışmasın
@@ -454,7 +609,7 @@
     mapView.lastSig = "";
     const tgt = mapView.route ? { zone: mapView.route.zone, shelf: mapView.route.shelf } : null;
     if (!window.Map3D) { draw2DStage(fl); return; }
-    window.Map3D.show($("mapStage"), { store: S, zoneById, shelfRects, products: all(), target: tgt, focusFloor: fl, fill: true, path: Nav.state.path, follow: mapView.follow });
+    window.Map3D.show($("mapStage"), { store: S, zoneById, shelfRects, products: all(), target: tgt, targetSku: mapView.route && mapView.route.product ? mapView.route.product.sku : null, focusFloor: fl, fill: true, path: Nav.state.path, follow: mapView.follow });
     window.Map3D.onFollowChange((on) => { mapView.follow = on; if (!on) mapView.heading = false; syncFabs(); });
     window.Map3D.onTap(onMapTap);
     window.Map3D.onView((az) => { $("needle").style.transform = `rotate(${az}rad)`; });
@@ -577,7 +732,7 @@
     $("fVoice").hidden = !route;
     if (route) {
       const p = route.product;
-      $("mRouteThumb").innerHTML = p ? C.garmentSVG(C.typeOf(p.name, p.cat), p.color) + photo(p) : "";
+      $("mRouteThumb").innerHTML = p ? svgOf(p) + photo(p) : "";
       $("mRouteThumb").setAttribute("style", p ? tint(p) : "");
       $("mRouteName").textContent = p ? C.splitName(p.name).title : route.label;
       $("mRouteSub").textContent = `${floorName(zoneById[route.zone].floor)} · ${route.label}`;
@@ -611,7 +766,7 @@
       icon = null; iconCls = "thumbish";
       title = `${z.name} · Raf ${mapView.selected.shelf}`;
       meta = `${floorName(z.floor)} · ${items.length ? items.length + " ürün" : "kayıtlı ürün yok"}`;
-      shelfHTML = items.length ? items.map((p) => `<button class="mini-item" data-sku="${p.sku}">${thumb(p)}<span><b>${esc(C.splitName(p.name).title)}</b>${priceHTML(p)}</span>${badge(p)}</button>`).join("") : '<div class="none">Bu rafta kayıtlı ürün yok. Personel ekranından ürün atanabilir.</div>';
+      shelfHTML = items.length ? items.map(card).join("") : '<div class="none">Bu rafta kayıtlı ürün yok. Personel ekranından ürün atanabilir.</div>';
       actions = btn("goShelf", "Buraya git", true);
       closable = true;
     } else {
@@ -655,7 +810,6 @@
   });
 
   $("mClose").addEventListener("click", () => selectShelf(null));
-  $("mShelf").addEventListener("click", (e) => { const b = e.target.closest("[data-sku]"); if (b) openSheet(b.dataset.sku); });
   $("mActions").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-a]");
     if (!b) return;
@@ -832,7 +986,7 @@
     state.log = state.log.slice(0, 30);
     save();
     renderLog();
-    renderResults();
+    refreshLists();
   }
   $("sSave").addEventListener("click", () => {
     const sku = $("sSku").value.trim().toUpperCase();
@@ -850,7 +1004,8 @@
     const sh = window.SHELVES[z.id];
     move(p.sku, z.id, sh[Math.floor(Math.random() * sh.length)], "RFID tavan okuyucu (simülasyon)");
   });
-  $("sReset").addEventListener("click", () => { state = { moves: {}, log: [] }; save(); renderLog(); renderResults(); $("sMsg").textContent = ""; });
+  $("sReset").addEventListener("click", () => { state = { moves: {}, log: [] }; save(); renderLog(); refreshLists(); $("sMsg").textContent = ""; });
+  function refreshLists() { if (currentTab === "list") renderResults(); renderHome(); }
   const label = (zs) => { const [zid, sh] = zs.split("/"); return `${zoneById[zid].name} ${sh}`; };
   function renderLog() {
     $("log").innerHTML = state.log.map((l) => `<li><time>${new Date(l.at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</time>
@@ -868,7 +1023,8 @@
   });
 
   // ================================================================ Başlangıç
-  renderResults();
+  renderHome();
+  syncFavUI();
   (function fromUrl() {
     const q = new URLSearchParams(location.search);
     const hash = /^#at-([A-Za-z0-9-]+)$/.exec(location.hash || "");

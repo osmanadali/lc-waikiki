@@ -152,13 +152,131 @@
     return new T.MeshStandardMaterial({ map: tex, roughness: 0.55 });
   }
 
+  const WALL_H = 4.6;
   function buildWalls(g, dark) {
     const wm = new T.MeshStandardMaterial({ color: dark ? 0x5b6472 : 0xf7f5f1, roughness: 0.9 });
-    const back = new T.Mesh(new T.BoxGeometry(SW, 3.4, 0.2), wm);
-    back.position.set(0, 1.7, -SD / 2 + 0.1);
-    const left = new T.Mesh(new T.BoxGeometry(0.2, 3.4, SD), wm);
-    left.position.set(-SW / 2 + 0.1, 1.7, 0);
-    g.add(back, left);
+    const back = new T.Mesh(new T.BoxGeometry(SW, WALL_H, 0.2), wm);
+    back.position.set(0, WALL_H / 2, -SD / 2 + 0.1);
+    const left = new T.Mesh(new T.BoxGeometry(0.2, WALL_H, SD), wm);
+    left.position.set(-SW / 2 + 0.1, WALL_H / 2, 0);
+    // Duvar dibi süpürgelik (mavi bant) — mağaza kimliği
+    const band = new T.MeshStandardMaterial({ color: 0x193db0, roughness: 0.6 });
+    const bb = new T.Mesh(new T.BoxGeometry(SW, 0.14, 0.24), band); bb.position.set(0, 0.07, -SD / 2 + 0.12);
+    const lb = new T.Mesh(new T.BoxGeometry(0.24, 0.14, SD), band); lb.position.set(-SW / 2 + 0.12, 0.07, 0);
+    g.add(back, left, bb, lb);
+  }
+
+  // ---------- Gerçekçilik yardımcıları
+  // Fiksür altı yumuşak gölge: tek doku, tüm gölgeler tek geometride
+  let shadowTex = null;
+  function shadowMat() {
+    if (!shadowTex) {
+      const c = document.createElement("canvas"); c.width = c.height = 64;
+      const x = c.getContext("2d"), gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+      gr.addColorStop(0, "rgba(0,0,0,0.5)"); gr.addColorStop(0.55, "rgba(0,0,0,0.28)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+      shadowTex = new T.CanvasTexture(c);
+    }
+    return new T.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.6, polygonOffset: true, polygonOffsetFactor: -1 });
+  }
+  function shadowPlane(list, w, d, x, z) { const pg = new T.PlaneGeometry(w, d); pg.rotateX(-Math.PI / 2); pg.translate(x, 0.032, z); list.push(pg); }
+  function flushShadows(g, list) {
+    if (!list.length || !T.BufferGeometryUtils) return;
+    const m = new T.Mesh(T.BufferGeometryUtils.mergeBufferGeometries(list), shadowMat());
+    m.renderOrder = 0;
+    g.add(m);
+    list.forEach((x) => x.dispose());
+  }
+  // Ürün fotoğrafı dokusu (yerel img/<kod>.jpg; yoksa düz renk kalır)
+  const texCache = {};
+  function photoMat(sku, fallback = 0xe9ecf1) {
+    const m = new T.MeshBasicMaterial({ color: fallback });
+    const done = (tex) => { m.map = tex; m.color.set(0xffffff); m.needsUpdate = true; };
+    if (texCache[sku]) { if (texCache[sku].image) done(texCache[sku]); else texCache[sku].cbs.push(done); return m; }
+    const entry = { cbs: [done] };
+    texCache[sku] = entry;
+    new T.TextureLoader().load(`img/${sku}.jpg`, (tex) => { tex.anisotropy = 4; Object.assign(entry, { image: tex.image }); texCache[sku] = tex; entry.cbs.forEach((f) => f(tex)); }, undefined, () => { delete texCache[sku]; });
+    return m;
+  }
+  // Işıklı kampanya panoları: reyonun gerçek ürün fotoğrafları, üçlü gruplar halinde duvarın üst bandında
+  function lightbox(g, items, a0, a1, fixed, ry, title) {
+    const PW = 1.05, PH = 1.4, GAP = 0.08, GROUP = 3, GG = 0.7, Y0 = 3.62;
+    const groupW = PW * GROUP + GAP * (GROUP - 1);
+    const n = Math.max(0, Math.min(5, Math.floor((a1 - a0 + GG) / (groupW + GG))));
+    if (!n) return;
+    const used = n * groupW + (n - 1) * GG, start = a0 + (a1 - a0 - used) / 2;
+    const frameM = new T.MeshStandardMaterial({ color: 0x1b1f27, roughness: 0.5 });
+    const place = (o, along, out) => {
+      if (ry === 0) o.position.set(along, o.position.y, fixed + out);
+      else { o.rotation.y = ry; o.position.set(fixed + out, o.position.y, along); }
+    };
+    let k = 0;
+    for (let gi = 0; gi < n; gi++) {
+      const gx = start + gi * (groupW + GG);
+      const fr = new T.Mesh(new T.BoxGeometry(groupW + 0.16, PH + 0.16, 0.06), frameM);
+      fr.position.y = Y0;
+      if (ry !== 0) fr.rotation.y = ry;
+      place(fr, gx + groupW / 2, 0);
+      g.add(fr);
+      for (let i = 0; i < GROUP; i++) {
+        const isBrand = gi % 2 === 1 && i === 1;            // her ikinci grupta ortada mavi kampanya paneli
+        let m;
+        if (isBrand) {
+          const c = document.createElement("canvas"); c.width = 256; c.height = 340;
+          const x = c.getContext("2d");
+          x.fillStyle = "#193db0"; x.fillRect(0, 0, 256, 340);
+          x.fillStyle = "#fff"; x.textAlign = "center";
+          x.font = "800 30px Outfit, system-ui, sans-serif"; x.fillText("YENİ", 128, 140);
+          x.font = "800 44px Outfit, system-ui, sans-serif"; x.fillText("SEZON", 128, 190);
+          x.font = "700 20px Nunito, system-ui, sans-serif"; x.fillText(title.toLocaleUpperCase("tr"), 128, 240, 230);
+          m = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) });
+        } else {
+          const p = items[k++ % items.length];
+          m = photoMat(p.sku);
+        }
+        const pl = new T.Mesh(new T.PlaneGeometry(PW, PH), m);
+        pl.position.y = Y0;
+        place(pl, gx + PW / 2 + i * (PW + GAP), 0.04);
+        g.add(pl);
+      }
+    }
+  }
+  // Giriş: cam vitrin, vitrin mankenleri, alarm (EAS) kapıları, saksılar
+  function storefront(g, batch, ex) {
+    const z = SD / 2;
+    const glass = new T.MeshStandardMaterial({ color: 0xcfe2ef, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.2, depthWrite: false });
+    const frame = new T.MeshStandardMaterial({ color: 0x2a2f38, roughness: 0.4, metalness: 0.5 });
+    const H = 3.2, open = 2.4;
+    [[-SW / 2, ex - open], [ex + open, SW / 2]].forEach(([a, b]) => {
+      if (b - a < 0.5) return;
+      const gm = new T.Mesh(new T.BoxGeometry(b - a, H, 0.04), glass); gm.position.set((a + b) / 2, H / 2, z); gm.renderOrder = 5; g.add(gm);
+      const top = new T.Mesh(new T.BoxGeometry(b - a, 0.12, 0.12), frame); top.position.set((a + b) / 2, H, z); g.add(top);
+      for (let x = a; x <= b + 0.01; x += 3) { const mu = new T.Mesh(new T.BoxGeometry(0.08, H, 0.1), frame); mu.position.set(Math.min(x, b), H / 2, z); g.add(mu); }
+    });
+    // Alarm kapıları (EAS): girişte iki ayak, mavi ışık şeridi
+    const ped = new T.MeshStandardMaterial({ color: 0xf4f6f8, transparent: true, opacity: 0.75, roughness: 0.2 });
+    const led = new T.MeshBasicMaterial({ color: 0x3d6bff });
+    [-1.05, 1.05].forEach((dx) => {
+      const p = new T.Mesh(new T.BoxGeometry(0.1, 1.55, 0.5), ped); p.position.set(ex + dx, 0.78, z - 0.9); g.add(p);
+      const l = new T.Mesh(new T.BoxGeometry(0.11, 1.3, 0.03), led); l.position.set(ex + dx, 0.8, z - 0.9); g.add(l);
+    });
+    // Vitrin: girişin solunda podyum + mankenler (sokağa bakar)
+    if (window.Models3D) {
+      const px = ex - open - 3.2;
+      const pod = new T.Mesh(new T.BoxGeometry(4.2, 0.2, 1.4), new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 }));
+      pod.position.set(px, 0.1, z - 1.0); g.add(pod);
+      const g2 = new T.Group(); g2.position.y = 0.2; g.add(g2);
+      [{ gender: "f", pose: 0, top: "coat", bottom: "pants", topColor: 0xb98a55, bottomColor: 0x22242a },
+       { gender: "m", pose: 2, top: "coat", bottom: "pants", topColor: 0x2c4a77, bottomColor: 0x7c7a52 },
+       { gender: "f", pose: 1, top: "dress", topColor: 0x7a2433 }].forEach((mq, i) =>
+        window.Models3D.mannequin(g2, batch, { x: px - 1.3 + i * 1.3, z: z - 1.0, ry: (i - 1) * 0.2, ...mq }));
+    }
+    // Saksı bitkileri
+    const pot = new T.MeshStandardMaterial({ color: 0xe9e6e0, roughness: 0.7 }), leaf = new T.MeshStandardMaterial({ color: 0x3f7a4a, roughness: 0.8 });
+    [ex - open - 0.6, ex + open + 0.6].forEach((x) => {
+      const pt = new T.Mesh(new T.CylinderGeometry(0.28, 0.22, 0.5, 14), pot); pt.position.set(x, 0.25, z - 0.5); g.add(pt);
+      const lf = new T.Mesh(new T.SphereGeometry(0.5, 12, 10), leaf); lf.position.set(x, 0.95, z - 0.5); lf.scale.set(1, 1.3, 1); g.add(lf);
+    });
   }
 
   // Çift yüzlü, tavandan sarkan reyon tabelası
@@ -166,7 +284,8 @@
     const c = document.createElement("canvas");
     c.width = 512; c.height = 96;
     const g = c.getContext("2d");
-    g.fillStyle = color; g.fillRect(0, 0, 512, 96);
+    g.fillStyle = "#193db0"; g.fillRect(0, 0, 512, 96);              // LCW mavisi
+    g.fillStyle = color; g.fillRect(0, 86, 512, 10);                 // reyon rengi alt şerit
     g.fillStyle = "#fff";
     g.font = "800 52px system-ui, -apple-system, Segoe UI, Roboto, sans-serif";
     g.textAlign = "center"; g.textBaseline = "middle";
@@ -174,7 +293,7 @@
     const tex = new T.CanvasTexture(c);
     tex.anisotropy = 4;
     const face = new T.MeshBasicMaterial({ map: tex });
-    const side = new T.MeshBasicMaterial({ color });
+    const side = new T.MeshBasicMaterial({ color: 0x193db0 });
     const h = w * 96 / 512;
     const grp = new T.Group();
     const b = new T.Mesh(new T.BoxGeometry(w, h, 0.06), [side, side, side, side, face, face]);
@@ -228,6 +347,9 @@
     const sun = new T.DirectionalLight(0xffffff, 0.7);
     sun.position.set(-15, 40, 25);
     scene.add(sun);
+    const warm = new T.DirectionalLight(0xfff4e6, 0.22);        // sıcak dolgu ışığı (mağaza aydınlatması)
+    warm.position.set(20, 25, -15);
+    scene.add(warm);
 
     const animated = [];
     let targetShelfPos = null;
@@ -272,6 +394,7 @@
       }
 
       const batch = active && MD ? new MD.Batch() : null;
+      const shadows = [];
       f.zones.forEach((z, zi) => {
         const isT = z.id === target.zone;
         const zc = new T.Color(z.color);
@@ -308,6 +431,7 @@
             const type = here.length ? MD.typeOf(here[0].name, here[0].cat) : defs[ri % defs.length];
             const colors = here.length ? here.map((p) => MD.colorOf(p.color)) : pal;
             buildFixture(g, batch, type, ri, px, pz, rw, rd, colors, zi * 31 + ri);
+            shadowPlane(shadows, rw * 0.9, rd * 0.85, px, pz);
 
             const id = label(r.id, { size: 0.55, bg: hit ? "#ff3b6b" : "rgba(255,255,255,0.88)", color: hit ? "#fff" : "#445" });
             id.position.set(px, 2.25, pz + rd / 2 - 0.2);
@@ -334,12 +458,17 @@
           // Duvar üniteleri (arka ve sol duvar boyunca)
           const accent = zc.clone().lerp(new T.Color(0xffffff), 0.55).getHex();
           const wallType = defs[0];
+          const zoneItems = products.filter((p) => p.zone === z.id);
           if (z.y <= 25) {
+            shadowPlane(shadows, w, 1.4, cx, -SD / 2 + 0.6);
+            if (zoneItems.length) lightbox(g, zoneItems, X(z.x) + 0.3, X(z.x + z.w) - 0.3, -SD / 2 + 0.22, 0, z.name);
             const n = Math.floor((w - 0.4) / 1.25);
             for (let i = 0; i < n; i++)
               MD.wallBay(g, batch, { x: X(z.x) + 0.2 + 0.625 + i * 1.25, z: -SD / 2 + 0.3, type: wallType, colors: pal, seed: zi * 13 + i, accent });
           }
           if (z.x <= 25) {
+            shadowPlane(shadows, 1.4, d, -SW / 2 + 0.6, cz);
+            if (zoneItems.length) lightbox(g, zoneItems.slice().reverse(), Z(z.y) + 0.3, Z(z.y + z.h) - 0.3, -SW / 2 + 0.22, Math.PI / 2, z.name);
             const n = Math.floor((d - 0.4) / 1.25);
             for (let i = 0; i < n; i++)
               MD.wallBay(g, batch, { x: -SW / 2 + 0.3, z: Z(z.y) + 0.2 + 0.625 + i * 1.25, ry: Math.PI / 2, type: defs[1 % defs.length], colors: pal, seed: zi * 17 + i, accent });
@@ -351,6 +480,7 @@
             const pod = box(Math.min(w - 2, 4.2), 0.15, 1.2, mat(0xf5f5f2, 1));
             pod.position.set(cx, 0.075, mz);
             g.add(pod);
+            shadowPlane(shadows, Math.min(w - 2, 4.2) + 0.8, 2, cx, mz);
             MANNEQUIN[z.id].forEach((mq, i, arr) => {
               const mx = cx + (i - (arr.length - 1) / 2) * 1.2;
               const g2 = new T.Group(); g2.position.y = 0.15; g.add(g2);
@@ -361,7 +491,9 @@
         // Tavandan sarkan reyon tabelası
         g.add(sign(z.name, z.color, Math.min(w - 1.2, 5.5), cx, Z(z.y) + 0.8));
       });
+      if (f.entrance && active && batch) storefront(g, batch, X(f.entrance.x));
       if (batch) { bakeStatic(g); batch.build(g); }
+      flushShadows(g, shadows);
 
       if (f.entrance && active) {            // giriş yalnızca kendi katı görüntülenirken
         const ex = X(f.entrance.x), ez = SD / 2;
@@ -486,7 +618,34 @@
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(targetShelfPos.x, targetShelfPos.y + 0.08, targetShelfPos.front + 0.3);
       scene.add(ring);
+      // Hedef ürünün kendi fotoğrafı: rafın üstünde süzülen kart (fotoğraf yoksa kırmızı iğne kalır)
+      let card = null;
+      if (opts.targetSku && tf === ff) {
+        const im = new Image();
+        im.onload = () => {
+          if (!ctx) return;
+          const c = document.createElement("canvas"); c.width = 280; c.height = 400;
+          const x = c.getContext("2d");
+          const r = 22;
+          x.fillStyle = "#ffffff";
+          x.beginPath(); x.moveTo(r, 0); x.arcTo(280, 0, 280, 360, r); x.arcTo(280, 360, 0, 360, r); x.arcTo(0, 360, 0, 0, r); x.arcTo(0, 0, 280, 0, r); x.fill();
+          x.beginPath(); x.moveTo(110, 358); x.lineTo(140, 398); x.lineTo(170, 358); x.fill();
+          x.save(); x.beginPath(); x.rect(12, 12, 256, 300); x.clip();
+          const s = Math.max(256 / im.width, 300 / im.height);
+          x.drawImage(im, 140 - im.width * s / 2, 12, im.width * s, im.height * s); x.restore();
+          x.fillStyle = "#e3000f"; x.fillRect(12, 316, 256, 34);
+          x.fillStyle = "#fff"; x.font = "800 22px Outfit, system-ui, sans-serif"; x.textAlign = "center"; x.fillText("BURADA", 140, 341);
+          const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: false }));
+          sp.scale.set(1.75, 2.5, 1); sp.renderOrder = 20; sp.center.set(0.5, 0);
+          sp.position.copy(targetShelfPos); sp.position.y += 2.2;
+          scene.add(sp);
+          card = sp;
+          pin.visible = false;
+        };
+        im.src = `img/${opts.targetSku}.jpg`;
+      }
       animated.push((t) => {
+        if (card) card.position.y = targetShelfPos.y + 2.2 + (0.5 + 0.5 * Math.sin(t * 2.2)) * 0.25;
         pin.position.y = base.y + (0.5 + 0.5 * Math.sin(t * 2.4)) * 0.35;   // yumuşak süzülme
         pin.rotation.y = t * 0.8;
         const s = 1 + ((t * 0.9) % 1) * 1.6;
