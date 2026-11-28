@@ -32,7 +32,23 @@ Bu depoda bu yöntem çalışır halde. Daha hassas ve tamamen otomatik takip i�
 4. **Kendi kendini kalibre etme**: kullanıcı iki QR noktası arasında yürüdüğünde, gerçek mesafe/yön ile adım takibinin ölçtüğü karşılaştırılır; **adım boyu** ve **pusula sapması** otomatik düzeltilir ve telefonda saklanır.
 5. **Rota**: 0,5 m ızgarada A*: raflar, podyumlar, kabinler, kasa ve duvarlar engel. Katlar arası merdiven üzerinden. Her konum güncellemesinde yeniden hesaplanır (saniyede en fazla 4 kez).
 6. **Yönlendirme**: "8 m sonra sağa dönün", "Merdivenle yukarı çıkın", "Vardınız"; titreşim ve isteğe bağlı **sesli** (Türkçe) yönlendirme.
-7. **Demo yürüyüş**: sensörsüz cihazda (masaüstü) rotayı canlandırır.
+7. **Demo yürüyüş**: görünmeyen bir "gerçek" yürüyüşçü rotada yürür. Uygulama yalnızca gürültülü adımları (±%10 adım boyu, ±7° pusula + sabit sapma) ve gürültülü beacon ölçümlerini görür. Ekranda anlık ve ortalama konum hatası yazar, yani demo aynı zamanda bir doğruluk testi.
+8. **BLE beacon motoru** (`js/beacons.js`): Her katta 5×3 tavan beacon'ı (≈11 m ara, toplam 30). Akış:
+   - RSSI yumuşatma, beacon başına üstel ortalama; 4 sn'den eski ölçümler atılır.
+   - Kat tespiti: en güçlü 3 ölçümün ortalaması.
+   - RSSI→mesafe: log-uzaklık modeli, tx −59 dBm, n 2,2, tavan yüksekliği düşülür.
+   - Konum: en güçlü 6 beacon ile ağırlıklı Gauss-Newton trilaterasyon.
+   - Füzyon: `Nav.fix()` adım sayarla güvene göre birleştirir (Kalman kazancı). Kat değişimi için üst üste 3 ölçüm gerekir.
+
+   Simülasyonda yalnız beacon ile ortanca hata ≈2,7 m, %90'ı ≈7 m altında, kat tespiti %100. Adım sayarla birleşik demoda ortalama ≈3 m. Personel ekranındaki "Doğruluk testi" bunu yeniden ölçer. Gerçek değerler kurulumdan sonra bir kalibrasyon turuyla ölçülmeli (tx ve n mağazaya göre ayarlanır).
+
+### Beacon verisi uygulamaya nasıl girer
+
+- **Native uygulama (önerilen):** Capacitor ile sarılmış uygulamada bir BLE eklentisi tarar ve her saniye şunu gönderir:
+  `window.dispatchEvent(new CustomEvent("reyonbul:beacons", { detail: [{ id: "RB-0-07", rssi: -71 }, …] }))`.
+  iPhone'da iBeacon paketleri CoreBluetooth'ta görünmez; ya CoreLocation "ranging" kullanılır ya da beacon'lar Eddystone/özel servis verisiyle yayın yapacak şekilde ayarlanır.
+- **Android Chrome (deneysel):** `navigator.bluetooth.requestLEScan` bayrakla açılırsa, adı `RB-<kat>-<no>` olan beacon'lar doğrudan dinlenir (personel ekranı → "Gerçek tarama").
+- **Wi-Fi:** iPhone Wi-Fi taramasına izin vermez. Android'de mümkün ama tarama sıklığı sınırlı (2 dk'da 4). Bu yüzden ana kaynak BLE seçildi; Wi-Fi RTT destekleyen erişim noktası varsa Android'de ek kaynak olarak `Nav.fix(p, acc, "wifi")` ile aynı yoldan eklenebilir.
 
 ### Bilinen sınırlar (web)
 

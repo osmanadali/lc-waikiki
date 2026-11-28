@@ -68,7 +68,7 @@
           <button id="listBack" class="icon-btn plain" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
           <label class="search-field">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-            <input id="q" type="search" placeholder="Ürün, renk ya da ürün kodu" autocomplete="off" enterkeyhint="search" />
+            <input id="q" type="search" placeholder="ör. siyah 38 beden jean, 500 tl altı" autocomplete="off" enterkeyhint="search" />
             <button id="qClear" class="q-clear" aria-label="Aramayı temizle" hidden>✕</button>
           </label>
         </header>
@@ -144,12 +144,18 @@
       <!-- FAVORİLER -->
       <section id="tab-favs" class="screen" aria-label="Favoriler" hidden>
         <header class="page-head"><h1>Favorilerim</h1><p>Beğendiğin ürünler ve mağazadaki yerleri</p></header>
-        <div class="list-body"><div id="favGrid" class="grid"></div></div>
+        <div class="list-body">
+          <button id="favTour" class="tour-cta" hidden>
+            <span class="tc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="6" r="2.2"/><path d="M7 18h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6"/></svg></span>
+            <span class="tc-t"><b id="favTourTitle">Hepsini tek turda topla</b><small id="favTourSub"></small></span><span class="arr">›</span>
+          </button>
+          <div id="favGrid" class="grid"></div>
+        </div>
       </section>
 
       <!-- PERSONEL -->
       <section id="tab-staff" class="screen" aria-label="Personel" hidden>
-        <header class="page-head"><h1>Personel</h1><p>Ürün yerleri, RFID ve QR araçları</p></header>
+        <header class="page-head"><h1>Personel</h1><p>Ürün yerleri, müşteri bildirimleri, RFID, beacon ve QR araçları</p></header>
         <div class="staff">
           <section class="card">
             <h2>Ürünü rafa ata</h2>
@@ -171,6 +177,20 @@
               <button id="sSim" class="btn">Okuma simüle et</button>
               <button id="sReset" class="btn ghost">Örnek veriye dön</button>
             </div>
+          </section>
+          <section class="card">
+            <h2>Müşteri bildirimleri <span id="repCount" class="pill-count" hidden></span></h2>
+            <p class="hint">Müşteri rafa gelip ürünü bulamadığında "Bulamadım" der; ürün yanlış rafta ya da tükenmiş olabilir.</p>
+            <ul id="reports" class="log"></ul>
+          </section>
+          <section class="card">
+            <h2>Beacon konum sistemi</h2>
+            <p class="hint">Tavana ~11 m arayla Bluetooth beacon (her katta <b id="bnCount">15</b>, toplam <b id="bnTotal">30</b>). Test, mağazada rastgele 300 noktada gürültülü ölçümle konum hatasını hesaplar.</p>
+            <div class="btn-row">
+              <button id="bnTest" class="btn">Doğruluk testi</button>
+              <button id="bnScan" class="btn ghost">Gerçek tarama (Android)</button>
+            </div>
+            <div id="bnOut" class="bench" hidden></div>
           </section>
           <section class="card">
             <h2>Son hareketler</h2>
@@ -306,6 +326,8 @@
   <script src="js/catalog.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/nav.js"></script>
+  <script src="js/beacons.js"></script>
+  <script src="js/search.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

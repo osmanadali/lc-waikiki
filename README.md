@@ -48,7 +48,11 @@ Mağazada müşteriye açmak için: her reyona / girişe **QR kod** asılır, QR
   - **QR etiketleri:** `qr.html` (personel ekranından da açılır) tüm noktaların etiketlerini yazdırılabilir halde üretir.
 - **Mobil ve performans:** 3D kütüphanesi ilk açılışta değil, harita açılınca yüklenir (ilk açılış ~80 ms). Çizim boşta 30 fps'e iner, sekme gizliyken durur; kare süresi uzarsa çözünürlük kendiliğinden düşer. Mobilyalar ve mankenler malzemeye göre birleştirilir, kıyafetler instancing ile çizilir. Uygulama **PWA**: ana ekrana eklenebilir ve service worker sayesinde **internetsiz de açılır**.
 - **Müşteri:** Türkçe karakterden bağımsız arama ("cocuk" = "çocuk"), kategori filtreleri, stok durumu (Stokta / Son N / Tükendi), beden bazlı stok. Kat planında hedef raf yanıp söner, girişten rafa rota çizilir. Ürün üst kattaysa zemin katta merdivene giden yol gösterilir.
-- **Personel:** SKU/EPC okutup ürünü bir reyon ve rafa atama, RFID okuyucu okumasını simüle etme, son hareketler kaydı.
+- **Akıllı arama** (`js/search.js`): yazım hatası toleransı ("pantolan" → pantolon, "Bunu mu demek istedin?"), eş anlamlılar (kot = jean, bayan = kadın, hoodie = kapüşonlu), doğal dil süzgeçleri ("siyah 38 beden jean", "mont 1000 tl altı", "300-600 erkek", "indirimli tişört", "xl erkek mont"). Anlaşılan süzgeçler çip olarak gösterilir.
+- **Favorilerden tek tur:** Favorideki stoktaki ürünler aynı rafta olanlar birleştirilerek duraklara ayrılır, en kısa yürüme sırasına dizilir ("4 ürün · 3 durak · 174 m"). Her durakta "Buldum · sıradaki".
+- **"Bulamadım" bildirimi:** Müşteri rafa varıp ürünü bulamazsa personel ekranına bildirim düşer (yanlış raf / tükenmiş). Müşteriye benzer ürünler açılır.
+- **BLE beacon konumu** (`js/beacons.js`): Tavan beacon'larıyla otomatik konum, adım sayarla füzyon, kat tespiti. Demo yürüyüş gerçekçi gürültüyle bunu canlandırır ve konum hatasını gösterir. Personel ekranında doğruluk testi var. Ayrıntı: `docs/konum-takibi.md`.
+- **Personel:** müşteri "bulamadım" bildirimleri, beacon doğruluk testi, SKU/EPC okutup ürünü bir reyon ve rafa atama, RFID okuyucu okumasını simüle etme, son hareketler kaydı.
 - Her ürünün "konum son doğrulama" zamanı ve kaynağı (sayım, personel, RFID okuyucu) gösterilir.
 
 Demo verisi tarayıcıda (`localStorage`) tutulur. Gerçek sistemde bir sunucu/API olacak.
@@ -85,7 +89,9 @@ Kıyafetteki beyaz, mıknatıslı alarm etiketi (**EAS hard tag**) kasada sökü
 - `js/data.js`: örnek mağaza planı, raflar, ürünler (**gerçek veriyle değiştirilecek**)
 - `js/catalog.js`: ortak renkler, kıyafet tipleri ve siluetler (3D modeller ve ürün görselleri aynı kaynaktan)
 - `js/layout.js`: ortak mağaza yerleşimi (raflar, engeller, merdiven, QR noktaları)
-- `js/nav.js`: konum takibi (QR, adım + pusula, haritada seçim, demo) ve rota motoru (A*), yönlendirme
+- `js/nav.js`: konum takibi (QR, adım + pusula, haritada seçim, beacon füzyonu, demo) ve rota motoru (A*), yönlendirme
+- `js/beacons.js`: BLE beacon yerleşimi, RSSI→konum (trilaterasyon), simülasyon ve doğruluk testi
+- `js/search.js`: akıllı arama (eş anlamlı, yazım hatası, beden/renk/fiyat süzgeçleri)
 - `qr.html`: yazdırılabilir konum QR etiketleri
 - `docs/konum-takibi.md`: iç mekân konum yöntemleri araştırması ve öneri
 - `manifest.webmanifest`, `sw.js`, `icons/`: PWA (ana ekrana ekleme, çevrimdışı)

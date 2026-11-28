@@ -414,3 +414,30 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.01em; }
 .toast.top { bottom: auto; top: calc(62px + env(safe-area-inset-top, 0px)); }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ---- Akıllı arama bilgisi */
+.sinfo { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin: -2px 0 2px; }
+.sinfo b { background: color-mix(in srgb, var(--brand) 10%, transparent); color: var(--brand); border-radius: 999px; padding: 3px 9px; font-weight: 700; }
+.sinfo.fix { color: var(--ink); }
+.linkish { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: var(--brand); text-decoration: underline; cursor: pointer; }
+
+/* ---- Favori turu */
+.tour-cta { width: 100%; display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px 14px; border: 0; border-radius: 14px; background: var(--brand); color: #fff; text-align: left; font: inherit; cursor: pointer; box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 30%, transparent); }
+.tour-cta .tc-ic { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.16); display: grid; place-items: center; flex: none; }
+.tour-cta svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.tour-cta svg circle { fill: #fff; stroke: none; }
+.tour-cta .tc-t { flex: 1; display: grid; gap: 2px; }
+.tour-cta b { font-family: var(--display); font-size: 16px; }
+.tour-cta small { opacity: .85; font-size: 12.5px; }
+.tour-cta .arr { font-size: 22px; opacity: .8; }
+.stop-badge { display: inline-block; background: var(--brand); color: #fff; border-radius: 999px; font-size: 11px; font-weight: 800; padding: 1px 7px; margin-right: 5px; vertical-align: 1px; }
+
+/* ---- Personel: bildirimler ve beacon testi */
+.pill-count { display: inline-block; min-width: 20px; text-align: center; background: var(--sale); color: #fff; border-radius: 999px; font-size: 12px; padding: 1px 7px; vertical-align: 2px; margin-left: 4px; }
+.log li.rep { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.log li.rep.done { opacity: .5; }
+.bench { margin-top: 10px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.bench div { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
+.bench b { display: block; font-family: var(--display); font-size: 20px; color: var(--brand); }
+.bench span { font-size: 12px; color: var(--muted); }
+.bench p { grid-column: 1 / -1; margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }

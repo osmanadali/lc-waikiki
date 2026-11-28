@@ -270,16 +270,17 @@
   function renderResults() {
     const raw = $("q").value.trim();
     $("qClear").hidden = !raw;
-    const terms = norm(raw).split(/\s+/).filter(Boolean);
     let ps = all().filter((p) => {
       if (list.cat !== "Tümü" && p.cat !== list.cat) return false;
       if (list.zone && p.zone !== list.zone) return false;
       if (list.preset && !PRESETS[list.preset].pred(p)) return false;
       if (list.sale && !pct(p)) return false;
       if (list.stock && !total(p)) return false;
-      const hay = norm(`${p.name} ${p.sku} ${p.cat} ${p.color} ${zoneById[p.zone].name} ${p.shelf}`);
-      return terms.every((t) => hay.includes(t));
+      return true;
     });
+    // Akıllı arama: eş anlamlı, yazım hatası, "38 beden", "500 tl altı", renk…
+    const sr = window.Search.run(ps, raw, (p) => zoneById[p.zone].name);
+    ps = sr.items;
     const s = $("sort").value;
     if (s === "asc") ps.sort((a, b) => a.price - b.price);
     else if (s === "desc") ps.sort((a, b) => b.price - a.price);
@@ -287,9 +288,11 @@
     else if (s === "off") ps.sort((a, b) => pct(b) - pct(a));
     $("listTitle").textContent = raw ? `"${raw}"` : list.zone ? zoneById[list.zone].name : list.preset ? PRESETS[list.preset].title : list.cat === "Tümü" ? "Tüm ürünler" : list.cat;
     $("count").textContent = `${ps.length} ürün`;
-    $("results").innerHTML = ps.length ? ps.map(card).join("") :
+    const info = (sr.facets.length ? `<div class="sinfo"><span>Anladığım:</span>${sr.facets.map((f) => `<b>${esc(f)}</b>`).join("")}</div>` : "") +
+      (sr.fixed ? `<div class="sinfo fix">${sr.fuzzy ? "Benzer sonuçlar gösteriliyor." : "Sonuç yok."} Bunu mu demek istedin: <button class="linkish" data-w="${esc(sr.fixed)}">${esc(sr.fixed)}</button></div>` : "");
+    $("results").innerHTML = info + (ps.length ? ps.map(card).join("") :
       `<div class="empty"><b>${raw ? `"${esc(raw)}" için sonuç yok` : "Bu filtrelerle ürün yok"}</b>Başka bir kelime dene:
-        <div class="chips">${["jean", "kaban", "elbise", "babet", "pijama", "sweatshirt"].map((w) => `<button class="chip" data-w="${w}">${w}</button>`).join("")}</div></div>`;
+        <div class="chips">${["jean", "kaban", "elbise", "babet", "pijama", "sweatshirt"].map((w) => `<button class="chip" data-w="${w}">${w}</button>`).join("")}</div></div>`);
   }
   $("results").addEventListener("click", (e) => {
     const w = e.target.closest("[data-w]");
@@ -312,9 +315,18 @@
   // ================================================================ FAVORİLER
   function renderFavs() {
     const ps = [...favs].filter((s) => base[s]).map(product);
+    const avail = ps.filter((p) => total(p) > 0);
+    $("favTour").hidden = avail.length < 2;
+    if (avail.length >= 2) {
+      const { order, total: m } = planTour(avail);
+      $("favTourTitle").textContent = "Hepsini tek turda topla";
+      $("favTourSub").textContent = `${avail.length} ürün · ${order.length} durak · ${Math.round(m)} m · ~${Math.max(1, Math.round(m / 60))} dk yürüme`;
+    }
     $("favGrid").innerHTML = ps.length ? ps.map(card).join("") :
       `<div class="empty"><b>Henüz favorin yok</b>Ürün kartlarındaki ♥ ile ekle; mağazada hangi rafta olduklarını burada görürsün.</div>`;
   }
+
+  $("favTour").addEventListener("click", () => { buzz(); startTour(); });
 
   // ================================================================ ÜRÜN SAYFASI
   let current = null, sheetFloor = 0, selSize = null;
@@ -540,6 +552,7 @@
   }
 
   function startRoute(r) {
+    const continuing = !!mapView.route;
     // Konum otomatik: sensörler bu dokunuşun içinde başlar (iOS izni dokunuş ister);
     // konum bilinmiyorsa girişten başlanır, QR ya da haritaya dokunarak düzeltilebilir.
     if (Nav.state.sensors !== "on") {
@@ -560,8 +573,53 @@
     Nav.setTarget({ floor: spot.floor, x: spot.x, y: spot.y, label: mapView.route.label });
     $("app").classList.add("navigating");
     mapView.follow = true;
-    pushLayer("route", () => endRoute(true));
+    if (!continuing) pushLayer("route", () => endRoute(true));
     if (currentTab !== "map") setTab("map"); else refreshMap(true);
+  }
+
+  // ---- Çok duraklı tur (favoriler) ve "Bulamadım"
+  function nextStopOrEnd() {
+    const r = mapView.route;
+    const q = (r && r.queue) || [];
+    if (!q.length) { if (r && r.stop) toast("Tur tamamlandı. İyi alışverişler!"); endRoute(); return; }
+    const [next, ...rest] = q;
+    Nav.simulate(false);
+    startRoute({ ...next, queue: rest });
+    toast(`Sıradaki: ${C.splitName(next.product.name).title}`);
+  }
+  function planTour(ps) {
+    // Aynı raftakiler tek durak; en yakın komşu sıralaması (A* yürüme mesafesiyle)
+    const stops = [];
+    ps.forEach((p) => { const st = stops.find((x) => x.zone === p.zone && x.shelf === p.shelf); if (st) st.items.push(p); else stops.push({ zone: p.zone, shelf: p.shelf, product: p, items: [p] }); });
+    let at = Nav.state.pos || Nav.entrance(), total = 0;
+    const order = [], left = stops.slice();
+    while (left.length) {
+      let bi = 0, bd = Infinity;
+      left.forEach((st, i) => { const sp = L.shelfSpot(st.zone, st.shelf); const d = Nav.pathLen(Nav.route(at, sp)); if (d < bd) { bd = d; bi = i; } });
+      const st = left.splice(bi, 1)[0];
+      total += bd; order.push(st); at = L.shelfSpot(st.zone, st.shelf);
+    }
+    order.forEach((st, i) => (st.stop = { i: i + 1, n: order.length }));
+    return { order, total };
+  }
+  function startTour() {
+    const ps = [...favs].filter((x) => base[x]).map(product).filter((p) => total(p) > 0);
+    if (!ps.length) { toast("Favorilerindeki ürünlerin stoğu yok."); return; }
+    const { order } = planTour(ps);
+    const [first, ...rest] = order;
+    startRoute({ ...first, queue: rest });
+  }
+  function reportNotFound() {
+    const r = mapView.route, p = r && r.product;
+    if (!p) return;
+    const reps = store("reyonbul.reports", []);
+    reps.unshift({ at: Date.now(), sku: p.sku, zone: r.zone, shelf: r.shelf, done: false });
+    persist("reyonbul.reports", reps.slice(0, 50));
+    renderReports();
+    toast("Personele iletildi. Benzer ürünlere bakabilirsin.", 3200);
+    if ((r.queue || []).length) { nextStopOrEnd(); return; }
+    endRoute();
+    setTimeout(() => openSheet(p.sku), 250);
   }
   function endRoute(viaBack) {
     if (!mapView.route) return;
@@ -714,7 +772,13 @@
   function statusHTML(s) {
     const acc = s.acc ? ` · ±${s.acc < 1.5 ? 1 : Math.round(s.acc)} m` : "";
     if (!s.pos) return '<b class="warn">Konum bilinmiyor</b> · QR okut ya da haritada yerine dokun';
+    if (s.sim && s.sim.n) {
+      const mean = (s.sim.err / s.sim.n).toFixed(1);
+      return Nav.simulating() ? `<b>Demo · beacon + adım</b>${acc} · anlık hata ${(s.sim.now || 0).toFixed(1)} m · ort. ${mean} m`
+        : `<b>Demo bitti</b> · ortalama konum hatası ${mean} m · en çok ${s.sim.max.toFixed(1)} m`;
+    }
     if (Nav.simulating()) return `<b>Demo yürüyüş</b> · ${esc(nearestPlace(s.pos))}`;
+    if (s.source === "ble") return `<b class="ok">Beacon${s.sensors === "on" ? " + adım" : ""}</b>${acc} · ${esc(nearestPlace(s.pos))}`;
     if (s.source === "qr") return `<b class="ok">QR ile doğrulandı</b>${acc} · ${esc(nearestPlace(s.pos))}`;
     if (s.source === "assumed") return `<b class="warn">Girişten başladığın varsayıldı</b> · QR okutunca kesinleşir`;
     if (s.source === "map") return `<b>Haritada işaretlendi</b>${acc} · ${esc(nearestPlace(s.pos))}`;
@@ -735,7 +799,7 @@
       $("mRouteThumb").innerHTML = p ? svgOf(p) + photo(p) : "";
       $("mRouteThumb").setAttribute("style", p ? tint(p) : "");
       $("mRouteName").textContent = p ? C.splitName(p.name).title : route.label;
-      $("mRouteSub").textContent = `${floorName(zoneById[route.zone].floor)} · ${route.label}`;
+      $("mRouteSub").innerHTML = (route.stop ? `<span class="stop-badge">${route.stop.i}/${route.stop.n}</span>` : "") + esc(`${floorName(zoneById[route.zone].floor)} · ${route.label}`);
     }
     if (window.Map3D && window.Map3D.active()) {
       const sig = s.path.length + ":" + s.path.slice(1).map((p) => `${p.floor},${p.x | 0},${p.y | 0}`).join(";") + "|" + (s.path[0] ? `${s.path[0].x | 0},${s.path[0].y | 0}` : "");
@@ -753,7 +817,8 @@
         icon = ins.icon; iconCls = s.arrived ? "ok" : ins.icon === "stairs" ? "stairs" : "";
         title = ins.text; meta = ins.sub || "";
         showProgress = true;
-        if (s.arrived) actions = btn("done", "Buldum", true) + btn("detail", "Ürün bilgisi");
+        const more = (route.queue || []).length;
+        if (s.arrived) actions = btn("done", more ? `Buldum · sıradaki (${more})` : "Buldum", true) + (route.product ? btn("notfound", "Bulamadım") : btn("detail", "Ürün bilgisi"));
         else if (Nav.simulating()) actions = btn("simstop", "Demoyu durdur", true);
         else if (s.atStairs) actions = btn("floor", s.target.floor > s.pos.floor ? `${floorName(s.target.floor)}a çıktım` : `${floorName(s.target.floor)}a indim`, true) + btn("qr", "QR okut");
         else actions = (s.sensors === "on" ? btn("qr", "Konumu düzelt") : btn("sensors", "Yürüyüşümü takip et", true)) + btn("sim", "Demo");
@@ -818,10 +883,11 @@
     if (a === "qr") openQR();
     else if (a === "pick") startPick();
     else if (a === "atEntrance") { Nav.setPosition(L.anchorById.GIRIS, "map"); mapView.manualFloor = null; mapView.follow = true; refreshMap(); window.Map3D && window.Map3D.follow(true); }
-    else if (a === "sim") { mapView.manualFloor = null; Nav.simulate(true); mapView.follow = true; window.Map3D && window.Map3D.follow(true); syncFabs(); }
+    else if (a === "sim") { mapView.manualFloor = null; Nav.simulate(true, "beacon"); mapView.follow = true; window.Map3D && window.Map3D.follow(true); syncFabs(); }
     else if (a === "simstop") Nav.simulate(false);
     else if (a === "floor") Nav.changeFloor(Nav.state.target.floor);
-    else if (a === "done") { buzz([20, 40, 20]); endRoute(); }
+    else if (a === "done") { buzz([20, 40, 20]); nextStopOrEnd(); }
+    else if (a === "notfound") reportNotFound();
     else if (a === "detail") { const p = mapView.route && mapView.route.product; endRoute(); if (p) openSheet(p.sku); }
     else if (a === "goShelf" && mapView.selected) startRoute({ zone: mapView.selected.zone, shelf: mapView.selected.shelf });
     else if (a === "sensors") {
@@ -1005,6 +1071,36 @@
     move(p.sku, z.id, sh[Math.floor(Math.random() * sh.length)], "RFID tavan okuyucu (simülasyon)");
   });
   $("sReset").addEventListener("click", () => { state = { moves: {}, log: [] }; save(); renderLog(); refreshLists(); $("sMsg").textContent = ""; });
+  function renderReports() {
+    const reps = store("reyonbul.reports", []).filter((r) => base[r.sku]);
+    const open = reps.filter((r) => !r.done).length;
+    $("repCount").hidden = !open; $("repCount").textContent = open;
+    $("reports").innerHTML = reps.map((r, i) => `<li class="rep${r.done ? " done" : ""}"><span><time>${new Date(r.at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</time>
+      <b>${esc(base[r.sku].name)}</b><br><span class="hint">${esc(zoneById[r.zone].name)} · Raf ${esc(r.shelf)} · müşteri bulamadı</span></span>
+      ${r.done ? '<span class="hint">Çözüldü</span>' : `<button class="btn small" data-rep="${i}">Kontrol ettim</button>`}</li>`).join("") || '<li class="hint">Bildirim yok.</li>';
+  }
+  $("reports").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-rep]"); if (!b) return;
+    const reps = store("reyonbul.reports", []); if (reps[+b.dataset.rep]) reps[+b.dataset.rep].done = true;
+    persist("reyonbul.reports", reps); renderReports();
+  });
+  if (window.Beacons) {
+    $("bnTotal").textContent = Beacons.list.length;
+    $("bnCount").textContent = Beacons.list.filter((b) => b.floor === 0).length;
+    $("bnTest").addEventListener("click", () => {
+      $("bnOut").hidden = false; $("bnOut").innerHTML = '<p>Hesaplanıyor…</p>';
+      setTimeout(() => {
+        const r = Beacons.benchmark(300);
+        $("bnOut").innerHTML = `<div><b>${r.median.toFixed(1)} m</b><span>ortanca hata</span></div><div><b>${r.p90.toFixed(1)} m</b><span>%90 bu hatanın altında</span></div>
+          <div><b>%${Math.round(r.floor * 100)}</b><span>kat doğru tespit</span></div><div><b>${r.beacons}</b><span>beacon</span></div>
+          <p>Yalnızca beacon ile, 3 sn ölçüm. Adım sayarla birleşince ve rafa yaklaştıkça hata düşer. Gerçek değerler kurulumdan sonra kalibrasyon turuyla ölçülmeli.</p>`;
+      }, 30);
+    });
+    $("bnScan").addEventListener("click", async () => {
+      const r = await Beacons.startWebScan();
+      toast(r === "on" ? "Tarama açık: RB-… adlı beacon'lar dinleniyor." : r === "denied" ? "Bluetooth taraması reddedildi." : "Bu tarayıcı BLE taramasını desteklemiyor. Native uygulamada çalışacak.", 3600);
+    });
+  }
   function refreshLists() { if (currentTab === "list") renderResults(); renderHome(); }
   const label = (zs) => { const [zid, sh] = zs.split("/"); return `${zoneById[zid].name} ${sh}`; };
   function renderLog() {
@@ -1025,6 +1121,7 @@
   // ================================================================ Başlangıç
   renderHome();
   syncFavUI();
+  renderReports();
   (function fromUrl() {
     const q = new URLSearchParams(location.search);
     const hash = /^#at-([A-Za-z0-9-]+)$/.exec(location.hash || "");

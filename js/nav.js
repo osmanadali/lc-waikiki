@@ -140,7 +140,9 @@
     arrived: false,
     atStairs: false,
     cal: { stepLen: STEP_DEFAULT, headingOffset: 0 },
-    pdrSinceAnchor: { dx: 0, dy: 0, n: 0, from: null }
+    pdrSinceAnchor: { dx: 0, dy: 0, n: 0, from: null },
+    bleAt: 0,            // son beacon düzeltmesinin zamanı
+    sim: null            // gerçekçi demoda: { truth, err, n, max }
   };
   try {
     const saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
@@ -169,7 +171,8 @@
     st.remaining = pathLen(st.path);
     if (st.pos && st.target) {
       const wasArrived = st.arrived;
-      st.arrived = st.pos.floor === st.target.floor && Math.hypot(st.pos.x - st.target.x, st.pos.y - st.target.y) * L.M_PER_PX < 1.6;
+      const near = Math.max(1.6, Math.min(3, (st.acc || 1) * 0.9));   // belirsizlik büyükse varış yarıçapı da biraz büyür
+      st.arrived = st.pos.floor === st.target.floor && Math.hypot(st.pos.x - st.target.x, st.pos.y - st.target.y) * L.M_PER_PX < near;
       if (st.arrived && !wasArrived) { buzz([60, 40, 120]); speak("Hedefe vardınız."); }
       const stairs = st.pos.floor === L.STAIRS.bottom.floor ? L.STAIRS.bottom : L.STAIRS.top;
       st.atStairs = st.target.floor !== st.pos.floor && Math.hypot(st.pos.x - stairs.x, st.pos.y - stairs.y) * L.M_PER_PX < 2.5;
@@ -258,6 +261,31 @@
     recompute(true);
   }
 
+  // ------------------------------------------------------------------ Mutlak konum düzeltmesi (beacon / Wi-Fi)
+  // Adım sayarın biriken hatasını, ölçümün güvenine göre ağırlıklı olarak düzeltir (1 boyutlu Kalman kazancı).
+  let floorVotes = 0;
+  function fix(p, accM, source = "ble") {
+    st.bleAt = Date.now();
+    if (!st.pos || st.source === "assumed" || st.source == null) {
+      const fp = nearestFree(p.floor, p.x, p.y);
+      st.pos = { floor: p.floor, x: fp.x, y: fp.y }; st.acc = accM; st.source = source;
+      floorVotes = 0; persist(); recompute(true); return;
+    }
+    if (p.floor !== st.pos.floor) {                 // kat değişimi: üst üste 3 ölçüm aynı şeyi söylemeli
+      if (++floorVotes >= 3) { floorVotes = 0; const fp = nearestFree(p.floor, p.x, p.y); st.pos = { floor: p.floor, x: fp.x, y: fp.y }; st.acc = accM; st.atStairs = false; recompute(true); }
+      return;
+    }
+    floorVotes = 0;
+    if (st.source === "qr" && st.pdrSinceAnchor.n < 6) return;   // taze QR daha güvenilir
+    const a = st.acc || 3, k = (a * a) / (a * a + accM * accM);
+    const tx = st.pos.x + (p.x - st.pos.x) * k, ty = st.pos.y + (p.y - st.pos.y) * k;
+    const fp = free(st.pos.floor, tx, ty) ? { x: tx, y: ty } : nearestFree(st.pos.floor, tx, ty);
+    st.pos = { floor: st.pos.floor, x: fp.x, y: fp.y };
+    st.acc = Math.max(0.8, Math.sqrt((a * a * accM * accM) / (a * a + accM * accM)) + 0.15);
+    if (st.source !== "sim") st.source = source;
+    recompute();
+  }
+
   // ------------------------------------------------------------------ Adım + pusula (PDR)
   let rawHeading = null;
   const north = () => (window.STORE.northDeg || 0);
@@ -310,7 +338,7 @@
     st.steps++;
     st.pdrSinceAnchor.dx += dx; st.pdrSinceAnchor.dy += dy; st.pdrSinceAnchor.n++;
     st.acc = Math.min(8, (st.acc || 2) + 0.07);
-    st.source = "pdr";
+    st.source = Date.now() - st.bleAt < 4000 ? "ble" : "pdr";
     if (st.steps % 10 === 0) persist();
     recompute();
   }
@@ -375,11 +403,12 @@
 
   // ------------------------------------------------------------------ Demo yürüyüş
   let simTimer = 0;
-  function simulate(on = true) {
+  function simulate(on = true, mode = "smooth") {
     clearInterval(simTimer);
     simTimer = 0;
-    if (!on) { emit(); return; }
+    if (!on) { st.sim = null; emit(); return; }
     if (!st.target) return;
+    if (mode === "beacon" && window.Beacons) return simulateBeacon();
     if (!st.pos) setPosition(entrance(), "sim");
     st.source = "sim";
     const SPEED = 1.25 / L.M_PER_PX;                       // px/sn
@@ -402,12 +431,70 @@
     }, 50);
     emit();
   }
+  // Gerçekçi demo: görünmeyen "gerçek" yürüyüşçü rotada yürür; uygulama yalnızca
+  // gürültülü adım (±%10 boy, ±7° pusula + sabit sapma) ve gürültülü beacon ölçümü görür.
+  function simulateBeacon() {
+    const B = window.Beacons;
+    B.reset();
+    const start = st.pos && st.source !== "assumed" ? { ...st.pos } : entrance();
+    const truth = { ...start };
+    const path = route(truth, st.target);
+    let seg = 1, stepAcc = 0, scanAcc = 0.9, tail = 0;
+    const bias = (Math.random() - 0.5) * 10;               // pusula sabit sapması (derece)
+    st.sim = { truth, err: 0, n: 0, max: 0 };
+    if (!st.pos) { st.pos = { ...start }; st.acc = 4; }
+    st.source = "sim";
+    st.heading = null;
+    const SPEED = 1.2 / L.M_PER_PX;
+    let last = performance.now();
+    const g = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    simTimer = setInterval(() => {
+      const now = performance.now(), dt = Math.min(0.2, (now - last) / 1000);
+      last = now;
+      // 1) gerçek yürüyüşçü
+      let walked = 0;
+      if (seg < path.length) {
+        let left = SPEED * dt;
+        while (left > 0 && seg < path.length) {
+          const b = path[seg];
+          if (b.floor !== truth.floor) { truth.floor = b.floor; truth.x = b.x; truth.y = b.y; seg++; changeFloor(b.floor); continue; }   // merdiven (barometre ile algılanır)
+          const dx = b.x - truth.x, dy = b.y - truth.y, d = Math.hypot(dx, dy);
+          if (d <= left) { truth.x = b.x; truth.y = b.y; left -= d; walked += d; seg++; }
+          else { truth.x += dx / d * left; truth.y += dy / d * left; walked += left; truth.hd = (Math.atan2(dx, -dy) * 180 / Math.PI + 360) % 360; left = 0; }
+        }
+      } else tail += dt;
+      // 2) adım algılama (gürültülü)
+      stepAcc += walked * L.M_PER_PX;
+      const stepM = 0.68;
+      while (stepAcc >= stepM) {
+        stepAcc -= stepM;
+        if (truth.hd != null) st.heading = (truth.hd + bias + g() * 7 + 360) % 360;
+        step((stepM / st.cal.stepLen) * (1 + g() * 0.1));
+        st.source = "sim";
+      }
+      // 3) saniyede bir beacon taraması
+      scanAcc += dt;
+      if (scanAcc >= 1) { scanAcc = 0; B.feed(B.scanAt(truth)); st.source = "sim"; }
+      // 4) hata istatistiği
+      if (st.pos && st.pos.floor === truth.floor) {
+        const e = Math.hypot(st.pos.x - truth.x, st.pos.y - truth.y) * L.M_PER_PX;
+        st.sim.err += e; st.sim.n++; st.sim.max = Math.max(st.sim.max, e); st.sim.now = e;
+      }
+      if (seg >= path.length && (st.arrived || tail > 1.5)) {
+        if (!st.arrived) { st.pos = { ...truth }; recompute(true); }   // kullanıcı rafa ulaştı
+        clearInterval(simTimer); simTimer = 0; emit();
+        return;
+      }
+      emit();
+    }, 50);
+    emit();
+  }
   const simulating = () => !!simTimer;
 
   window.Nav = {
     state: st,
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
-    route, pathLen, instruction, setPosition, setAnchor, setTarget, changeFloor,
+    route, pathLen, instruction, setPosition, setAnchor, setTarget, changeFloor, fix,
     startSensors, stopSensors, simulate, simulating,
     setVoice(v) { voice = v; lastSpoken = ""; if (v) speak(instruction().text); },
     voice: () => voice,
