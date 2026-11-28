@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ürün Etiketleri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap" />
+  <style>
+    :root { --brand: #193db0; --sale: #e3000f; --ink: #141917; --muted: #5d6470; --line: #dde1e7; --bg: #f3f4f7; --surface: #fff; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #eef0f4; --muted: #a2a9b5; --line: #2c323c; --bg: #0f1216; --surface: #181c22; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Nunito, system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+    header { position: sticky; top: 0; z-index: 2; padding: 14px 16px; display: grid; gap: 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    h1 { font-family: Outfit, system-ui, sans-serif; font-size: 20px; margin: 0; flex: 1 1 200px; }
+    header p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    button, a.btn { border: 0; background: var(--brand); color: #fff; padding: 10px 14px; border-radius: 10px; font: 700 14px Nunito, sans-serif; text-decoration: none; cursor: pointer; }
+    a.btn.ghost, button.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    select, input { font: 600 14px Nunito, sans-serif; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); min-width: 0; }
+    input { flex: 1 1 160px; }
+    .count { color: var(--muted); font-size: 13px; }
+    main { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; padding: 16px; }
+    /* Askı etiketi */
+    .tag { background: #fff; color: #141917; border-radius: 12px; padding: 12px 12px 10px; display: grid; gap: 6px; break-inside: avoid; box-shadow: 0 1px 0 var(--line); position: relative; overflow: hidden; }
+    .tag::before { content: ""; position: absolute; top: 9px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; border: 1.5px solid #c9ced6; }
+    .tag .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 12px; font-size: 11px; color: #5d6470; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+    .tag .nm { font-weight: 700; font-size: 13.5px; line-height: 1.25; min-height: 2.5em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .tag .meta { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+    .tag .size { font-family: Outfit, sans-serif; font-weight: 800; font-size: 20px; border: 2px solid #141917; border-radius: 8px; padding: 0 8px; min-width: 40px; text-align: center; }
+    .tag .price { font-family: Outfit, sans-serif; font-weight: 800; font-size: 20px; }
+    .tag .price s { font: 600 12px Nunito, sans-serif; color: #5d6470; margin-right: 4px; }
+    .tag .price.sale { color: #e3000f; }
+    .tag .ean { width: 100%; height: auto; display: block; }
+    .tag .loc { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 800; color: #193db0; border-top: 1px dashed #c9ced6; padding-top: 6px; }
+    .tag .loc span:last-child { color: #5d6470; font-weight: 700; }
+    .empty { grid-column: 1 / -1; text-align: center; color: var(--muted); padding: 40px 0; }
+    .note { margin: 0 16px 24px; font-size: 12px; color: var(--muted); }
+    @media print {
+      header, .note { display: none; }
+      body { background: #fff; }
+      main { grid-template-columns: repeat(3, 1fr); gap: 4mm; padding: 0; }
+      .tag { box-shadow: none; border: 1px dashed #aaa; border-radius: 3mm; }
+      @page { size: A4; margin: 10mm; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="row">
+      <h1>Ürün etiketleri (EAN-13)</h1>
+      <button id="print">Yazdır</button>
+      <a class="btn ghost" href="index.html">← Uygulama</a>
+    </div>
+    <p>Her ürünün her bedeni için barkodlu askı etiketi. Uygulamadaki <b>Barkod okut</b> ile müşteri ürünün diğer beden ve renklerini, personel de ürünü rafa atamayı bu etiketle yapar. Barkodlar demo içindir (869 öneki, uydurma şirket kodu).</p>
+    <div class="row">
+      <select id="zone" aria-label="Reyon"></select>
+      <select id="size" aria-label="Beden"><option value="">Tüm bedenler</option><option value="first">Ürün başına 1 etiket</option></select>
+      <input id="q" type="search" placeholder="Ürün adı ya da kodu" aria-label="Ürün ara" />
+      <span id="count" class="count"></span>
+    </div>
+  </header>
+  <main id="grid"></main>
+  <p class="note">Ürün adları, fiyatlar ve görseller lcw.com'dan; raf konumları, barkodlar ve stoklar sentetiktir. Reyon Bul, LC Waikiki'nin resmi uygulaması değildir.</p>
+  <script src="js/data.js"></script>
+  <script src="js/synth.js"></script>
+  <script src="js/barcode.js"></script>
+  <script>
+    (function () {
+      const zones = STORE.floors.flatMap((f) => f.zones.filter((z) => !z.service).map((z) => ({ ...z, floorName: f.name })));
+      const zoneById = Object.fromEntries(zones.map((z) => [z.id, z]));
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const tl = (n) => n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+      const norm = (s) => s.toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
+      $("zone").innerHTML = `<option value="">Tüm reyonlar</option>` + zones.map((z) => `<option value="${z.id}">${esc(z.floorName)} · ${esc(z.name)}</option>`).join("");
+      const params = new URLSearchParams(location.search);
+      if (params.get("zone")) $("zone").value = params.get("zone");
+      if (params.get("q")) $("q").value = params.get("q");
+      if (!params.get("zone") && !params.get("q")) $("zone").value = "Z-KAD";
+      function render() {
+        const zf = $("zone").value, sf = $("size").value, q = norm($("q").value.trim());
+        const items = [];
+        PRODUCTS.forEach((p) => {
+          if (zf && p.zone !== zf) return;
+          if (q && !norm(`${p.name} ${p.sku}`).includes(q)) return;
+          const codes = SYNTH.barcodes[p.sku] || {};
+          const sizes = Object.keys(codes);
+          (sf === "first" ? sizes.slice(0, 1) : sizes).forEach((s) => items.push({ p, s, code: codes[s] }));
+        });
+        $("count").textContent = `${items.length} etiket`;
+        const max = 240;
+        $("grid").innerHTML = items.slice(0, max).map(({ p, s, code }) => {
+          const z = zoneById[p.zone];
+          const sale = p.old && p.old > p.price;
+          const brand = p.name.split(" ").slice(0, p.name.startsWith("LC WAIKIKI") ? 2 : 1).join(" ");
+          return `<article class="tag">
+            <div class="top"><span>${esc(brand)}</span><span>${esc(p.color)}</span></div>
+            <div class="nm">${esc(p.name.slice(brand.length).trim() || p.name)}</div>
+            <div class="meta"><span class="size">${esc(s)}</span><span class="price${sale ? " sale" : ""}">${sale ? `<s>${tl(p.old)}</s>` : ""}${tl(p.price)}</span></div>
+            ${Barcode.svg(code, { height: 46 })}
+            <div class="loc"><span>${esc(z.floorName)} · ${esc(z.name)} · Raf ${esc(p.shelf)}</span><span>${esc(p.sku)}</span></div>
+          </article>`;
+        }).join("") + (items.length > max ? `<p class="empty">İlk ${max} etiket gösteriliyor. Reyon ya da arama ile daralt.</p>` : "") ||
+          `<p class="empty">Etiket yok.</p>`;
+      }
+      ["zone", "size"].forEach((id) => $(id).addEventListener("change", render));
+      $("q").addEventListener("input", render);
+      $("print").addEventListener("click", () => print());
+      render();
+    })();
+  </script>
+</body>
+</html>

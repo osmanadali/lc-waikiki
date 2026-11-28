@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0d1016" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Mağaza Paneli · Reyon Bul</title>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="top-in">
+      <a class="back" href="index.html">← Uygulamaya dön</a>
+      <div class="title-row">
+        <div>
+          <h1>Mağaza Paneli</h1>
+          <p class="store">Reyon Bul · LCY2 Mersin</p>
+        </div>
+        <div class="meta">
+          <span id="period" class="chip"></span>
+          <span id="liveBadge" class="chip live" hidden><i aria-hidden="true"></i>Canlı</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="h-kpi">
+      <h2 id="h-kpi" class="sec-title">Son 7 gün <span class="sub">önceki 7 güne göre</span></h2>
+      <div id="kpis" class="kpis"></div>
+    </section>
+
+    <div class="grid">
+      <section class="card span-2" aria-labelledby="h-trend">
+        <div class="card-head">
+          <div>
+            <h2 id="h-trend">30 günlük eğilim</h2>
+            <p class="sub">Günlük uygulama kullanıcısı ve başlatılan rota</p>
+          </div>
+          <ul class="legend" aria-label="Lejant">
+            <li><i class="key line s1"></i>Kullanıcı</li>
+            <li><i class="key line s2"></i>Rota</li>
+            <li><i class="key band"></i>Kampanya haftası</li>
+          </ul>
+        </div>
+        <div id="trend" class="chart" role="img" aria-label="Son 30 günde günlük kullanıcı ve rota sayısı çizgi grafiği"></div>
+        <details class="tbl"><summary>Tablo olarak göster</summary><div id="trendTbl" class="tbl-scroll"></div></details>
+      </section>
+
+      <section class="card" aria-labelledby="h-hour">
+        <div class="card-head">
+          <div>
+            <h2 id="h-hour">Saatlik ziyaretçi profili</h2>
+            <p class="sub">Tahmini ortalama ziyaretçi / saat · son 7 gün</p>
+          </div>
+        </div>
+        <div id="hourly" class="chart" role="img" aria-label="10:00 ile 21:00 arası saatlik ortalama ziyaretçi sütun grafiği"></div>
+        <p id="hourNote" class="note"></p>
+      </section>
+
+      <section class="card" aria-labelledby="h-q">
+        <div class="card-head">
+          <div>
+            <h2 id="h-q">En çok arananlar</h2>
+            <p class="sub">Uygulama içi arama · son 30 gün</p>
+          </div>
+        </div>
+        <ol id="queries" class="bars" aria-label="En çok aranan terimler"></ol>
+        <div id="zeroQ" class="zero"></div>
+      </section>
+
+      <section class="card span-2" aria-labelledby="h-heat">
+        <div class="card-head">
+          <div>
+            <h2 id="h-heat">Reyon yoğunluğu</h2>
+            <p class="sub">Reyona yönlendirilen rota sayısı · son 30 gün</p>
+          </div>
+          <div class="seg" role="tablist" aria-label="Kat seç" id="floorTabs"></div>
+        </div>
+        <div class="heat-wrap">
+          <div id="heat" class="plan"></div>
+          <div class="heat-side">
+            <div id="heatScale" class="scale" aria-hidden="true"></div>
+            <ol id="heatRank" class="rank" aria-label="Reyonlar yoğunluğa göre"></ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="card span-2" aria-labelledby="h-stock">
+        <div class="card-head">
+          <div>
+            <h2 id="h-stock">Stok uyarıları</h2>
+            <p class="sub">Rafta biten bedenler ve kritik seviyedeki çok satanlar</p>
+          </div>
+          <div class="seg" role="tablist" aria-label="Uyarı türü" id="stockTabs"></div>
+        </div>
+        <ul id="stock" class="items"></ul>
+        <button id="stockMore" class="btn ghost" hidden></button>
+      </section>
+
+      <section class="card" aria-labelledby="h-rep">
+        <div class="card-head">
+          <div>
+            <h2 id="h-rep">Açık “Bulamadım” bildirimleri</h2>
+            <p class="sub">Müşterinin rafta bulamadığı ürünler</p>
+          </div>
+          <span id="repCount" class="count"></span>
+        </div>
+        <ul id="reports" class="items compact"></ul>
+      </section>
+
+      <div class="stack">
+      <section class="card" aria-labelledby="h-bn">
+        <div class="card-head">
+          <div>
+            <h2 id="h-bn">Beacon sağlığı</h2>
+            <p class="sub">Konum vericileri · pil ve son sinyal</p>
+          </div>
+        </div>
+        <div id="beacons"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-dev">
+        <div class="card-head">
+          <div>
+            <h2 id="h-dev">Cihaz dağılımı</h2>
+            <p class="sub">Uygulama kullanıcıları · işletim sistemi</p>
+          </div>
+        </div>
+        <div id="devices"></div>
+      </section>
+      </div>
+    </div>
+
+    <footer class="foot">
+      <p>Demo: istatistikler sentetiktir; ürünler lcw.com'dan.</p>
+      <p id="genAt" class="hint"></p>
+    </footer>
+  </main>
+
+  <div id="tip" class="tip" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/synth.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

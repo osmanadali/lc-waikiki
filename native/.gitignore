@@ -1,0 +1,5 @@
+# Üretilen / indirilen dosyalar (npm run sync ve npx cap add ile yeniden oluşur)
+node_modules/
+www/
+android/
+ios/

@@ -1,9 +1,9 @@
 // Çevrimdışı önbellek: mağaza wifi'si zayıf olsa da uygulama ve 3D harita açılır.
 // Dosyalar değişince sürümü artırın.
-const VERSION = "reyonbul-v16";
+const VERSION = "reyonbul-v18";
 const CORE = [
   "./", "./index.html", "./css/style.css", "./manifest.webmanifest",
-  "./js/data.js", "./js/catalog.js", "./js/layout.js", "./js/nav.js", "./js/beacons.js", "./js/search.js", "./js/app.js",
+  "./js/data.js", "./js/synth.js", "./js/barcode.js", "./js/api.js", "./js/catalog.js", "./js/layout.js", "./js/nav.js", "./js/beacons.js", "./js/search.js", "./js/app.js",
   "./icons/icon.svg", "./icons/icon-192.png"
 ];
 const LAZY = [
@@ -19,7 +19,9 @@ self.addEventListener("activate", (e) => {
 });
 // Önce önbellek, arka planda güncelle (stale-while-revalidate)
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin) return;
+  if (u.pathname.includes("/api/")) return;                 // canlı sunucu verisi asla önbelleğe alınmaz
   e.respondWith(caches.open(VERSION).then(async (c) => {
     const hit = await c.match(e.request, { ignoreSearch: true });
     const net = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => hit);

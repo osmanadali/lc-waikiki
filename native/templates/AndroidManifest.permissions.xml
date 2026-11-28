@@ -1,0 +1,38 @@
+<!-- Reyon Bul — android/app/src/main/AndroidManifest.xml içine, <application> etiketinden ÖNCE yapıştırın.
+     Kök <manifest> etiketine şu ad alanını ekleyin: xmlns:tools="http://schemas.android.com/tools"
+     (@capacitor-community/bluetooth-le kendi manifestinde konum izinlerini sınırsız ister;
+      tools:node="replace" ile bunları burada daraltıyoruz.) -->
+
+<!-- Android 12+ (API 31+): BLE tarama; konum türetmediğimizi beyan ediyoruz → konum izni istenmez.
+     JS tarafı initialize({ androidNeverForLocation: true }) ile eşleşir (native-bridge.js). -->
+<uses-permission
+    android:name="android.permission.BLUETOOTH_SCAN"
+    android:usesPermissionFlags="neverForLocation"
+    tools:targetApi="s"
+    tools:node="replace" />
+<uses-permission
+    android:name="android.permission.BLUETOOTH_CONNECT"
+    tools:targetApi="s" />
+
+<!-- Android 11 ve altı (API ≤ 30): BLE taraması konum izni gerektirir -->
+<uses-permission
+    android:name="android.permission.ACCESS_FINE_LOCATION"
+    android:maxSdkVersion="30"
+    tools:node="replace" />
+<uses-permission
+    android:name="android.permission.ACCESS_COARSE_LOCATION"
+    android:maxSdkVersion="30"
+    tools:node="replace" />
+<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+
+<!-- QR okuma (getUserMedia). Capacitor WebView izin isteğini bu izne çevirir. -->
+<uses-permission android:name="android.permission.CAMERA" />
+
+<!-- Donanım: BLE zorunlu değil (BLE'siz cihazda QR + adım sayar ile çalışır), barometre isteğe bağlı -->
+<uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+<uses-feature android:name="android.hardware.sensor.barometer" android:required="false" />
+<uses-feature android:name="android.hardware.camera" android:required="false" />
+
+<!-- GEREKMEZ: HIGH_SAMPLING_RATE_SENSORS (barometre ~16 Hz okunur, 200 Hz sınırının çok altında),
+     ACCESS_BACKGROUND_LOCATION (arka planda tarama yapmıyoruz). -->

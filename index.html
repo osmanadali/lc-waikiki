@@ -29,10 +29,13 @@
             </div>
             <button id="helpBtn" class="icon-btn" aria-label="Nasıl kullanılır?">?</button>
           </div>
-          <button id="searchOpen" class="search-pill">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-            <span>Ürün, renk ya da ürün kodu ara</span>
-          </button>
+          <div class="search-row">
+            <button id="searchOpen" class="search-pill">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+              <span>Ürün, renk ya da ürün kodu ara</span>
+            </button>
+            <button id="scanBtn" class="scan-btn" aria-label="Ürün barkodu okut"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 9v6M10 9v6M13 9v6M16 9v6"/></svg></button>
+          </div>
         </header>
         <div class="home-body">
           <button class="store-strip" id="storeStrip"></button>
@@ -71,6 +74,7 @@
             <input id="q" type="search" placeholder="ör. siyah 38 beden jean, 500 tl altı" autocomplete="off" enterkeyhint="search" />
             <button id="qClear" class="q-clear" aria-label="Aramayı temizle" hidden>✕</button>
           </label>
+          <button id="listScan" class="scan-btn small" aria-label="Ürün barkodu okut"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 9v6M10 9v6M13 9v6M16 9v6"/></svg></button>
         </header>
         <div class="filter-bar">
           <label class="sort-chip"><svg viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>
@@ -157,10 +161,26 @@
       <!-- PERSONEL -->
       <section id="tab-staff" class="screen" aria-label="Personel" hidden>
         <header class="page-head"><h1>Personel</h1><p>Ürün yerleri, müşteri bildirimleri, RFID, beacon ve QR araçları</p></header>
-        <div class="staff">
+        <div class="staff" id="staffLogin">
+          <section class="card login-card">
+            <h2>Personel girişi</h2>
+            <p class="hint">Mağaza personeli 4 haneli PIN ile girer. Demo PIN'leri: <b>1907</b> mağaza müdürü, <b>1111</b> satış danışmanı, <b>4444</b> depo.</p>
+            <form id="pinForm" class="pin-form" autocomplete="off">
+              <input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" aria-label="PIN" />
+              <button class="btn primary" type="submit">Giriş</button>
+            </form>
+            <p id="pinMsg" class="msg" role="status"></p>
+          </section>
+        </div>
+        <div class="staff" id="staffBody" hidden>
+          <section class="card who">
+            <div class="who-row"><span class="avatar" id="whoAv"></span><span class="who-t"><b id="whoName"></b><small id="whoRole"></small></span><button id="logout" class="btn small ghost">Çıkış</button></div>
+            <div class="sync" id="syncLine"></div>
+          </section>
           <section class="card">
             <h2>Ürünü rafa ata</h2>
-            <p class="hint">Ürünü rafa koyduğunda ürün kodunu yaz ya da okut, rafı seç. Gerçek sistemde bu adım RFID el terminali veya tavan okuyucusuyla otomatik olacak.</p>
+            <p class="hint">Ürünü rafa koyunca önce etiketteki barkodu, sonra rafın QR'ını okut; konum anında tüm telefonlarda güncellenir. İstersen kodu elle de girebilirsin.</p>
+            <button id="sScan" class="btn primary block scan-wide"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 9v6M10 9v6M13 9v6M16 9v6"/></svg><span>Barkod + raf QR ile ata</span></button>
             <label for="sSku">Ürün kodu</label>
             <input id="sSku" list="skuList" placeholder="ör. 5402816" autocomplete="off" />
             <datalist id="skuList"></datalist>
@@ -201,6 +221,8 @@
             <h2>Araçlar</h2>
             <div class="tool-links">
               <a class="tool" href="qr.html"><b>Konum QR etiketleri</b><span>Reyonlara asılacak etiketleri yazdır</span></a>
+              <a class="tool" href="labels.html"><b>Ürün etiketleri (barkod)</b><span>Her beden için EAN-13 askı etiketi yazdır</span></a>
+              <a class="tool" href="dashboard.html"><b>Mağaza paneli</b><span>Kullanım, bulunamayan ürünler, stok uyarıları, beacon sağlığı</span></a>
               <a class="tool" href="models.html"><b>3D model galerisi</b><span>Kıyafet, askılık ve manken modelleri</span></a>
             </div>
             <p id="diag" class="hint diag"></p>
@@ -244,6 +266,7 @@
           <div class="pd-section">
             <h3>Beden <span id="dSizeInfo" class="size-info"></span></h3>
             <div class="sizes" id="dSizes"></div>
+            <div id="dSizeMore" class="size-more" hidden></div>
           </div>
 
           <div class="pd-section loc-card">
@@ -325,6 +348,9 @@
   <div id="toast" class="toast" hidden role="status"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/synth.js"></script>
+  <script src="js/barcode.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/layout.js"></script>
   <script src="js/nav.js"></script>

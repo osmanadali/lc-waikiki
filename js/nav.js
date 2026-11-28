@@ -491,6 +491,26 @@
   }
   const simulating = () => !!simTimer;
 
+  // ------------------------------------------------------------------ Barometre (native uygulama)
+  // reyonbul:pressure {hPa, relAltM, reset}: ~3,5 m yükseklik farkı = bir kat. Fark ±2,5 m'yi
+  // 2 sn boyunca aşarsa kat değiştirilir ve yeni kat referans alınır.
+  let baroRef = null, baroSince = 0;
+  window.addEventListener("reyonbul:pressure", (e) => {
+    const d = e.detail || {};
+    if (typeof d.relAltM !== "number") return;
+    if (d.reset || baroRef == null) { baroRef = d.relAltM; baroSince = 0; return; }
+    if (!st.pos) { baroRef = d.relAltM; return; }
+    const diff = d.relAltM - baroRef;
+    if (Math.abs(diff) < 2.5) { baroSince = 0; return; }
+    const now = Date.now();
+    if (!baroSince) { baroSince = now; return; }
+    if (now - baroSince < 2000) return;
+    const floors = window.STORE.floors.map((f) => f.id);
+    const next = st.pos.floor + (diff > 0 ? 1 : -1);
+    baroSince = 0; baroRef = d.relAltM;
+    if (floors.includes(next)) { changeFloor(next); speak(next > 0 ? "Üst kata çıktınız." : "Zemin kata indiniz."); }
+  });
+
   window.Nav = {
     state: st,
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },

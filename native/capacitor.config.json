@@ -1,0 +1,30 @@
+{
+  "appId": "app.reyonbul.lcy2",
+  "appName": "Reyon Bul",
+  "webDir": "www",
+  "loggingBehavior": "debug",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "capacitor",
+    "hostname": "localhost",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true
+  },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "Taranıyor…",
+        "cancel": "Vazgeç",
+        "availableDevices": "Yakındaki cihazlar",
+        "noDeviceFound": "Cihaz bulunamadı"
+      }
+    }
+  },
+  "backgroundColor": "#f4f6fa"
+}

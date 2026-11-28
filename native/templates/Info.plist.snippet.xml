@@ -1,0 +1,10 @@
+<!-- Reyon Bul — ios/App/App/Info.plist içinde, en dıştaki <dict> içine yapıştırın. -->
+<key>NSBluetoothAlwaysUsageDescription</key>
+<string>Reyon Bul, mağazadaki Bluetooth işaretçilerinin sinyalini ölçerek sizi aradığınız rafa yönlendirir. Konumunuz yalnızca telefonunuzda hesaplanır, hiçbir yere gönderilmez.</string>
+<key>NSMotionUsageDescription</key>
+<string>Reyon Bul, merdiven ya da yürüyen merdivenle kat değiştirdiğinizi anlamak için basınç sensörünü ve hareket verisini kullanır. Bu veri telefonunuzdan çıkmaz.</string>
+<key>NSCameraUsageDescription</key>
+<string>Reyon Bul, konumunuzu hızlıca belirlemek için mağazadaki QR kodlarını okumak üzere kamerayı kullanır. Görüntü kaydedilmez.</string>
+<!-- Eski iOS sürümleri (iOS 12 ve altı) için; Capacitor 6 en az iOS 13 ister, yine de zararsızdır -->
+<key>NSBluetoothPeripheralUsageDescription</key>
+<string>Reyon Bul, mağazadaki Bluetooth işaretçileriyle konumunuzu bulur.</string>

@@ -1,0 +1,29 @@
+{
+  "name": "reyonbul-native",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reyon Bul (LCY2) Android + iOS kabuğu: Capacitor 6, BLE beacon tarama ve barometre köprüsü",
+  "type": "module",
+  "scripts": {
+    "copy-web": "node scripts/copy-web.mjs",
+    "sync": "node scripts/copy-web.mjs && cap sync",
+    "add:android": "cap add android",
+    "add:ios": "cap add ios",
+    "android": "node scripts/copy-web.mjs && cap sync android && cap open android",
+    "ios": "node scripts/copy-web.mjs && cap sync ios && cap open ios",
+    "run:android": "node scripts/copy-web.mjs && cap run android",
+    "run:ios": "node scripts/copy-web.mjs && cap run ios"
+  },
+  "dependencies": {
+    "@capacitor-community/bluetooth-le": "^6.1.0",
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

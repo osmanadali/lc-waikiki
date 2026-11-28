@@ -16,6 +16,10 @@
 
   let state = store("reyonbul.v1", { moves: {}, log: [] });
   const save = () => persist("reyonbul.v1", state);
+  // Müşteri bildirimleri: ilk açılışta örnek (sentetik) bildirimlerle başla
+  if (localStorage.getItem("reyonbul.reports") == null && window.SYNTH) persist("reyonbul.reports", window.SYNTH.reports.map((r, i) => ({ ...r, id: "seed-" + i })));
+  // Anonim kullanım ölçümü (sunucu varsa gönderilir, yoksa sessizce yok sayılır)
+  function track(type, data) { try { if (window.Api) window.Api.track(type, data || {}); } catch (_) {} }
   let recent = store("reyonbul.recent", []);
   let favs = new Set(store("reyonbul.favs", []));
   const saveFavs = () => persist("reyonbul.favs", [...favs]);
@@ -288,6 +292,8 @@
     // Akıllı arama: eş anlamlı, yazım hatası, "38 beden", "500 tl altı", renk…
     const sr = window.Search.run(ps, raw, (p) => zoneById[p.zone].name);
     ps = sr.items;
+    clearTimeout(renderResults.t);
+    if (raw.length > 1) renderResults.t = setTimeout(() => track("search", { q: raw.slice(0, 60), n: ps.length }), 1500);
     const s = $("sort").value;
     if (s === "asc") ps.sort((a, b) => a.price - b.price);
     else if (s === "desc") ps.sort((a, b) => b.price - a.price);
@@ -388,12 +394,29 @@
     const p = current;
     $("dSizes").innerHTML = Object.entries(p.stock).map(([s, n]) =>
       `<button class="size${n === 0 ? " zero" : n <= 2 ? " low" : ""}${selSize === s ? " on" : ""}" data-size="${esc(s)}" aria-label="${esc(s)} beden, ${n ? n + " adet" : "yok"}">${esc(s)}</button>`).join("");
-    if (selSize == null) $("dSizeInfo").textContent = "Stoğu görmek için beden seç";
+    const more = $("dSizeMore");
+    if (selSize == null) { $("dSizeInfo").textContent = "Stoğu görmek için beden seç"; more.hidden = true; }
     else {
       const n = p.stock[selSize];
-      $("dSizeInfo").textContent = n ? `${selSize}: ${n} adet · Raf ${p.shelf}` : `${selSize}: bu mağazada yok`;
+      $("dSizeInfo").textContent = n ? `${selSize}: ${n} adet · Raf ${p.shelf}` : `${selSize}: rafta yok`;
+      const code = window.SYNTH && window.SYNTH.barcodes[p.sku] && window.SYNTH.barcodes[p.sku][selSize];
+      const depot = (window.SYNTH && window.SYNTH.backroom[p.sku] && window.SYNTH.backroom[p.sku][selSize]) || 0;
+      more.hidden = false;
+      more.innerHTML = (code && window.Barcode ? window.Barcode.svg(code, { height: 40 }) : "") +
+        (n ? `<span>${depot ? `Depoda da ${depot} adet var.` : "Depoda yok."}</span>` : depot ? `<span class="depot">Depoda ${depot} adet var.</span><button class="btn small primary" data-depot="1">Personelden iste</button>` : `<span>Depoda da yok. Diğer bedenlere ya da benzerlere bak.</span>`);
     }
   }
+  $("dSizeMore").addEventListener("click", (e) => {
+    if (!e.target.closest("[data-depot]") || !current) return;
+    buzz();
+    const reps = store("reyonbul.reports", []);
+    reps.unshift({ at: Date.now(), sku: current.sku, zone: current.zone, shelf: current.shelf, done: false, id: "loc-" + Date.now(), kind: "depo", size: selSize });
+    persist("reyonbul.reports", reps.slice(0, 50));
+    if (window.Api) window.Api.pushReport({ sku: current.sku, zone: current.zone, shelf: current.shelf });
+    track("depot", { sku: current.sku, size: selSize });
+    renderReports();
+    toast(`Talebin iletildi: ${selSize} beden depodan getirilecek. ${C.splitName(current.name).title} rafının (${current.shelf}) yanında bekleyebilirsin.`, 4200);
+  });
   $("dSizes").addEventListener("click", (e) => { const b = e.target.closest("[data-size]"); if (!b) return; buzz(); selSize = selSize === b.dataset.size ? null : b.dataset.size; renderSizes(); });
   $("dColors").addEventListener("click", (e) => { const b = e.target.closest("[data-variant]"); if (b && b.dataset.variant !== current.sku) openSheet(b.dataset.variant); });
   function closeSheet(viaBack) {
@@ -572,6 +595,7 @@
       setTimeout(() => toast("Girişten başladığını varsaydım. Başka yerdeysen QR okut ya da haritada yerine dokun.", 4200), 700);
     }
     mapView.route = { ...r, label: `${zoneById[r.zone].name} · Raf ${r.shelf}` };
+    track("route", { sku: r.product && r.product.sku, shelf: r.shelf });
     mapView.selected = null;
     mapView.manualFloor = null;
     mapView.collapsed = false;
@@ -620,8 +644,10 @@
     const r = mapView.route, p = r && r.product;
     if (!p) return;
     const reps = store("reyonbul.reports", []);
-    reps.unshift({ at: Date.now(), sku: p.sku, zone: r.zone, shelf: r.shelf, done: false });
+    reps.unshift({ at: Date.now(), sku: p.sku, zone: r.zone, shelf: r.shelf, done: false, id: "loc-" + Date.now() });
     persist("reyonbul.reports", reps.slice(0, 50));
+    if (window.Api) window.Api.pushReport({ sku: p.sku, zone: r.zone, shelf: r.shelf });
+    track("notfound", { sku: p.sku, shelf: r.shelf });
     renderReports();
     toast("Personele iletildi. Benzer ürünlere bakabilirsin.", 3200);
     if ((r.queue || []).length) { nextStopOrEnd(); return; }
@@ -896,7 +922,7 @@
     else if (a === "sim") { mapView.manualFloor = null; Nav.simulate(true, "beacon"); mapView.follow = true; window.Map3D && window.Map3D.follow(true); syncFabs(); }
     else if (a === "simstop") Nav.simulate(false);
     else if (a === "floor") Nav.changeFloor(Nav.state.target.floor);
-    else if (a === "done") { buzz([20, 40, 20]); nextStopOrEnd(); }
+    else if (a === "done") { buzz([20, 40, 20]); track("found", { sku: mapView.route && mapView.route.product && mapView.route.product.sku }); nextStopOrEnd(); }
     else if (a === "notfound") reportNotFound();
     else if (a === "detail") { const p = mapView.route && mapView.route.product; endRoute(); if (p) openSheet(p.sku); }
     else if (a === "goShelf" && mapView.selected) startRoute({ zone: mapView.selected.zone, shelf: mapView.selected.shelf });
@@ -980,25 +1006,49 @@
   const loadScript = (src) => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   $("qrList").innerHTML = '<option value="">Kamera açılmazsa bulunduğun noktayı seç…</option>' +
     S.floors.map((f) => `<optgroup label="${f.name}">${L.ANCHORS.filter((a) => a.floor === f.id).map((a) => `<option value="${a.id}">${esc(a.label)}</option>`).join("")}</optgroup>`).join("");
-  $("qrList").addEventListener("change", (e) => { const a = L.anchorById[e.target.value]; if (a) gotAnchor(a); });
-  $("qrClose").addEventListener("click", () => closeQR());
-  async function openQR() {
+  $("qrList").addEventListener("change", (e) => { const a = L.anchorById[e.target.value]; if (a) handleScan(a.id); });
+
+  // ---- Barkod dizini (EAN-13 → ürün + beden)
+  const eanIndex = {};
+  if (window.SYNTH) Object.entries(window.SYNTH.barcodes).forEach(([sku, m]) => Object.entries(m).forEach(([size, code]) => { if (base[sku]) eanIndex[code] = { sku, size }; }));
+  const findEan = (text) => eanIndex[String(text).trim()] || null;
+
+  // Tarayıcı modları: "any" (konum QR + ürün barkodu), "product" (müşteri barkodu), "assign" (personel: ürün → raf)
+  let scanMode = "any", assignSku = null, assignSize = null;
+  const SCAN_MSG = {
+    any: "Raf QR'ını ya da ürün etiketindeki barkodu çerçeveye getir",
+    product: "Ürün etiketindeki barkodu çerçeveye getir (yatay tut)",
+    assign: "1/2 · Ürün etiketindeki barkodu okut"
+  };
+  async function openQR(mode) {
+    scanMode = typeof mode === "string" ? mode : "any";
+    assignSku = null; assignSize = null;
     $("qr").hidden = false;
+    $("qr").classList.toggle("wide", scanMode !== "any");
     pushLayer("qr", () => closeQR(true));
-    $("qrMsg").textContent = "Reyon tabelasındaki QR kodu çerçeveye getir";
+    $("qrMsg").textContent = SCAN_MSG[scanMode];
+    $("qrList").hidden = scanMode === "product";
     $("qrList").value = "";
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("qrMsg").textContent = "Kamera kullanılamıyor. Aşağıdan noktayı seç."; return; }
+    seenCode = ""; seenN = 0;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $("qrMsg").textContent = "Kamera kullanılamıyor. Ürün kodunu aramadan yazabilir ya da noktayı listeden seçebilirsin."; return; }
     try {
-      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false });
+      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       if ($("qr").hidden) { qrStream.getTracks().forEach((t) => t.stop()); qrStream = null; return; }
       const v = $("qrVideo");
       v.srcObject = qrStream;
       await v.play();
-      if ("BarcodeDetector" in window) { try { detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (_) { detector = null; } }
-      if (!detector && !window.jsQR) await loadScript("vendor/jsQR.js");
+      try { const t = qrStream.getVideoTracks()[0], c = t.getCapabilities ? t.getCapabilities() : {}; if (c.focusMode && c.focusMode.includes("continuous")) await t.applyConstraints({ advanced: [{ focusMode: "continuous" }] }); } catch (_) {}
+      if ("BarcodeDetector" in window && !detector) {
+        try {
+          const sup = BarcodeDetector.getSupportedFormats ? await BarcodeDetector.getSupportedFormats() : ["qr_code"];
+          detector = new BarcodeDetector({ formats: ["qr_code", "ean_13"].filter((f) => sup.includes(f)) });
+          detector.ean = sup.includes("ean_13");
+        } catch (_) { detector = null; }
+      }
+      if (!window.jsQR) await loadScript("vendor/jsQR.js").catch(() => {});
       scanLoop();
     } catch (_) {
-      $("qrMsg").textContent = "Kamera izni yok. Aşağıdan bulunduğun noktayı seç.";
+      $("qrMsg").textContent = "Kamera izni yok. " + (scanMode === "product" ? "Ürün kodunu aramaya yazabilirsin." : "Aşağıdan bulunduğun noktayı seç.");
     }
   }
   function closeQR(viaBack) {
@@ -1010,22 +1060,85 @@
     popLayer("qr", viaBack);
   }
   const qc = document.createElement("canvas"), qx = qc.getContext("2d", { willReadFrequently: true });
-  let lastScan = 0;
+  let lastScan = 0, busy = false, seenCode = "", seenN = 0;
+  // Aynı kod art arda iki karede okunmadan kabul edilmez (yanlış okumaya karşı)
+  function confirmCode(text) {
+    if (text === seenCode) seenN++; else { seenCode = text; seenN = 1; }
+    return seenN >= 2 || !/^\d{13}$/.test(text);
+  }
   function scanLoop(now = 0) {
     qrRaf = requestAnimationFrame(scanLoop);
-    if (now - lastScan < 140) return;
+    if (busy || now - lastScan < 120) return;
     lastScan = now;
     const v = $("qrVideo");
     if (!v.videoWidth) return;
-    const handle = (text) => { const a = L.parseAnchor(text); if (a) gotAnchor(a); else $("qrMsg").textContent = "Bu QR bir mağaza noktası değil"; };
-    if (detector) detector.detect(v).then((r) => { if (r && r[0]) handle(r[0].rawValue); }).catch(() => {});
-    else if (window.jsQR) {
+    const take = (text) => { if (text && confirmCode(text)) handleScan(text); };
+    if (detector) {
+      busy = true;
+      detector.detect(v).then((r) => { busy = false; if (r && r[0]) take(r[0].rawValue); else if (!detector.ean) softDecode(v, take); }).catch(() => { busy = false; });
+      return;
+    }
+    softDecode(v, take);
+  }
+  let flip = 0;
+  function softDecode(v, take) {
+    flip++;
+    // Barkod: görüntünün orta bandı yüksek çözünürlükte; QR: küçültülmüş tam kare (dönüşümlü)
+    if (scanMode !== "any" || flip % 2) {
+      const sw = v.videoWidth * 0.9, sh = v.videoHeight * 0.45, sx = (v.videoWidth - sw) / 2, sy = (v.videoHeight - sh) / 2;
+      const w = Math.min(1100, Math.round(sw)), h = Math.round(sh * w / sw);
+      qc.width = w; qc.height = h;
+      qx.drawImage(v, sx, sy, sw, sh, 0, 0, w, h);
+      const code = window.Barcode && window.Barcode.decode(qx.getImageData(0, 0, w, h));
+      if (code) { take(code); return; }
+      if (scanMode === "product") return;
+    }
+    if (window.jsQR) {
       const w = 400, h = Math.round(v.videoHeight * w / v.videoWidth);
       qc.width = w; qc.height = h;
       qx.drawImage(v, 0, 0, w, h);
       const r = window.jsQR(qx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
-      if (r) handle(r.data);
+      if (r) take(r.data);
     }
+  }
+  function handleScan(text) {
+    const hit = findEan(text);
+    const a = hit ? null : L.parseAnchor(text);
+    if (scanMode === "assign") {
+      if (!assignSku) {
+        if (!hit) { $("qrMsg").textContent = a ? "Önce ürün barkodunu okut, sonra rafın QR'ını." : "Bu barkod sistemde yok."; return; }
+        assignSku = hit.sku; assignSize = hit.size;
+        buzz([15, 30, 15]);
+        seenCode = ""; seenN = 0;
+        $("qr").classList.remove("wide");
+        $("qrMsg").innerHTML = `<b>${esc(C.splitName(base[hit.sku].name).title)}</b> · ${esc(hit.size)}<br>2/2 · Şimdi ürünü koyduğun rafın QR'ını okut`;
+        $("qrList").hidden = false;
+        return;
+      }
+      if (!a || !a.zone) { $("qrMsg").textContent = hit ? "Bu bir ürün barkodu; rafın QR'ını okut." : "Bu bir raf QR'ı değil."; return; }
+      const sku = assignSku;
+      closeQR();
+      move(sku, a.zone, a.id, `${staffLabel()} · barkod + raf QR`);
+      $("sSku").value = sku; $("sZone").value = a.zone; fillShelves(); $("sShelf").value = a.id;
+      $("sMsg").className = "msg ok";
+      $("sMsg").textContent = `Kaydedildi: ${base[sku].name} (${assignSize}) → ${floorName(a.floor)} · ${a.label}`;
+      toast(`Rafa atandı: ${a.label}`);
+      buzz([20, 40, 20]);
+      track("assign", { sku, shelf: a.id });
+      return;
+    }
+    if (hit) { closeQR(); scannedProduct(hit); return; }
+    if (a && scanMode !== "product") { gotAnchor(a); return; }
+    $("qrMsg").textContent = /^\d{8,14}$/.test(text) ? "Bu barkod bu mağazanın ürünlerinde yok." : "Bu kod bir mağaza noktası ya da ürün değil.";
+  }
+  function scannedProduct(hit) {
+    buzz([15, 30, 15]);
+    track("scan", { sku: hit.sku, size: hit.size });
+    openSheet(hit.sku);
+    selSize = hit.size;
+    renderSizes();
+    const n = product(hit.sku).stock[hit.size] || 0;
+    toast(`${hit.size} beden · ${n ? `bu mağazada ${n} adet` : "bu mağazada kalmadı, diğer bedenlere bak"}`, 3200);
   }
   function gotAnchor(a) {
     closeQR();
@@ -1091,6 +1204,7 @@
     state.log.unshift({ at: Date.now(), sku, from: `${before.zone}/${before.shelf}`, to: `${zone}/${shelf}`, src });
     state.log = state.log.slice(0, 30);
     save();
+    if (window.Api) window.Api.pushMove({ sku, zone, shelf, src }).then((r) => { if (r && r.ok === false) toast(r.status === 401 ? "Sunucu PIN'i kabul etmedi; değişiklik yalnızca bu telefonda." : "Sunucu değişikliği reddetti: " + (r.error || r.status)); });
     renderLog();
     refreshLists();
   }
@@ -1098,7 +1212,7 @@
     const sku = $("sSku").value.trim().toUpperCase();
     const msg = $("sMsg");
     if (!base[sku]) { msg.className = "msg err"; msg.textContent = "Bu SKU bulunamadı. Listeden seç ya da kodu kontrol et."; return; }
-    move(sku, $("sZone").value, $("sShelf").value, "Personel (manuel)");
+    move(sku, $("sZone").value, $("sShelf").value, `${staffLabel()} · elle`);
     const z = zoneById[$("sZone").value];
     msg.className = "msg ok";
     msg.textContent = `Kaydedildi: ${base[sku].name} → ${floorName(z.floor)} · ${z.name} · Raf ${$("sShelf").value}`;
@@ -1116,12 +1230,13 @@
     const open = reps.filter((r) => !r.done).length;
     $("repCount").hidden = !open; $("repCount").textContent = open;
     $("reports").innerHTML = reps.map((r, i) => `<li class="rep${r.done ? " done" : ""}"><span><time>${new Date(r.at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</time>
-      <b>${esc(base[r.sku].name)}</b><br><span class="hint">${esc(zoneById[r.zone].name)} · Raf ${esc(r.shelf)} · müşteri bulamadı</span></span>
+      <b>${esc(base[r.sku].name)}</b><br><span class="hint">${esc(zoneById[r.zone].name)} · Raf ${esc(r.shelf)} · ${r.kind === "depo" ? `depodan ${esc(r.size || "")} beden istendi` : "müşteri bulamadı"}${r.done && r.doneBy ? ` · ${esc(r.doneBy)}` : ""}</span></span>
       ${r.done ? '<span class="hint">Çözüldü</span>' : `<button class="btn small" data-rep="${i}">Kontrol ettim</button>`}</li>`).join("") || '<li class="hint">Bildirim yok.</li>';
   }
   $("reports").addEventListener("click", (e) => {
     const b = e.target.closest("[data-rep]"); if (!b) return;
-    const reps = store("reyonbul.reports", []); if (reps[+b.dataset.rep]) reps[+b.dataset.rep].done = true;
+    const reps = store("reyonbul.reports", []), r = reps[+b.dataset.rep];
+    if (r) { r.done = true; r.doneBy = staff && staff.id; if (window.Api && r.id && !/^(seed|loc)-/.test(r.id)) window.Api.resolveReport(r.id); }
     persist("reyonbul.reports", reps); renderReports();
   });
   if (window.Beacons) {
@@ -1146,6 +1261,63 @@
   function renderLog() {
     $("log").innerHTML = state.log.map((l) => `<li><time>${new Date(l.at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}</time>
       <b>${esc(base[l.sku].name)}</b>: ${esc(label(l.from))} → ${esc(label(l.to))}<br><span class="hint">${esc(l.src)}</span></li>`).join("") || '<li class="hint">Henüz hareket yok.</li>';
+  }
+
+  // ================================================================ PERSONEL GİRİŞİ
+  let staff = null;
+  try { const id = sessionStorage.getItem("reyonbul.staff"); staff = window.SYNTH && window.SYNTH.staff.find((x) => x.id === id) || null; } catch (_) {}
+  function staffLabel() { return staff ? `${staff.name} (${staff.role})` : "Personel"; }
+  function renderStaffGate() {
+    $("staffLogin").hidden = !!staff;
+    $("staffBody").hidden = !staff;
+    if (!staff) return;
+    $("whoAv").textContent = staff.name.split(" ").map((w) => w[0]).join("").slice(0, 2);
+    $("whoName").textContent = staff.name;
+    $("whoRole").textContent = `${staff.role} · ${staff.zones === "*" ? "tüm reyonlar" : staff.zones.map((z) => zoneById[z] ? zoneById[z].name : z).join(", ")}`;
+    renderSync();
+  }
+  $("pinForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const pin = $("pin").value.trim();
+    const who = window.SYNTH && window.SYNTH.staff.find((x) => x.pin === pin);
+    if (!who) { $("pinMsg").className = "msg err"; $("pinMsg").textContent = "PIN hatalı."; buzz([40, 30, 40]); return; }
+    staff = who;
+    try { sessionStorage.setItem("reyonbul.staff", who.id); } catch (_) {}
+    if (window.Api) window.Api.setStaffPin(pin);
+    $("pin").value = ""; $("pinMsg").textContent = "";
+    track("staff_login", { role: who.role });
+    renderStaffGate();
+    toast(`Hoş geldin ${who.name.split(" ")[0]}`);
+  });
+  $("logout").addEventListener("click", () => {
+    staff = null;
+    try { sessionStorage.removeItem("reyonbul.staff"); } catch (_) {}
+    if (window.Api) window.Api.setStaffPin(null);
+    renderStaffGate();
+  });
+  $("sScan").addEventListener("click", () => openQR("assign"));
+  $("scanBtn").addEventListener("click", () => openQR("product"));
+  $("listScan").addEventListener("click", () => openQR("product"));
+  renderStaffGate();
+
+  // ================================================================ SUNUCU SENKRONU
+  function renderSync() {
+    const m = window.Api ? window.Api.mode() : "local";
+    const el = $("syncLine");
+    el.className = "sync" + (m === "online" ? " on" : m === "reconnecting" ? " re" : "");
+    el.innerHTML = `<i></i>${m === "online" ? "Sunucuya bağlı · değişiklikler tüm telefonlarda anında görünür" : m === "reconnecting" ? "Sunucuya yeniden bağlanıyor…" : "Yerel mod · sunucu yok, değişiklikler yalnızca bu telefonda"}`;
+  }
+  if (window.Api) {
+    window.Api.onMode(() => renderSync());
+    window.Api.onChange((st) => {
+      state.moves = st.moves || {};
+      state.log = (st.log || []).slice().sort((x, y) => y.at - x.at).slice(0, 30);
+      save();
+      persist("reyonbul.reports", (st.reports || []).map((r) => ({ ...r, doneBy: r.doneBy })));
+      renderLog(); renderReports(); refreshLists();
+      if (currentTab === "map") refreshMap();
+    });
+    window.Api.init().then(renderSync).catch(() => {});
   }
 
   // ================================================================ Klavye

@@ -1,0 +1,11 @@
+Kotlin kaynakları (BarometerPlugin.kt) için Android projesine Kotlin eklentisi gerekir.
+
+android/build.gradle  → buildscript { dependencies { … } } içine:
+    classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.10'
+
+android/app/build.gradle → en üstteki `apply plugin: 'com.android.application'` satırının altına:
+    apply plugin: 'kotlin-android'
+
+(Sürüm, @capacitor-community/bluetooth-le'nin kullandığı Kotlin sürümüyle uyumlu olmalı;
+ node_modules/@capacitor-community/bluetooth-le/android/build.gradle içindeki kotlin_version'a bakın.)
+Kotlin istemezseniz BarometerPlugin.kt'yi birebir Java'ya çevirmek de yeterlidir.

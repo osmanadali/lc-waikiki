@@ -4,7 +4,23 @@ Müşteri telefonundan bir ürünü arar; ürünün **hangi katta, hangi reyonda
 
 Pilot mağaza: **LCY2 Mersin**. Mersin bölgesinde iletişimi en kolay kurulan mağazaya göre değişebilir.
 
-> Bu depo şu an bir **arayüz prototipi**. Kat planı, reyonlar ve ürünler `js/data.js` içinde **örnek veri**. Gerçek mağaza planı alınınca güncellenecek.
+> **Gerçek olan:** ürünler, fiyatlar ve fotoğraflar (lcw.com'dan). **Sentetik olan:** kat planı, raf yerleri, stoklar, EAN-13 barkodlar, depo stoğu, personel, beacon kaydı ve 30 günlük kullanım istatistikleri (`tools/synth.py` → `js/synth.js`). Gerçek veri geldiğinde aynı biçimde değiştirilir; uygulama kodu değişmez.
+
+## Hazır olanlar (uçtan uca)
+
+| Parça | Nerede | Durum |
+|---|---|---|
+| Müşteri uygulaması (PWA) | `index.html` | Arama, ürün sayfası, 3D harita, rota, favori turu, "Bulamadım" |
+| Barkod okutma (EAN-13) | `js/barcode.js` | Kütüphanesiz okuyucu (iPhone dahil); Android'de yerleşik okuyucu. Müşteri: ürünün beden/renk/stoğu. Personel: barkod → raf QR ile atama |
+| Askı etiketleri | `labels.html` | Her ürün × beden için barkodlu etiket, A4'e yazdırma |
+| Konum QR etiketleri | `qr.html` | Giriş, merdiven, kasa ve her raf |
+| Personel girişi | Personel sekmesi | PIN ile (demo: 1907 müdür, 1111 satış, 4444 depo) |
+| Sunucu + canlı senkron | `server/` | Sıfır bağımlılık Node; REST + SSE; personel değişikliği tüm telefonlarda anında. Bkz. `server/README.md` |
+| Mağaza paneli | `dashboard.html` | KPI'lar, 30 gün eğilim, saatlik profil, aramalar, reyon yoğunluğu, stok uyarıları, bildirimler, beacon sağlığı |
+| Beacon konumu | `js/beacons.js` | Trilaterasyon + adım sayar füzyonu, doğruluk testi |
+| Telefon uygulaması | `native/` | Capacitor 6 (Android + iOS), BLE tarama ve barometre köprüsü. Bkz. `docs/native-uygulama.md` |
+
+Sunucuyla çalıştırma: `node server/server.js` → `http://localhost:8787`. Sunucusuz açılırsa uygulama yerel modda çalışır (veriler yalnızca o telefonda).
 
 ## Çalıştırma
 
@@ -100,10 +116,16 @@ Kıyafetteki beyaz, mıknatıslı alarm etiketi (**EAS hard tag**) kasada sökü
 - `js/map3d.js`: 3D mağaza sahnesi (katlar, raflar, merdiven, rota, kamera)
 - `vendor/`: three.js r147, OrbitControls, BufferGeometryUtils, jsQR (QR okuma) ve qrcode-generator (QR üretme) (MIT lisansı, yerel kopya: mağaza wifi'si zayıfsa da çalışır)
 - `js/app.js`: arama, 2D kat planı ve rota, 3D/2D geçişi, personel atama, RFID simülasyonu
+- `js/synth.js`, `tools/synth.py`: sentetik operasyon verisi (barkod, depo stoğu, personel, istatistik)
+- `js/barcode.js`: EAN-13 üretme (SVG) ve kameradan okuma
+- `js/api.js`, `server/`: sunucu istemcisi (çevrimdışı yedekli) ve Node sunucusu
+- `dashboard.html`, `js/dashboard.js`, `css/dashboard.css`: mağaza müdürü paneli
+- `labels.html`: barkodlu askı etiketleri
+- `native/`, `docs/native-uygulama.md`: Android/iOS uygulaması (Capacitor)
 
 ## Sonraki adımlar
 
 1. LCY2'den (veya seçilen mağazadan) gerçek kat planı ve reyon/raf isimleri.
 2. Ürün etiketlerinde RFID var mı, EAS etiketinin tipi ne (AM/RF)? Mağaza ile netleştir.
 3. Ürün/stok verisinin nereden alınacağı (mağaza sistemi dışa aktarımı / API).
-4. Küçük bir backend (konum servisi) ve personel girişleri için yetkilendirme.
+4. Sunucuyu bir https adresine kurmak (`server/README.md`), uygulamayı mağaza kimlikleriyle (gerçek PIN/SSO) bağlamak.
