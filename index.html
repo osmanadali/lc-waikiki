@@ -10,6 +10,9 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -43,6 +46,7 @@
           </div>
           <div class="list-head"><h2 class="section-title" id="listTitle">Tüm ürünler</h2><span id="count" class="count"></span></div>
           <div id="results" class="grid"></div>
+          <p class="footnote">Prototip · Ürün adları, fiyatlar ve renkler lcw.com'dan (28.11.2026). Raf yerleri, stok adetleri ve "örnek kampanya" indirimleri temsilidir. LC Waikiki'nin resmi uygulaması değildir.</p>
         </div>
       </section>
 
@@ -153,30 +157,33 @@
     <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="sheetPanel">
       <div class="sheet-grab" id="sheetGrab"><i></i></div>
       <div class="p-head" id="sheetHead">
-        <div id="dThumb" class="thumb big"></div>
         <div class="p-head-text">
+          <span id="dBrand" class="eyebrow"></span>
           <h2 id="dTitle"></h2>
-          <p id="dMeta" class="p-meta"></p>
-          <div class="p-price-row" id="dPrice"></div>
-          <div class="stock-line" id="dStock"></div>
         </div>
         <button id="dClose" class="icon-btn" aria-label="Kapat">✕</button>
       </div>
       <div class="sheet-scroll">
+        <div id="dThumb" class="hero"></div>
+        <div class="p-buy">
+          <div class="p-price-row" id="dPrice"></div>
+          <p id="dMeta" class="p-meta"></p>
+        </div>
+        <div class="stock-line" id="dStock"></div>
         <div id="dNotice" class="notice" hidden></div>
-        <div class="where" id="dWhere"></div>
         <div class="btn-col">
           <button id="dGo" class="btn primary block go">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 19-7-4-7 4z"/></svg> Beni rafa götür
           </button>
-          <button id="dMap" class="btn block">Haritada gör</button>
+          <button id="dMap" class="btn" aria-label="Haritada gör"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></svg> Harita</button>
         </div>
+        <div class="where" id="dWhere"></div>
+        <h3>Beden ve stok</h3>
+        <div class="sizes" id="dSizes"></div>
         <div class="mini">
           <div class="mini-head"><h3>Kat planı</h3><div class="mini-floors" id="dFloors"></div></div>
           <svg id="map" class="mini-map" viewBox="0 0 560 360" role="img"></svg>
         </div>
-        <h3>Beden ve stok</h3>
-        <div class="sizes" id="dSizes"></div>
         <p class="seen" id="dSeen"></p>
       </div>
     </section>

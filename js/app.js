@@ -50,7 +50,8 @@
     ? `<span class="price sale"><b>${tl(p.price)}</b><s>${tl(p.old)}</s></span>`
     : `<span class="price"><b>${tl(p.price)}</b></span>`;
   const floorShort = (id) => (id === 0 ? "Zemin" : floorName(id));
-  const thumb = (p, cls = "") => `<div class="thumb ${cls}">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}</div>`;
+  const tint = (p) => `--tint:${C.hex(C.colorOf(p.color))}`;
+  const thumb = (p, cls = "") => `<div class="thumb ${cls}" style="${tint(p)}">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}</div>`;
   const swatch = (p) => `<i class="swatch" style="background:${C.hex(C.colorOf(p.color))}"></i>`;
   const buzz = (ms = 10) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
   function spotOf(p) {
@@ -141,8 +142,8 @@
   function itemHTML(p) {
     const z = zoneById[p.zone], d = pct(p), t = total(p);
     return `<button class="pcard${t ? "" : " out"}" data-sku="${p.sku}" aria-label="${esc(p.name)}, ${tl(p.price)}${d ? `, yüzde ${d} indirim` : ""}, ${t ? "stokta" : "tükendi"}, ${esc(floorName(z.floor))} ${esc(z.name)} raf ${esc(p.shelf)}">
-      <div class="img">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}${d ? `<span class="tagl">%${d}</span>` : ""}<span class="tagr">${badge(p)}</span></div>
-      <div class="body"><h3>${esc(p.name)}</h3>${priceHTML(p)}
+      <div class="img" style="${tint(p)}">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}${d ? `<span class="tagl">−%${d}</span>` : ""}<span class="tagr">${badge(p)}</span></div>
+      <div class="body"><span class="eyebrow">${esc(C.splitName(p.name).brand || p.cat)}</span><h3>${esc(C.splitName(p.name).title)}</h3>${priceHTML(p)}
         <span class="loc"><i class="dot" style="background:${z.color}"></i><span>${floorShort(z.floor)} · ${esc(z.name)} · ${esc(p.shelf)}</span></span></div>
     </button>`;
   }
@@ -162,7 +163,7 @@
     if (showRecent) {
       $("recent").innerHTML = recent.filter((s) => base[s]).map((s) => {
         const p = product(s);
-        return `<button class="recent-item" data-sku="${s}">${thumb(p)}<b>${esc(p.name)}</b><small>${esc(zoneById[p.zone].name)} · ${p.shelf}</small></button>`;
+        return `<button class="recent-item" data-sku="${s}">${thumb(p)}<b>${esc(C.splitName(p.name).title)}</b><small>${esc(zoneById[p.zone].name)} · ${p.shelf}</small></button>`;
       }).join("");
     }
     $("listTitle").textContent = raw ? "Sonuçlar" : onlySale ? "İndirimdekiler" : cat === "Tümü" ? "Tüm ürünler" : cat;
@@ -190,9 +191,12 @@
     recent = [sku, ...recent.filter((s) => s !== sku)].slice(0, 8);
     persist("reyonbul.recent", recent);
     $("dThumb").innerHTML = C.garmentSVG(C.typeOf(p.name, p.cat), p.color);
-    $("dTitle").textContent = p.name;
+    $("dThumb").setAttribute("style", tint(p));
+    const nm = C.splitName(p.name);
+    $("dBrand").textContent = nm.brand || p.cat;
+    $("dTitle").textContent = nm.title;
     $("dMeta").innerHTML = `${swatch(p)}${esc(p.color)} · ${p.sku}`;
-    $("dPrice").innerHTML = priceHTML(p) + (pct(p) ? `<span class="off">%${pct(p)} indirim</span>` : "");
+    $("dPrice").innerHTML = priceHTML(p) + (pct(p) ? `<span class="off">−%${pct(p)}${p.promo ? " · örnek kampanya" : ""}</span>` : "");
     const t = total(p), avail = Object.entries(p.stock).filter(([, n]) => n > 0).map(([sz]) => sz);
     $("dStock").innerHTML = `${badge(p)}<span>${t ? `${t} adet · ${avail.length} bedende var: ${esc(avail.join(", "))}` : "Şu an hiçbir bedende yok"}</span>`;
     $("dNotice").hidden = t > 0;
@@ -246,6 +250,7 @@
       if (done) timer = setTimeout(done, anim ? 290 : 0);
     }
     panel.addEventListener("pointerdown", (e) => {
+      moved = false;                                     // önceki sürükleme bir sonraki dokunuşu yutmasın
       if (e.button > 0 || (o.canDrag && !o.canDrag(e, y))) return;
       y0 = e.clientY; startY = y; lastY = e.clientY; lastT = performance.now(); vel = 0; active = false; moved = false;
     });
@@ -287,7 +292,7 @@
   }
   // Ürün penceresi: yarım ekran açılır, yukarı çekince tam ekran olur, aşağı atınca kapanır
   const productSheet = BottomSheet($("sheetPanel"), {
-    snaps: () => ({ full: 0, half: Math.round($("sheetPanel").getBoundingClientRect().height * 0.42) }),
+    snaps: () => ({ full: 0, half: Math.round($("sheetPanel").getBoundingClientRect().height * 0.34) }),
     canDrag: (e, y) => !(y <= 1 && e.target.closest(".sheet-scroll")),
     onMove: (v, h) => {
       document.querySelector(".sheet-scroll").classList.toggle("locked", v > 1);
@@ -411,7 +416,7 @@
   $("mSearch").addEventListener("click", () => { setTab("search"); setTimeout(() => $("q").focus(), 50); });
 
   async function enterMap() {
-    if (!store("reyonbul.gestures", false)) {
+    if (!mapView.route && !store("reyonbul.gestures", false)) {     // rota sırasında bildirimlerle çakışmasın
       $("gestureHint").hidden = false;
       persist("reyonbul.gestures", true);
       const hide = () => { $("gestureHint").hidden = true; $("mapStage").removeEventListener("pointerdown", hide); };
@@ -566,7 +571,8 @@
     if (route) {
       const p = route.product;
       $("mRouteThumb").innerHTML = p ? C.garmentSVG(C.typeOf(p.name, p.cat), p.color) : "";
-      $("mRouteName").textContent = p ? p.name : route.label;
+      $("mRouteThumb").setAttribute("style", p ? tint(p) : "");
+      $("mRouteName").textContent = p ? C.splitName(p.name).title : route.label;
       $("mRouteSub").textContent = `${floorName(zoneById[route.zone].floor)} · ${route.label}`;
     }
     if (window.Map3D && window.Map3D.active()) {
@@ -598,7 +604,7 @@
       icon = null; iconCls = "thumbish";
       title = `${z.name} · Raf ${mapView.selected.shelf}`;
       meta = `${floorName(z.floor)} · ${items.length ? items.length + " ürün" : "kayıtlı ürün yok"}`;
-      shelfHTML = items.length ? items.map((p) => `<button class="mini-item" data-sku="${p.sku}">${thumb(p)}<span><b>${esc(p.name)}</b>${priceHTML(p)}</span>${badge(p)}</button>`).join("") : '<div class="none">Bu rafta kayıtlı ürün yok. Personel ekranından ürün atanabilir.</div>';
+      shelfHTML = items.length ? items.map((p) => `<button class="mini-item" data-sku="${p.sku}">${thumb(p)}<span><b>${esc(C.splitName(p.name).title)}</b>${priceHTML(p)}</span>${badge(p)}</button>`).join("") : '<div class="none">Bu rafta kayıtlı ürün yok. Personel ekranından ürün atanabilir.</div>';
       actions = btn("goShelf", "Buraya git", true);
       closable = true;
     } else {

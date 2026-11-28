@@ -7,7 +7,8 @@
     "Beyaz": 0xf2f2ee, "Siyah": 0x22242a, "Gri": 0x8d939c, "Antrasit": 0x3f444c,
     "Lacivert": 0x1f2d55, "Mavi": 0x4f86c6, "Açık Mavi": 0x9cc3e4, "Koyu Mavi": 0x2c4a77,
     "Bej": 0xd9c7a7, "Camel": 0xb98a55, "Kahve": 0x6b4a33, "Haki": 0x7c7a52,
-    "Pembe": 0xf2a7bf, "Sarı": 0xf3d36b, "Mint": 0xa8dcc8, "Kırmızı": 0xc8423d, "Yeşil": 0x4f8a5b
+    "Pembe": 0xf2a7bf, "Sarı": 0xf3d36b, "Mint": 0xa8dcc8, "Kırmızı": 0xc8423d, "Yeşil": 0x4f8a5b,
+    "Bordo": 0x7a2433, "Ekru": 0xefe8d8, "Mürdüm": 0x5e2b4f, "İndigo": 0x2e3f6e, "Karışık": 0xc9b8a6
   };
   const PALETTES = {
     "Z-KAD": [0xf2f2ee, 0xd9c7a7, 0xe9b9c2, 0x1f2d55, 0xb98a55, 0x9cc3e4, 0x22242a, 0xc8423d],
@@ -24,24 +25,30 @@
   const colorOf = (name) => COLORS[name] ?? 0x8d939c;
   const hex = (n) => "#" + n.toString(16).padStart(6, "0");
 
-  // Ürün adından kıyafet tipi (Türkçe anahtar kelimeler)
+  // Ürün adından kıyafet tipi (LCW ürün adlarındaki Türkçe anahtar kelimeler)
   function typeOf(name = "", cat = "") {
     const n = name.toLocaleLowerCase("tr");
-    if (/zıbın|tulum/.test(n)) return "onesie";
-    if (/sneaker|\bbot\b|ayakkabı|babet/.test(n)) return /\bbot\b/.test(n) ? "boot" : "shoe";
-    if (/çanta/.test(n)) return "bag";
-    if (/bere|kemer|nevresim|havlu/.test(n)) return "fold";
+    const kid = cat === "Çocuk" || cat === "Bebek";
+    if (/uyku tulumu|tulum|zıbın/.test(n)) return "onesie";
+    if (/topuklu|babet|sneaker|\bbot\b|ayakkabı/.test(n)) return /\bbot\b/.test(n) ? "boot" : "shoe";
+    if (/çanta|valiz/.test(n)) return "bag";
+    if (/havlu|nevresim|\bbere\b|\bkemer\b/.test(n)) return "fold";
     if (/elbise/.test(n)) return "dress";
-    if (/kaban|mont/.test(n)) return cat === "Çocuk" ? "kidsCoat" : "coat";
-    if (/jean|pantolon/.test(n)) return "pants";
-    if (/eşofman altı/.test(n)) return "pants";
-    if (/eşofman/.test(n)) return "kidsSet";
-    if (/pijama/.test(n)) return "sweater";
-    if (/atlet/.test(n)) return "tee";
-    if (/gömlek/.test(n)) return "shirt";
-    if (/kazak|sweatshirt|hırka/.test(n)) return "sweater";
-    if (/tişört|polo|tshirt/.test(n)) return cat === "Çocuk" ? "kidsTee" : "tee";
-    return "tee";
+    if (/kaban|mont|ceket/.test(n)) return kid ? "kidsCoat" : "coat";
+    if (/jean|pantolon|tayt|jogger|eşofman altı/.test(n)) return "pants";
+    if (/eşofman|takım/.test(n)) return kid ? "kidsSet" : "sweater";
+    if (/gömlek|tunik/.test(n)) return "shirt";
+    if (/kazak|sweatshirt|hırka|pijama|triko/.test(n)) return kid ? "kidsSet" : "sweater";
+    if (/tişört|body|polo|atlet/.test(n)) return kid ? "kidsTee" : "tee";
+    return kid ? "kidsTee" : "tee";
+  }
+
+  // "LCW VISION Kruvaze Yaka Kaban" → { brand: "LCW VISION", title: "Kruvaze Yaka Kaban" }
+  function splitName(name = "") {
+    const t = name.split(" ");
+    let i = 0;
+    while (i < t.length - 1 && /^[A-ZÇĞİÖŞÜ]{2,}$/.test(t[i])) i++;
+    return i ? { brand: t.slice(0, i).join(" "), title: t.slice(i).join(" ") } : { brand: "", title: name };
   }
 
   // Yarım siluetler (sağ yarı, metre; üst orta = 0,0, aşağı negatif)
@@ -86,5 +93,5 @@
     return `<svg viewBox="-4 -4 72 60" aria-hidden="true">${[0, 1, 2].map((i) => `<rect x="${6 + i * 2}" y="${36 - i * 15}" width="${52 - i * 4}" height="13" rx="3" fill="${c}" stroke="${stroke}" stroke-width="2"/>`).join("")}</svg>`;
   }
 
-  window.Catalog = { COLORS, PALETTES, colorOf, hex, typeOf, SIL, HANG, garmentSVG };
+  window.Catalog = { COLORS, PALETTES, colorOf, hex, typeOf, splitName, SIL, HANG, garmentSVG };
 })();

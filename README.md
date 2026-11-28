@@ -19,6 +19,10 @@ Mağazada müşteriye açmak için: her reyona / girişe **QR kod** asılır, QR
 
 ## Uygulama düzeni (mobil)
 
+- **Ürünler:** 95 ürün; ad, fiyat ve renkler **lcw.com** kategori sayfalarından (28.11.2026): Kadın (jean, elbise, mont/kaban, kazak, gömlek, body, pantolon), Erkek (jean, gömlek, mont, sweatshirt, tişört, pantolon), Çocuk, Bebek, Ayakkabı, Çanta, Pijama, Spor (KOOR SPORT), Ev (LCW HOME). Raf yerleri, stok adetleri ve "örnek kampanya" indirimleri temsilidir. Uygulama LC Waikiki'nin resmi uygulaması değildir.
+- **Tasarım:** "vitrin" dili: mürekkep siyahı + kırık beyaz, kobalt vurgu, mercan indirim; başlıklar Bricolage Grotesque, metin Inter. Ürün görselleri ürünün kendi rengiyle tonlanmış zeminde; alt marka (LCW VISION, XSIDE, KOOR SPORT…) üst satırda. Alt gezinme yüzen koyu hap.
+- **Yol haritası:** en üst düzeye taşımak için gerekenler ve pilot planı: [`docs/yol-haritasi.md`](docs/yol-haritasi.md).
+
 - **Mağaza (örnek):** 56 × 36 m, 2 kat, 10 satış reyonu (Kadın, Aksesuar & Çanta, Ayakkabı, İç Giyim, Fırsat Reyonu, Erkek, Çocuk, Bebek, Spor, Ev & Yaşam), 41 ürün.
 - **Stok ve indirim:** her üründe stok rozeti (Stokta / Son N / Tükendi), toplam adet ve hangi bedenlerin olduğu; indirimli ürünlerde eski fiyat üstü çizili + yüzde rozeti. "% İndirimli" ve "Stokta olan" filtreleri. 3D haritada indirimli rafların üstünde kırmızı "%NN İNDİRİM" tabelası. Tükenmiş üründe uyarı.
 - **Otomatik konum:** "Beni rafa götür"e basınca adım/pusula sensörleri kendiliğinden başlar; konum bilinmiyorsa girişten başlanır (±5 m, QR veya haritaya dokunarak kesinleşir) ve yol tarifi hemen başlar. Mavi nokta her adımda ilerler; **yön modunda** harita kullanıcının yürüdüğü yöne döner (konum düğmesine ikinci dokunuş).
