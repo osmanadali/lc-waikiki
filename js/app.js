@@ -164,6 +164,13 @@
     if (name === "map") enterMap(); else if (prev === "map") leaveMap();
     if (name === "staff") renderLog();
     if (name === "favs") renderFavs();
+    if (name === "staff") {
+      const cs = getComputedStyle(document.documentElement), pr = document.createElement("div");
+      pr.style.cssText = "position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);visibility:hidden";
+      document.body.appendChild(pr); const ps = getComputedStyle(pr), envT = ps.paddingTop, envB = ps.paddingBottom; pr.remove();
+      const vv = window.visualViewport;
+      $("diag").textContent = `Ekran: ${innerWidth}×${innerHeight} · görünür ${vv ? Math.round(vv.height) : "-"} · uygulama ${cs.getPropertyValue("--app-top").trim() || 0}/${cs.getPropertyValue("--app-h").trim() || "-"} · çentik ${envT}/${envB} · ${document.documentElement.classList.contains("embedded") ? "gömülü" : "tam ekran"} · ${screen.width}×${screen.height}`;
+    }
     if (name === "cats") renderCats();
     if (name === "home") renderHome();
     if (name === "list") pushLayer("list", () => setTab("home"));
@@ -1119,6 +1126,9 @@
   });
 
   // ================================================================ Görünür alan
+  let embedded = false;
+  try { embedded = window.top !== window.self; } catch (_) { embedded = true; }
+  document.documentElement.classList.toggle("embedded", embedded);
   // iOS/gömülü görüntüleyicide belge kayabiliyor ve dvh yanlış ölçülebiliyor: yüksekliği gerçek
   // görünür alandan al, belge kaydırmasını hep sıfırla.
   // Gömülü görüntüleyici iframe'i ekrandan uzun ya da kaymış yerleştirebilir: IntersectionObserver
