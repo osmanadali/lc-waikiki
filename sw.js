@@ -1,6 +1,6 @@
 // Çevrimdışı önbellek: mağaza wifi'si zayıf olsa da uygulama ve 3D harita açılır.
 // Dosyalar değişince sürümü artırın.
-const VERSION = "reyonbul-v18";
+const VERSION = "reyonbul-v19";
 const CORE = [
   "./", "./index.html", "./css/style.css", "./manifest.webmanifest",
   "./js/data.js", "./js/synth.js", "./js/barcode.js", "./js/api.js", "./js/catalog.js", "./js/layout.js", "./js/nav.js", "./js/beacons.js", "./js/search.js", "./js/app.js",

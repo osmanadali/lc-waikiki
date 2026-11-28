@@ -1008,6 +1008,9 @@
     S.floors.map((f) => `<optgroup label="${f.name}">${L.ANCHORS.filter((a) => a.floor === f.id).map((a) => `<option value="${a.id}">${esc(a.label)}</option>`).join("")}</optgroup>`).join("");
   $("qrList").addEventListener("change", (e) => { const a = L.anchorById[e.target.value]; if (a) handleScan(a.id); });
 
+  $("qrClose").addEventListener("click", () => closeQR());
+  $("qrX").addEventListener("click", () => closeQR());
+
   // ---- Barkod dizini (EAN-13 → ürün + beden)
   const eanIndex = {};
   if (window.SYNTH) Object.entries(window.SYNTH.barcodes).forEach(([sku, m]) => Object.entries(m).forEach(([size, code]) => { if (base[sku]) eanIndex[code] = { sku, size }; }));
