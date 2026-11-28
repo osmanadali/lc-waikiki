@@ -866,6 +866,9 @@
     $("mStatus").hidden = shelfHTML != null;
     if (shelfHTML == null) $("mStatus").innerHTML = statusHTML(s);
     if ($("mActions").dataset.h !== actions) { $("mActions").innerHTML = actions; $("mActions").dataset.h = actions; }
+    if (route && s.arrived && mapView.collapsed && !mapView.openedOnArrive) { mapView.collapsed = false; mapView.openedOnArrive = true; }   // vardın: butonlar görünsün
+    if (route && !s.arrived) mapView.openedOnArrive = false;
+    syncToggle();
     if (!cardSheet.dragging) requestAnimationFrame(() => cardSheet.set(mapView.collapsed ? "peek" : "open", true));
     syncFabs();
   }
@@ -914,9 +917,39 @@
       return { open: 0, peek: Math.max(0, Math.round(peek)) };
     },
     canDrag: (e) => !e.target.closest(".m-shelf") || $("mcard").querySelector(".mcard-body").scrollHeight <= $("mcard").querySelector(".mcard-body").clientHeight + 2,
-    onSnap: (v) => { mapView.collapsed = v > 1; }
+    onSnap: (v) => { mapView.collapsed = v > 1; syncToggle(); }
   });
-  $("mGrab").addEventListener("click", () => { mapView.collapsed = !mapView.collapsed; cardSheet.snap(mapView.collapsed ? "peek" : "open"); });
+  // iPhone'da alt kenardan aşağı kaydırmak "tek el modu"nu açar; kart bu yüzden dokunarak
+  // küçültülüp büyütülür, haritayla oynayınca da kendiliğinden küçülür.
+  function setCollapsed(v) {
+    if (mapView.collapsed === v) return;
+    mapView.collapsed = v;
+    syncToggle();
+    cardSheet.snap(v ? "peek" : "open");
+  }
+  function syncToggle() {
+    $("mcard").classList.toggle("collapsed", !!mapView.collapsed);
+    $("mToggle").setAttribute("aria-expanded", String(!mapView.collapsed));
+    $("mToggle").setAttribute("aria-label", mapView.collapsed ? "Kartı büyüt" : "Kartı küçült");
+  }
+  $("mGrab").addEventListener("click", () => { buzz(); setCollapsed(!mapView.collapsed); });
+  $("mToggle").addEventListener("click", (e) => { e.stopPropagation(); buzz(); setCollapsed(!mapView.collapsed); });
+  document.querySelector("#mcard .mcard-head").addEventListener("click", (e) => {
+    if (e.target.closest("button")) return;
+    buzz(); setCollapsed(!mapView.collapsed);
+  });
+  // Haritada kaydırma / yakınlaştırma başlayınca kartı küçült
+  (function () {
+    let sx = 0, sy = 0, down = false, done = false;
+    const st = $("mapStage");
+    st.addEventListener("pointerdown", (e) => { down = true; done = false; sx = e.clientX; sy = e.clientY; }, true);
+    st.addEventListener("pointermove", (e) => {
+      if (!down || done || mapView.collapsed) return;
+      if (Math.hypot(e.clientX - sx, e.clientY - sy) > 14) { done = true; setCollapsed(true); }
+    }, true);
+    const up = () => { down = false; };
+    st.addEventListener("pointerup", up, true); st.addEventListener("pointercancel", up, true);
+  })();
 
   // Harita düğmeleri
   $("fCompass").addEventListener("click", () => { buzz(); mapView.follow = false; window.Map3D && window.Map3D.overview(); syncFabs(); });
