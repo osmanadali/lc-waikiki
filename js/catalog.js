@@ -16,7 +16,10 @@
     "Z-BEB": [0xf6f1e4, 0xf9d9e3, 0xd6ecf7, 0xfbeeb8, 0xd8f0dc],
     "Z-AYK": [0xf2f2ee, 0x22242a, 0x6b4a33, 0xb98a55, 0x8d939c],
     "Z-AKS": [0x22242a, 0x6b4a33, 0xd9c7a7, 0xc8423d, 0x8d939c],
-    "Z-EV":  [0xf2f2ee, 0xa8dcc8, 0x8d939c, 0xd9c7a7, 0xf3d36b]
+    "Z-EV":  [0xf2f2ee, 0xa8dcc8, 0x8d939c, 0xd9c7a7, 0xf3d36b],
+    "Z-ICG": [0xf6e3ec, 0xf2f2ee, 0xa8dcc8, 0xd9c7a7, 0xe9b9c2],
+    "Z-FRS": [0xf3d36b, 0x8d939c, 0xf2f2ee, 0xc8423d, 0x4f86c6],
+    "Z-SPR": [0x22242a, 0xc8423d, 0xf2f2ee, 0x4f86c6, 0x8d939c]
   };
   const colorOf = (name) => COLORS[name] ?? 0x8d939c;
   const hex = (n) => "#" + n.toString(16).padStart(6, "0");
@@ -25,13 +28,16 @@
   function typeOf(name = "", cat = "") {
     const n = name.toLocaleLowerCase("tr");
     if (/zıbın|tulum/.test(n)) return "onesie";
-    if (/sneaker|bot|ayakkabı/.test(n)) return /bot/.test(n) ? "boot" : "shoe";
+    if (/sneaker|\bbot\b|ayakkabı|babet/.test(n)) return /\bbot\b/.test(n) ? "boot" : "shoe";
     if (/çanta/.test(n)) return "bag";
     if (/bere|kemer|nevresim|havlu/.test(n)) return "fold";
     if (/elbise/.test(n)) return "dress";
     if (/kaban|mont/.test(n)) return cat === "Çocuk" ? "kidsCoat" : "coat";
     if (/jean|pantolon/.test(n)) return "pants";
+    if (/eşofman altı/.test(n)) return "pants";
     if (/eşofman/.test(n)) return "kidsSet";
+    if (/pijama/.test(n)) return "sweater";
+    if (/atlet/.test(n)) return "tee";
     if (/gömlek/.test(n)) return "shirt";
     if (/kazak|sweatshirt|hırka/.test(n)) return "sweater";
     if (/tişört|polo|tshirt/.test(n)) return cat === "Çocuk" ? "kidsTee" : "tee";

@@ -42,7 +42,7 @@
             <div id="recent" class="recent"></div>
           </div>
           <div class="list-head"><h2 class="section-title" id="listTitle">Tüm ürünler</h2><span id="count" class="count"></span></div>
-          <ul id="results" class="results"></ul>
+          <div id="results" class="grid"></div>
         </div>
       </section>
 
@@ -63,10 +63,10 @@
           <div id="floorSeg" class="floor-seg" role="tablist" aria-label="Kat"></div>
         </div>
 
-        <div class="map-fabs" id="mapFabs">
+        <div class="map-fabs fab-stack" id="mapFabs">
           <button id="fCompass" class="fab" aria-label="Kuzeye çevir ve tüm mağazayı göster" title="Tüm mağaza"><svg viewBox="0 0 24 24" id="needle"><path d="M12 3l3.5 9h-7z" fill="var(--hl)"/><path d="M12 21l-3.5-9h7z" fill="currentColor" opacity=".45"/></svg></button>
           <button id="fTilt" class="fab fab-text" aria-label="Üstten / açılı görünüm" title="Görünüm">2D</button>
-          <button id="fLocate" class="fab" aria-label="Konumuma odaklan" title="Konumum"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" stroke-width="2"/></svg></button>
+          <button id="fLocate" class="fab" aria-label="Konumuma odaklan; tekrar dokun: yürüdüğün yöne çevir" title="Konumum"><svg viewBox="0 0 24 24" class="ico-follow"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" stroke-width="2"/></svg><svg viewBox="0 0 24 24" class="ico-heading"><path d="M12 2l7 19-7-4-7 4z" fill="currentColor"/></svg></button>
           <button id="fVoice" class="fab" aria-label="Sesli yönlendirme" title="Ses" hidden><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="voiceWaves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
         </div>
 
@@ -78,6 +78,7 @@
         </div>
 
         <section id="mcard" class="mcard" aria-live="polite">
+          <div class="mcard-inner">
           <button id="mGrab" class="grab" aria-label="Kartı büyüt / küçült"><i></i></button>
           <div class="mcard-head">
             <span id="mIcon" class="m-icon"></span>
@@ -89,6 +90,7 @@
             <div id="mShelf" class="m-shelf" hidden></div>
             <p id="mStatus" class="m-status"></p>
             <div id="mActions" class="m-actions"></div>
+          </div>
           </div>
         </section>
       </section>
@@ -155,11 +157,13 @@
         <div class="p-head-text">
           <h2 id="dTitle"></h2>
           <p id="dMeta" class="p-meta"></p>
-          <div class="p-price-row"><b id="dPrice"></b><span id="dBadge"></span></div>
+          <div class="p-price-row" id="dPrice"></div>
+          <div class="stock-line" id="dStock"></div>
         </div>
         <button id="dClose" class="icon-btn" aria-label="Kapat">✕</button>
       </div>
       <div class="sheet-scroll">
+        <div id="dNotice" class="notice" hidden></div>
         <div class="where" id="dWhere"></div>
         <div class="btn-col">
           <button id="dGo" class="btn primary block go">
@@ -169,7 +173,7 @@
         </div>
         <div class="mini">
           <div class="mini-head"><h3>Kat planı</h3><div class="mini-floors" id="dFloors"></div></div>
-          <svg id="map" class="mini-map" viewBox="0 0 400 270" role="img"></svg>
+          <svg id="map" class="mini-map" viewBox="0 0 560 360" role="img"></svg>
         </div>
         <h3>Beden ve stok</h3>
         <div class="sizes" id="dSizes"></div>

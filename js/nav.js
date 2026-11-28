@@ -239,7 +239,7 @@
     }
     st.pos = pos;
     st.source = source;
-    st.acc = source === "qr" ? 1 : source === "sim" ? 0.5 : 2;
+    st.acc = source === "qr" ? 1 : source === "sim" ? 0.5 : source === "assumed" ? 5 : 2;
     st.pdrSinceAnchor = { dx: 0, dy: 0, n: 0, from: source === "qr" ? { ...pos } : null };
     st.arrived = false;
     persist();

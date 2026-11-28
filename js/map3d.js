@@ -1,14 +1,15 @@
 // 3D mağaza görünümü (three.js r147, vendor/ altında yerel kopya — internetsiz de çalışır).
-// 2D kat planındaki koordinatlar (0..400 x 0..270) 3D'de 1/10 ölçekle kullanılır.
+// 2D kat planındaki koordinatlar (STORE.size, px) 3D'de 1/10 ölçekle (metre) kullanılır.
 (() => {
   "use strict";
   if (!window.THREE) return;
   const T = window.THREE;
 
-  const SCALE = 0.1, CX = 200, CZ = 135;
+  const SZ = (window.STORE && window.STORE.size) || { w: 400, h: 270 };
+  const SCALE = 0.1, CX = SZ.w / 2, CZ = SZ.h / 2;
+  const SW = SZ.w * SCALE, SD = SZ.h * SCALE;   // mağaza genişliği / derinliği (m)
   const FLOOR_H = 7;           // katlar arası yükseklik
   const SHELF_H = 1.6;         // raf yüksekliği
-  const CORR_X = 200;          // ana koridor (2D x)
   const HL = 0xff3b6b;
 
   const X = (x) => (x - CX) * SCALE;
@@ -70,11 +71,15 @@
     "Z-BEB": ["onesie", "onesie", "fold"],
     "Z-AYK": ["shoe", "boot", "shoe"],
     "Z-AKS": ["bag", "fold", "bag"],
-    "Z-EV": ["fold", "fold", "fold"]
+    "Z-EV": ["fold", "fold", "fold"],
+    "Z-ICG": ["sweater", "tee", "fold"],
+    "Z-FRS": ["tee", "sweater", "shirt"],
+    "Z-SPR": ["tee", "pants", "shoe"]
   };
   const MANNEQUIN = {
     "Z-KAD": [{ gender: "f", pose: 0, top: "dress", topColor: 0x1f2d55 }, { gender: "f", pose: 1, top: "coat", bottom: "pants", topColor: 0xb98a55, bottomColor: 0x22242a }, { gender: "f", pose: 2, top: "sweater", bottom: "pants", topColor: 0xd9c7a7, bottomColor: 0x9cc3e4, shoeColor: 0xf2f2ee }],
     "Z-ERK": [{ gender: "m", pose: 2, top: "shirt", bottom: "pants", topColor: 0x4f86c6, bottomColor: 0x7c7a52 }, { gender: "m", pose: 0, top: "coat", bottom: "pants", topColor: 0x22242a, bottomColor: 0x2c4a77 }, { gender: "m", pose: 1, top: "sweater", bottom: "pants", topColor: 0x3f444c, bottomColor: 0x8d939c, shoeColor: 0x6b4a33 }],
+    "Z-SPR": [{ gender: "m", pose: 2, top: "tee", bottom: "pants", topColor: 0xc8423d, bottomColor: 0x22242a, shoeColor: 0xf2f2ee }, { gender: "f", pose: 1, top: "sweater", bottom: "pants", topColor: 0x4f86c6, bottomColor: 0x22242a, shoeColor: 0xf2f2ee }],
     "Z-COC": [{ kid: true, pose: 2, top: "kidsTee", bottom: "pants", topColor: 0xf3d36b, bottomColor: 0x4f86c6, shoeColor: 0xf2f2ee }, { kid: true, pose: 1, top: "kidsCoat", bottom: "pants", topColor: 0xc8423d, bottomColor: 0x1f2d55 }, { kid: true, pose: 0, top: "dress", gender: "f", topColor: 0xf2a7bf }]
   };
 
@@ -142,17 +147,17 @@
     x.strokeRect(0, 0, 256, 256);
     const tex = new T.CanvasTexture(c);
     tex.wrapS = tex.wrapT = T.RepeatWrapping;
-    tex.repeat.set(40 / 1.2, 27 / 1.2);
+    tex.repeat.set(SW / 1.2, SD / 1.2);
     tex.anisotropy = 8;
     return new T.MeshStandardMaterial({ map: tex, roughness: 0.55 });
   }
 
   function buildWalls(g, dark) {
     const wm = new T.MeshStandardMaterial({ color: dark ? 0x5b6472 : 0xf7f5f1, roughness: 0.9 });
-    const back = new T.Mesh(new T.BoxGeometry(40, 3.4, 0.2), wm);
-    back.position.set(0, 1.7, -13.4);
-    const left = new T.Mesh(new T.BoxGeometry(0.2, 3.4, 27), wm);
-    left.position.set(-19.9, 1.7, 0);
+    const back = new T.Mesh(new T.BoxGeometry(SW, 3.4, 0.2), wm);
+    back.position.set(0, 1.7, -SD / 2 + 0.1);
+    const left = new T.Mesh(new T.BoxGeometry(0.2, 3.4, SD), wm);
+    left.position.set(-SW / 2 + 0.1, 1.7, 0);
     g.add(back, left);
   }
 
@@ -243,24 +248,24 @@
 
       // Hedefin üstündeki katlar: yalnızca ince dış çizgi (görüşü kapatmasın)
       if (f.id > ff) {
-        const outline = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(40, 0.4, 27)),
+        const outline = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(SW, 0.4, SD)),
           new T.LineBasicMaterial({ color: dark ? 0x5a6a80 : 0x9aa5b1, transparent: true, opacity: 0.35 }));
         outline.position.y = -0.2;
         g.add(outline);
         return;
       }
 
-      const slab = box(40, 0.4, 27, active ? floorMat(dark) : mat(dark ? 0x2a3442 : 0xe9edf3, op));
+      const slab = box(SW, 0.4, SD, active ? floorMat(dark) : mat(dark ? 0x2a3442 : 0xe9edf3, op));
       slab.position.set(0, -0.2, 0);
       g.add(slab);
-      const edges = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(40.04, 0.44, 27.04)),
+      const edges = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(SW + 0.04, 0.44, SD + 0.04)),
         new T.LineBasicMaterial({ color: dark ? 0x5a6a80 : 0x9aa5b1, transparent: true, opacity: active ? 0.9 : 0.4 }));
       edges.position.copy(slab.position);
       g.add(edges);
 
       if (active) {
         const floorTag = label(f.name, { size: 1.1, bg: "#1f3a93", color: "#fff" });
-        floorTag.position.set(-19.5, 4.2, -12.5);
+        floorTag.position.set(-SW / 2 + 0.5, 4.2, -SD / 2 + 1);
         floorTag.center.set(0, 0.5);
         g.add(floorTag);
         buildWalls(g, dark);
@@ -307,6 +312,14 @@
             const id = label(r.id, { size: 0.55, bg: hit ? "#ff3b6b" : "rgba(255,255,255,0.88)", color: hit ? "#fff" : "#445" });
             id.position.set(px, 2.25, pz + rd / 2 - 0.2);
             g.add(id);
+            // İndirimli ürün varsa rafın üstünde kırmızı yüzde tabelası
+            const sale = here.filter((p) => p.old > p.price);
+            if (sale.length) {
+              const pct = Math.max(...sale.map((p) => Math.round((1 - p.price / p.old) * 100)));
+              const tag = label(`%${pct} İNDİRİM`, { size: 0.6, bg: "#e5484d", color: "#fff" });
+              tag.position.set(px, 2.85, pz + rd / 2 - 0.2);
+              g.add(tag);
+            }
 
             if (hit) {
               const hm = mat(HL, 0.55, { emissive: HL, emissiveIntensity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -324,12 +337,12 @@
           if (z.y <= 25) {
             const n = Math.floor((w - 0.4) / 1.25);
             for (let i = 0; i < n; i++)
-              MD.wallBay(g, batch, { x: X(z.x) + 0.2 + 0.625 + i * 1.25, z: -13.2, type: wallType, colors: pal, seed: zi * 13 + i, accent });
+              MD.wallBay(g, batch, { x: X(z.x) + 0.2 + 0.625 + i * 1.25, z: -SD / 2 + 0.3, type: wallType, colors: pal, seed: zi * 13 + i, accent });
           }
           if (z.x <= 25) {
             const n = Math.floor((d - 0.4) / 1.25);
             for (let i = 0; i < n; i++)
-              MD.wallBay(g, batch, { x: -19.7, z: Z(z.y) + 0.2 + 0.625 + i * 1.25, ry: Math.PI / 2, type: defs[1 % defs.length], colors: pal, seed: zi * 17 + i, accent });
+              MD.wallBay(g, batch, { x: -SW / 2 + 0.3, z: Z(z.y) + 0.2 + 0.625 + i * 1.25, ry: Math.PI / 2, type: defs[1 % defs.length], colors: pal, seed: zi * 17 + i, accent });
           }
           // Reyon önünde boş alan varsa manken podyumu
           const free = (z.y + z.h - lowest) * SCALE;
@@ -350,8 +363,8 @@
       });
       if (batch) { bakeStatic(g); batch.build(g); }
 
-      if (f.entrance) {
-        const ex = X(f.entrance.x), ez = 13.5;
+      if (f.entrance && active) {            // giriş yalnızca kendi katı görüntülenirken
+        const ex = X(f.entrance.x), ez = SD / 2;
         const fm = mat(0x1f3a93, op);
         const l = box(0.3, 3, 0.3, fm); l.position.set(ex - 1.6, 1.5, ez);
         const rr = box(0.3, 3, 0.3, fm); rr.position.set(ex + 1.6, 1.5, ez);
@@ -374,7 +387,7 @@
       scene.add(s);
     }
     const stl = label("🪜 Merdiven", { size: 0.7 });
-    stl.position.set(X(st.x), 2.2, sz + 2);
+    stl.position.set(ff === 0 ? X(st.x) : sx1 - 1, Y(ff) + 2.2, sz + 2);   // etiket görüntülenen katta
     scene.add(stl);
 
     // Rota (rota motorundan gelen yol; katlar arası merdiven boyunca)
@@ -489,8 +502,9 @@
     const look = new T.Vector3(0, focusY, 1);
     let tilted = true;
     const overviewPos = () => {
-      const [w, h] = sizeOf(), k = fill ? Math.min(2.6, Math.max(1, 0.85 / (w / h))) : 1;
-      return tilted ? new T.Vector3(-4 * k, focusY + 24 * k, 20 * k) : new T.Vector3(0, focusY + 36 * k, 3 * k);
+      // Dikey ekranda mağaza genişliği sığsın; büyük mağazada orantılı uzaklaş
+      const [w, h] = sizeOf(), sizeK = SW / 40, k = fill ? Math.min(2.4, Math.max(0.9, 0.78 / (w / h))) * sizeK : sizeK;
+      return tilted ? new T.Vector3(-3 * k, focusY + 22 * k, 17 * k) : new T.Vector3(0, focusY + 33 * k, 2.5 * k);
     };
     camera.position.copy(overviewPos());
     const controls = new T.OrbitControls(camera, renderer.domElement);
@@ -501,15 +515,15 @@
     controls.minPolarAngle = 0.04;
     controls.maxPolarAngle = Math.PI * 0.42;
     controls.minDistance = 3;
-    controls.maxDistance = 70;
+    controls.maxDistance = 70 * (SW / 40);
     controls.rotateSpeed = 0.55;
     // Harita uygulaması gibi: tek parmak kaydır · iki parmak sıkıştır (yakınlaştır) · iki parmak çevir (döndür, aşağıda)
     controls.touches = { ONE: T.TOUCH.PAN, TWO: T.TOUCH.DOLLY_PAN };
     controls.mouseButtons = { LEFT: T.MOUSE.PAN, MIDDLE: T.MOUSE.DOLLY, RIGHT: T.MOUSE.ROTATE };
     controls.autoRotate = false;
-    let interacting = false, lastInteract = performance.now(), dirty = true, viewCb = null, lastAz = 99;
+    let interacting = false, lastInteract = performance.now(), dirty = true, viewCb = null, lastAz = 99, headingMode = false;
     let pickCb = null, tapCb = null, onFollow = null;
-    const stopFollow = () => { if (follow) { follow = false; onFollow && onFollow(false); } };
+    const stopFollow = () => { headingMode = false; if (follow) { follow = false; onFollow && onFollow(false); } };
     controls.addEventListener("start", () => { interacting = true; stopFollow(); });
     controls.addEventListener("end", () => { interacting = false; lastInteract = performance.now(); });
     controls.addEventListener("change", () => { clampTarget(); dirty = true; });
@@ -519,7 +533,7 @@
     // Kamera mağazanın dışına kaymasın
     function clampTarget() {
       const t = controls.target;
-      const nx = Math.max(-20, Math.min(20, t.x)), nz = Math.max(-13.5, Math.min(13.5, t.z));
+      const nx = Math.max(-SW / 2, Math.min(SW / 2, t.x)), nz = Math.max(-SD / 2, Math.min(SD / 2, t.z));
       const dx = nx - t.x, dz = nz - t.z;
       if (dx || dz) { t.x = nx; t.z = nz; camera.position.x += dx; camera.position.z += dz; }
     }
@@ -535,7 +549,7 @@
       let d = a - twist; d = Math.atan2(Math.sin(d), Math.cos(d));
       twist = a;
       if (Math.abs(d) < 0.002) return;
-      const off = camera.position.clone().sub(controls.target).applyAxisAngle(UP, -d);
+      const off = camera.position.clone().sub(controls.target).applyAxisAngle(UP, d);   // parmaklarla aynı yönde döner
       camera.position.copy(controls.target).add(off);
       lastInteract = performance.now(); dirty = true;
     }, { passive: true });
@@ -550,23 +564,24 @@
       const hit = new T.Vector3();
       if (!ray.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -focusY), hit)) return null;
       const px = hit.x / SCALE + CX, py = hit.z / SCALE + CZ;
-      if (px < 0 || py < 0 || px > 400 || py > 270) return null;
+      if (px < 0 || py < 0 || px > SZ.w || py > SZ.h) return null;
       return { floor: ff, x: px, y: py, v: hit };
     }
     let down = null, multi = false, lastTap = null, tapTimer = 0;
     renderer.domElement.addEventListener("pointerdown", (e) => {
       if (!e.isPrimary) { multi = true; return; }
       multi = false;
-      down = { x: e.clientX, y: e.clientY, t: performance.now() };
+      down = { x: e.clientX, y: e.clientY, t: e.timeStamp };     // olay zamanı: ağır karede de doğru süre
     });
     renderer.domElement.addEventListener("pointerup", (e) => {
       if (!e.isPrimary || !down || multi) { down = null; return; }
-      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = e.timeStamp - down.t, downT = down.t;
       down = null;
       if (moved > 10 || dt > 500) return;
       const pt = floorPoint(e.clientX, e.clientY);
-      const now = performance.now();
-      if (lastTap && now - lastTap.t < 330 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
+      const now = e.timeStamp;
+      // Çift dokunuş: ikinci dokunuşun başladığı an ile ilkinin bittiği an arası (yavaş cihazlarda da güvenilir)
+      if (lastTap && downT - lastTap.t < 450 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) {
         clearTimeout(tapTimer); lastTap = null;
         if (pt) {                                         // çift dokunuş: yarı mesafeye yakınlaş
           stopFollow();
@@ -583,7 +598,7 @@
         if (!pt) return;
         const p = { floor: pt.floor, x: pt.x, y: pt.y };
         if (pickCb) pickCb(p); else if (tapCb) tapCb(p);
-      }, 250);
+      }, 330);
     });
 
     // Animasyonlu kamera geçişi
@@ -642,6 +657,13 @@
         tmp.copy(user.position).sub(controls.target).multiplyScalar(1 - Math.exp(-dt * 5));
         tmp.y = 0;
         controls.target.add(tmp); camera.position.add(tmp);
+        // Yön modu: harita, kullanıcının baktığı yön ekranın yukarısı olacak şekilde döner
+        if (headingMode && userHeading != null) {
+          const want = -userHeading * Math.PI / 180;
+          let d = want - controls.getAzimuthalAngle(); d = Math.atan2(Math.sin(d), Math.cos(d));
+          const off = camera.position.clone().sub(controls.target).applyAxisAngle(UP, d * (1 - Math.exp(-dt * 4)));
+          camera.position.copy(controls.target).add(off);
+        }
       }
       animated.forEach((fn) => fn(t, dt));
       controls.update();
@@ -674,6 +696,7 @@
       onView(cb) { viewCb = cb; lastAz = 99; },
       onFollowChange(cb) { onFollow = cb; },
       setTilt, tilted: () => tilted,
+      setHeadingMode(on) { headingMode = !!on; },
       follow(on) {
         follow = on;
         if (on && user.visible) {
@@ -734,6 +757,7 @@
     onView: (cb) => ctx && ctx.onView(cb),
     select: (r) => ctx && ctx.select(r),
     setTilt: (on) => ctx && ctx.setTilt(on),
+    setHeadingMode: (on) => ctx && ctx.setHeadingMode(on),
     tilted: () => !!(ctx && ctx.tilted()),
     focusPoint: (p, d) => ctx && ctx.focusPoint(p, d),
     onFollowChange: (cb) => ctx && ctx.onFollowChange(cb),

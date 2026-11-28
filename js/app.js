@@ -45,6 +45,11 @@
     if (t <= 4) return `<span class="badge low">Son ${t}</span>`;
     return '<span class="badge ok">Stokta</span>';
   }
+  const pct = (p) => (p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0);
+  const priceHTML = (p) => pct(p)
+    ? `<span class="price sale"><b>${tl(p.price)}</b><s>${tl(p.old)}</s></span>`
+    : `<span class="price"><b>${tl(p.price)}</b></span>`;
+  const floorShort = (id) => (id === 0 ? "Zemin" : floorName(id));
   const thumb = (p, cls = "") => `<div class="thumb ${cls}">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}</div>`;
   const swatch = (p) => `<i class="swatch" style="background:${C.hex(C.colorOf(p.color))}"></i>`;
   const buzz = (ms = 10) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
@@ -102,6 +107,7 @@
       b.setAttribute("aria-selected", on);
     });
     ["search", "map", "staff"].forEach((t) => ($("tab-" + t).hidden = t !== name));
+    $("app").classList.toggle("on-map", name === "map");
     if (name === "map") enterMap(); else leaveMap();
     if (name === "staff") renderLog();
   }
@@ -110,13 +116,22 @@
 
   // ================================================================ ARA
   const cats = ["Tümü", ...new Set(window.PRODUCTS.map((p) => p.cat))];
-  let cat = "Tümü";
-  $("chips").innerHTML = cats.map((c) => `<button class="chip${c === cat ? " active" : ""}" data-c="${esc(c)}" role="tab">${esc(c)}</button>`).join("");
+  let cat = "Tümü", onlySale = false, onlyStock = false;
+  function renderChips() {
+    $("chips").innerHTML =
+      `<button class="chip toggle sale${onlySale ? " active" : ""}" data-t="sale" aria-pressed="${onlySale}">% İndirimli</button>` +
+      `<button class="chip toggle stock${onlyStock ? " active" : ""}" data-t="stock" aria-pressed="${onlyStock}">Stokta olan</button><i class="chip-sep"></i>` +
+      cats.map((c) => `<button class="chip${c === cat ? " active" : ""}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+  }
+  renderChips();
   $("chips").addEventListener("click", (e) => {
     const b = e.target.closest(".chip");
     if (!b) return;
-    cat = b.dataset.c;
-    document.querySelectorAll("#chips .chip").forEach((x) => x.classList.toggle("active", x === b));
+    buzz();
+    if (b.dataset.t === "sale") onlySale = !onlySale;
+    else if (b.dataset.t === "stock") onlyStock = !onlyStock;
+    else cat = b.dataset.c;
+    renderChips();
     renderResults();
   });
   $("q").addEventListener("input", renderResults);
@@ -124,13 +139,12 @@
   $("qClear").addEventListener("click", () => { $("q").value = ""; renderResults(); $("q").focus(); });
 
   function itemHTML(p) {
-    const z = zoneById[p.zone];
-    return `<li class="item" data-sku="${p.sku}" tabindex="0" role="button" aria-label="${esc(p.name)}, ${esc(floorName(z.floor))}, ${esc(z.name)}, raf ${esc(p.shelf)}">
-      ${thumb(p)}
-      <h3>${esc(p.name)}</h3><span class="price">${tl(p.price)}</span>
-      <span class="sub">${esc(p.color)} · ${p.sku}</span>${badge(p)}
-      <span class="loc"><i class="dot" style="background:${z.color}"></i><span>${floorName(z.floor)} · ${esc(z.name)} · Raf ${esc(p.shelf)}</span></span>
-    </li>`;
+    const z = zoneById[p.zone], d = pct(p), t = total(p);
+    return `<button class="pcard${t ? "" : " out"}" data-sku="${p.sku}" aria-label="${esc(p.name)}, ${tl(p.price)}${d ? `, yüzde ${d} indirim` : ""}, ${t ? "stokta" : "tükendi"}, ${esc(floorName(z.floor))} ${esc(z.name)} raf ${esc(p.shelf)}">
+      <div class="img">${C.garmentSVG(C.typeOf(p.name, p.cat), p.color)}${d ? `<span class="tagl">%${d}</span>` : ""}<span class="tagr">${badge(p)}</span></div>
+      <div class="body"><h3>${esc(p.name)}</h3>${priceHTML(p)}
+        <span class="loc"><i class="dot" style="background:${z.color}"></i><span>${floorShort(z.floor)} · ${esc(z.name)} · ${esc(p.shelf)}</span></span></div>
+    </button>`;
   }
   function renderResults() {
     const raw = $("q").value.trim();
@@ -138,10 +152,12 @@
     const terms = norm(raw).split(/\s+/).filter(Boolean);
     const list = all().filter((p) => {
       if (cat !== "Tümü" && p.cat !== cat) return false;
+      if (onlySale && !pct(p)) return false;
+      if (onlyStock && !total(p)) return false;
       const hay = norm(`${p.name} ${p.sku} ${p.cat} ${p.color} ${zoneById[p.zone].name}`);
       return terms.every((t) => hay.includes(t));
     });
-    const showRecent = !raw && cat === "Tümü" && recent.length > 0;
+    const showRecent = !raw && cat === "Tümü" && !onlySale && !onlyStock && recent.length > 0;
     $("recentWrap").hidden = !showRecent;
     if (showRecent) {
       $("recent").innerHTML = recent.filter((s) => base[s]).map((s) => {
@@ -149,21 +165,18 @@
         return `<button class="recent-item" data-sku="${s}">${thumb(p)}<b>${esc(p.name)}</b><small>${esc(zoneById[p.zone].name)} · ${p.shelf}</small></button>`;
       }).join("");
     }
-    $("listTitle").textContent = raw ? "Sonuçlar" : cat === "Tümü" ? "Tüm ürünler" : cat;
-    $("count").textContent = `${list.length} ürün`;
+    $("listTitle").textContent = raw ? "Sonuçlar" : onlySale ? "İndirimdekiler" : cat === "Tümü" ? "Tüm ürünler" : cat;
+    const saleN = list.filter((p) => pct(p)).length;
+    $("count").textContent = `${list.length} ürün${saleN && !onlySale ? ` · ${saleN} indirimli` : ""}`;
     $("results").innerHTML = list.length ? list.map(itemHTML).join("") :
-      `<li class="empty"><b>"${esc(raw)}" için sonuç yok</b>Farklı bir kelime dene ya da şunlardan birine bak:
-        <div class="chips">${["jean", "mont", "elbise", "sneaker", "bebek"].map((w) => `<button class="chip" data-w="${w}">${w}</button>`).join("")}</div></li>`;
+      `<div class="empty"><b>${raw ? `"${esc(raw)}" için sonuç yok` : "Bu filtrelerle ürün yok"}</b>Farklı bir kelime dene ya da şunlardan birine bak:
+        <div class="chips">${["jean", "mont", "elbise", "sneaker", "bebek"].map((w) => `<button class="chip" data-w="${w}">${w}</button>`).join("")}</div></div>`;
   }
   $("results").addEventListener("click", (e) => {
     const w = e.target.closest("[data-w]");
-    if (w) { $("q").value = w.dataset.w; cat = "Tümü"; document.querySelectorAll("#chips .chip").forEach((x, i) => x.classList.toggle("active", i === 0)); renderResults(); return; }
-    const li = e.target.closest(".item");
+    if (w) { $("q").value = w.dataset.w; cat = "Tümü"; onlySale = onlyStock = false; renderChips(); renderResults(); return; }
+    const li = e.target.closest(".pcard");
     if (li) openSheet(li.dataset.sku);
-  });
-  $("results").addEventListener("keydown", (e) => {
-    const li = e.target.closest(".item");
-    if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSheet(li.dataset.sku); }
   });
   $("recent").addEventListener("click", (e) => { const b = e.target.closest("[data-sku]"); if (b) openSheet(b.dataset.sku); });
 
@@ -179,30 +192,30 @@
     $("dThumb").innerHTML = C.garmentSVG(C.typeOf(p.name, p.cat), p.color);
     $("dTitle").textContent = p.name;
     $("dMeta").innerHTML = `${swatch(p)}${esc(p.color)} · ${p.sku}`;
-    $("dPrice").textContent = tl(p.price);
-    $("dBadge").innerHTML = badge(p);
+    $("dPrice").innerHTML = priceHTML(p) + (pct(p) ? `<span class="off">%${pct(p)} indirim</span>` : "");
+    const t = total(p), avail = Object.entries(p.stock).filter(([, n]) => n > 0).map(([sz]) => sz);
+    $("dStock").innerHTML = `${badge(p)}<span>${t ? `${t} adet · ${avail.length} bedende var: ${esc(avail.join(", "))}` : "Şu an hiçbir bedende yok"}</span>`;
+    $("dNotice").hidden = t > 0;
+    $("dNotice").textContent = "Bu ürün şu an tükendi. Raftaki benzer ürünlere bakabilir ya da personelden depo kontrolü isteyebilirsin.";
     $("dWhere").innerHTML = `
       <div><small>Kat</small><strong>${floorName(z.floor)}</strong></div>
       <div><small>Reyon</small><strong>${esc(z.name)}</strong></div>
       <div><small>Raf</small><strong>${esc(p.shelf)}</strong></div>`;
-    $("dSizes").innerHTML = Object.entries(p.stock).map(([s, n]) => `<div class="size${n === 0 ? " zero" : ""}"><b>${esc(s)}</b>${n} adet</div>`).join("");
+    $("dSizes").innerHTML = Object.entries(p.stock).map(([s, n]) => `<div class="size${n === 0 ? " zero" : n <= 2 ? " low" : ""}"><b>${esc(s)}</b>${n === 0 ? "yok" : n <= 2 ? `son ${n}` : `${n} adet`}</div>`).join("");
     $("dSeen").textContent = `Raf bilgisi son doğrulama: ${ago(p.seen)} · ${p.src}`;
     $("dFloors").innerHTML = S.floors.map((f) => `<button data-f="${f.id}">${f.name}</button>`).join("");
     sheetFloor = z.floor;
     drawMini(sheetFloor);
     const wasOpen = !$("sheet").hidden;
     $("sheet").hidden = false;
-    $("sheetPanel").style.transform = "";
     document.querySelector(".sheet-scroll").scrollTop = 0;
+    productSheet.open(wasOpen ? productSheet.y : "half");
     if (!wasOpen) pushLayer("sheet", () => closeSheet(true));
     renderResults();
   }
   function closeSheet(viaBack) {
     if ($("sheet").hidden) return;
-    const panel = $("sheetPanel");
-    panel.classList.add("settle");
-    panel.style.transform = "translateY(100%)";
-    setTimeout(() => { $("sheet").hidden = true; panel.classList.remove("settle"); panel.style.transform = ""; }, 200);
+    productSheet.close(() => { $("sheet").hidden = true; });
     popLayer("sheet", viaBack);
   }
   $("dClose").addEventListener("click", () => closeSheet());
@@ -219,40 +232,76 @@
     if (currentTab === "map") refreshMap(true); else setTab("map");
   });
 
-  // Aşağı çekerek kapatma (tutamaç + başlık)
-  dragY($("sheetGrab"), $("sheetPanel"), () => closeSheet());
-  dragY($("sheetHead"), $("sheetPanel"), () => closeSheet());
-  function dragY(handle, panel, onClose) {
-    let y0 = null, t0 = 0, dy = 0;
-    handle.addEventListener("pointerdown", (e) => {
-      if (e.target.closest("button")) return;
-      y0 = e.clientY; t0 = performance.now(); dy = 0;
-      panel.classList.add("dragging");
-      try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+  // ---------- Alt sayfa denetleyicisi: parmağı takip eder, duraklara (snap) oturur, hızlı atınca kapanır
+  function BottomSheet(panel, o) {
+    let y = 0, y0 = null, startY = 0, active = false, lastY = 0, lastT = 0, vel = 0, moved = false, timer = 0;
+    const height = () => panel.getBoundingClientRect().height || innerHeight;
+    const snapY = (name) => (typeof name === "number" ? name : o.snaps()[name]);
+    function setY(v, anim, done) {
+      y = v;
+      panel.classList.toggle("settle", !!anim);
+      panel.style.transform = `translateY(${Math.round(v)}px)`;
+      o.onMove && o.onMove(v, height());
+      clearTimeout(timer);
+      if (done) timer = setTimeout(done, anim ? 290 : 0);
+    }
+    panel.addEventListener("pointerdown", (e) => {
+      if (e.button > 0 || (o.canDrag && !o.canDrag(e, y))) return;
+      y0 = e.clientY; startY = y; lastY = e.clientY; lastT = performance.now(); vel = 0; active = false; moved = false;
     });
-    handle.addEventListener("pointermove", (e) => {
+    window.addEventListener("pointermove", (e) => {
       if (y0 == null) return;
-      dy = Math.max(0, e.clientY - y0);
-      panel.style.transform = dy ? `translateY(${dy}px)` : "";
+      const dy = e.clientY - y0;
+      if (!active) { if (Math.abs(dy) < 7) return; active = moved = true; }
+      let v = startY + dy;
+      if (v < 0) v = -Math.sqrt(-v) * 3;                 // en üstte hafif esneme
+      setY(v);
+      const now = performance.now();
+      vel = 0.7 * vel + 0.3 * ((e.clientY - lastY) / Math.max(1, now - lastT));
+      lastY = e.clientY; lastT = now;
     });
     const end = () => {
       if (y0 == null) return;
-      panel.classList.remove("dragging");
-      const v = dy / Math.max(1, performance.now() - t0);
       y0 = null;
-      if (dy > 120 || (dy > 40 && v > 0.6)) onClose();
-      else { panel.classList.add("settle"); panel.style.transform = ""; setTimeout(() => panel.classList.remove("settle"), 230); }
+      if (!active) return;
+      active = false;
+      const pts = Object.values(o.snaps()).sort((a, b) => a - b);
+      const proj = y + vel * 220;
+      if (o.onDismiss && proj > pts[pts.length - 1] + 90) { o.onDismiss(); return; }
+      let best = pts[0];
+      pts.forEach((p) => { if (Math.abs(p - proj) < Math.abs(best - proj)) best = p; });
+      setY(best, true);
+      o.onSnap && o.onSnap(best, o.snaps());
     };
-    handle.addEventListener("pointerup", end);
-    handle.addEventListener("pointercancel", end);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    panel.addEventListener("click", (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+    return {
+      open(name) { setY(height(), false); panel.getBoundingClientRect(); requestAnimationFrame(() => setY(snapY(name), true)); },
+      snap(name) { setY(snapY(name), true); },
+      set(name, anim) { const v = snapY(name); if (Math.abs(v - y) > 1) setY(v, anim); },
+      close(done) { setY(height(), true, done); },
+      get y() { return y; },
+      get dragging() { return y0 != null; }
+    };
   }
+  // Ürün penceresi: yarım ekran açılır, yukarı çekince tam ekran olur, aşağı atınca kapanır
+  const productSheet = BottomSheet($("sheetPanel"), {
+    snaps: () => ({ full: 0, half: Math.round($("sheetPanel").getBoundingClientRect().height * 0.42) }),
+    canDrag: (e, y) => !(y <= 1 && e.target.closest(".sheet-scroll")),
+    onMove: (v, h) => {
+      document.querySelector(".sheet-scroll").classList.toggle("locked", v > 1);
+      $("sheetBackdrop").style.opacity = String(Math.max(0, Math.min(1, 1 - v / h)) * 0.9 + 0.1);
+    },
+    onDismiss: () => closeSheet()
+  });
 
   // Kat planı önizlemesi (2D, hızlı)
   function drawMini(fid) {
     const p = current;
     const f = S.floors.find((x) => x.id === fid);
     const tz = zoneById[p.zone];
-    let svg = `<rect x="1" y="1" width="398" height="268" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+    let svg = `<rect x="1" y="1" width="${L.W - 2}" height="${L.H - 2}" rx="12" fill="none" stroke="var(--line)" stroke-width="2"/>`;
     let target = null;
     f.zones.forEach((z) => {
       const isT = z.id === p.zone;
@@ -273,7 +322,7 @@
     const me = Nav.state.pos;
     if (me && me.floor === fid) svg += `<circle cx="${me.x}" cy="${me.y}" r="11" fill="var(--accent)" opacity=".18"/><circle cx="${me.x}" cy="${me.y}" r="6" fill="var(--accent)" stroke="#fff" stroke-width="2"/>`;
     else if (fid === 0) { const g = L.anchorById.GIRIS; svg += `<text x="${g.x}" y="${g.y + 10}" font-size="10.5" text-anchor="middle" fill="var(--muted)" font-weight="700">Giriş ▲</text>`; }
-    if (fid !== tz.floor) svg += `<text x="200" y="262" font-size="11.5" text-anchor="middle" fill="var(--hl)" font-weight="800">Ürün ${floorName(tz.floor)}'ta · merdivenle ${tz.floor > fid ? "çıkın" : "inin"}</text>`;
+    if (fid !== tz.floor) svg += `<text x="${L.W / 2}" y="${L.H - 8}" font-size="11.5" text-anchor="middle" fill="var(--hl)" font-weight="800">Ürün ${floorName(tz.floor)}'ta · merdivenle ${tz.floor > fid ? "çıkın" : "inin"}</text>`;
     $("map").innerHTML = svg;
     $("map").setAttribute("aria-label", `${f.name} kat planı. Hedef: ${tz.name}, raf ${p.shelf}`);
     document.querySelectorAll("#dFloors button").forEach((b) => b.classList.toggle("active", +b.dataset.f === fid));
@@ -303,7 +352,7 @@
     manualFloor: null,
     mountedFloor: null, mountedKey: "",
     focusSelected: false,
-    follow: false, picking: false, collapsed: false,
+    follow: false, heading: false, picking: false, collapsed: false,
     lastSig: "", lastInstr: ""
   };
   const ICON = {
@@ -324,6 +373,17 @@
   }
 
   function startRoute(r) {
+    // Konum otomatik: sensörler bu dokunuşun içinde başlar (iOS izni dokunuş ister);
+    // konum bilinmiyorsa girişten başlanır, QR ya da haritaya dokunarak düzeltilebilir.
+    if (Nav.state.sensors !== "on") {
+      Nav.startSensors().then((res) => {
+        if (res === "on") { mapView.heading = true; if (window.Map3D && window.Map3D.active()) window.Map3D.setHeadingMode(true); syncFabs(); }
+      });
+    } else mapView.heading = true;
+    if (!Nav.state.pos) {
+      Nav.setPosition(L.anchorById.GIRIS, "assumed");
+      setTimeout(() => toast("Girişten başladığını varsaydım. Başka yerdeysen QR okut ya da haritada yerine dokun.", 4200), 700);
+    }
     mapView.route = { ...r, label: `${zoneById[r.zone].name} · Raf ${r.shelf}` };
     mapView.selected = null;
     mapView.manualFloor = null;
@@ -332,7 +392,7 @@
     const spot = L.shelfSpot(r.zone, r.shelf);
     Nav.setTarget({ floor: spot.floor, x: spot.x, y: spot.y, label: mapView.route.label });
     $("app").classList.add("navigating");
-    mapView.follow = !!Nav.state.pos;
+    mapView.follow = true;
     pushLayer("route", () => endRoute(true));
     if (currentTab !== "map") setTab("map"); else refreshMap(true);
   }
@@ -342,6 +402,7 @@
     Nav.setTarget(null);
     mapView.route = null;
     mapView.follow = false;
+    mapView.heading = false;
     $("app").classList.remove("navigating");
     popLayer("route", viaBack);
     refreshMap(true);
@@ -382,20 +443,20 @@
     const tgt = mapView.route ? { zone: mapView.route.zone, shelf: mapView.route.shelf } : null;
     if (!window.Map3D) { draw2DStage(fl); return; }
     window.Map3D.show($("mapStage"), { store: S, zoneById, shelfRects, products: all(), target: tgt, focusFloor: fl, fill: true, path: Nav.state.path, follow: mapView.follow });
-    window.Map3D.onFollowChange((on) => { mapView.follow = on; syncFabs(); });
+    window.Map3D.onFollowChange((on) => { mapView.follow = on; if (!on) mapView.heading = false; syncFabs(); });
     window.Map3D.onTap(onMapTap);
     window.Map3D.onView((az) => { $("needle").style.transform = `rotate(${az}rad)`; });
     if (mapView.selected && zoneById[mapView.selected.zone].floor === fl) selectShelf(mapView.selected, mapView.focusSelected);
     mapView.focusSelected = false;
     if (mapView.picking) window.Map3D.onPick(onPicked);
-    if (mapView.follow) window.Map3D.follow(true);
+    if (mapView.follow) { window.Map3D.follow(true); window.Map3D.setHeadingMode(!!mapView.heading); }
     $("fTilt").textContent = window.Map3D.tilted() ? "2D" : "3D";
   }
 
   // 3D yoksa: 2D plan (dokunarak raf seçimi de çalışır)
   function draw2DStage(fid) {
     const f = S.floors.find((x) => x.id === fid);
-    let svg = `<svg viewBox="-10 -70 420 420" style="width:100%;height:100%" id="stage2d">`;
+    let svg = `<svg viewBox="-10 -80 ${L.W + 20} ${L.H + 170}" style="width:100%;height:100%" id="stage2d">`;
     f.zones.forEach((z) => {
       svg += `<rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="8" fill="${z.color}" fill-opacity=".16" stroke="${z.color}"/>
         <text x="${z.x + 6}" y="${z.y + 13}" font-size="10" font-weight="700" fill="var(--ink)">${esc(z.name)}</text>`;
@@ -488,6 +549,7 @@
     if (!s.pos) return '<b class="warn">Konum bilinmiyor</b> · QR okut ya da haritada yerine dokun';
     if (Nav.simulating()) return `<b>Demo yürüyüş</b> · ${esc(nearestPlace(s.pos))}`;
     if (s.source === "qr") return `<b class="ok">QR ile doğrulandı</b>${acc} · ${esc(nearestPlace(s.pos))}`;
+    if (s.source === "assumed") return `<b class="warn">Girişten başladığın varsayıldı</b> · QR okutunca kesinleşir`;
     if (s.source === "map") return `<b>Haritada işaretlendi</b>${acc} · ${esc(nearestPlace(s.pos))}`;
     if (s.sensors === "nodata") return `<b class="warn">Sensör verisi yok</b> · konumu QR ile güncelle`;
     if (s.sensors === "on") return `<b>Adım takibi</b>${acc} · ${s.steps} adım`;
@@ -536,7 +598,7 @@
       icon = null; iconCls = "thumbish";
       title = `${z.name} · Raf ${mapView.selected.shelf}`;
       meta = `${floorName(z.floor)} · ${items.length ? items.length + " ürün" : "kayıtlı ürün yok"}`;
-      shelfHTML = items.length ? items.map((p) => `<button class="mini-item" data-sku="${p.sku}">${thumb(p)}<span><b>${esc(p.name)}</b><small>${tl(p.price)} · ${total(p) ? total(p) + " adet" : "tükendi"}</small></span></button>`).join("") : '<div class="none">Bu rafta kayıtlı ürün yok. Personel ekranından ürün atanabilir.</div>';
+      shelfHTML = items.length ? items.map((p) => `<button class="mini-item" data-sku="${p.sku}">${thumb(p)}<span><b>${esc(p.name)}</b>${priceHTML(p)}</span>${badge(p)}</button>`).join("") : '<div class="none">Bu rafta kayıtlı ürün yok. Personel ekranından ürün atanabilir.</div>';
       actions = btn("goShelf", "Buraya git", true);
       closable = true;
     } else {
@@ -545,7 +607,7 @@
       meta = s.pos ? `${floorName(s.pos.floor)} · bir rafa dokun, ürünlerini gör` : "Bir rafa dokun, ürünlerini gör";
       actions = s.pos
         ? (s.sensors === "on" ? btn("qr", "QR ile düzelt", true) : btn("sensors", "Yürüyüşümü takip et", true)) + btn("pick", "Yerimi değiştir")
-        : btn("qr", "QR okut", true) + btn("pick", "Haritada seç");
+        : btn("qr", "QR okut", true) + btn("atEntrance", "Girişteyim") + btn("pick", "Haritada seç");
     }
     const ic = $("mIcon");
     ic.className = "m-icon " + iconCls;
@@ -564,11 +626,12 @@
     $("mStatus").hidden = shelfHTML != null;
     if (shelfHTML == null) $("mStatus").innerHTML = statusHTML(s);
     if ($("mActions").dataset.h !== actions) { $("mActions").innerHTML = actions; $("mActions").dataset.h = actions; }
-    $("mcard").classList.toggle("collapsed", mapView.collapsed);
+    if (!cardSheet.dragging) requestAnimationFrame(() => cardSheet.set(mapView.collapsed ? "peek" : "open", true));
     syncFabs();
   }
   function syncFabs() {
     $("fLocate").classList.toggle("on", mapView.follow);
+    $("fLocate").classList.toggle("heading", !!(mapView.follow && mapView.heading));
     $("fVoice").classList.toggle("on", Nav.voice());
   }
 
@@ -587,6 +650,7 @@
     const a = b.dataset.a;
     if (a === "qr") openQR();
     else if (a === "pick") startPick();
+    else if (a === "atEntrance") { Nav.setPosition(L.anchorById.GIRIS, "map"); mapView.manualFloor = null; mapView.follow = true; refreshMap(); window.Map3D && window.Map3D.follow(true); }
     else if (a === "sim") { mapView.manualFloor = null; Nav.simulate(true); mapView.follow = true; window.Map3D && window.Map3D.follow(true); syncFabs(); }
     else if (a === "simstop") Nav.simulate(false);
     else if (a === "floor") Nav.changeFloor(Nav.state.target.floor);
@@ -597,32 +661,22 @@
       const r = await Nav.startSensors();
       if (r === "denied") toast("Hareket sensörü izni verilmedi. Konumu QR ile güncelleyebilirsin.");
       else if (r === "unsupported") toast("Bu cihazda hareket sensörü yok. Demo yürüyüşü deneyebilirsin.");
-      else { toast("Takip açık. Telefonu önünde tutarak yürü."); mapView.follow = true; window.Map3D && window.Map3D.follow(true); }
+      else { toast("Takip açık. Telefonu önünde tutarak yürü."); mapView.follow = true; mapView.heading = true; if (window.Map3D) { window.Map3D.follow(true); window.Map3D.setHeadingMode(true); } }
       setTimeout(() => { if (Nav.state.sensors === "nodata") toast("Sensör verisi gelmiyor. QR okut ya da haritada yerine dokun."); }, 4300);
     }
   });
 
-  // Kartı çekerek küçült / büyüt
-  (function cardDrag() {
-    const card = $("mcard");
-    let y0 = null, dy = 0;
-    const start = (e) => { if (e.target.closest("button:not(.grab)")) return; y0 = e.clientY; dy = 0; };
-    const move = (e) => { if (y0 != null) dy = e.clientY - y0; };
-    const end = () => {
-      if (y0 == null) return;
-      if (dy > 30) mapView.collapsed = true;
-      else if (dy < -30) mapView.collapsed = false;
-      y0 = null;
-      card.classList.toggle("collapsed", mapView.collapsed);
-    };
-    [$("mGrab"), card.querySelector(".mcard-head")].forEach((el) => {
-      el.addEventListener("pointerdown", start);
-      el.addEventListener("pointermove", move);
-      el.addEventListener("pointerup", end);
-      el.addEventListener("pointercancel", end);
-    });
-    $("mGrab").addEventListener("click", () => { if (Math.abs(dy) < 5) { mapView.collapsed = !mapView.collapsed; card.classList.toggle("collapsed", mapView.collapsed); } });
-  })();
+  // Harita kartı: aşağı itince yalnızca başlık kalır, yukarı çekince açılır
+  const cardSheet = BottomSheet($("mcard"), {
+    snaps: () => {
+      const card = $("mcard"), head = card.querySelector(".mcard-head");
+      const peek = card.getBoundingClientRect().height - (head.getBoundingClientRect().bottom - card.getBoundingClientRect().top) - 12;
+      return { open: 0, peek: Math.max(0, Math.round(peek)) };
+    },
+    canDrag: (e) => !e.target.closest(".m-shelf") || $("mcard").querySelector(".mcard-body").scrollHeight <= $("mcard").querySelector(".mcard-body").clientHeight + 2,
+    onSnap: (v) => { mapView.collapsed = v > 1; }
+  });
+  $("mGrab").addEventListener("click", () => { mapView.collapsed = !mapView.collapsed; cardSheet.snap(mapView.collapsed ? "peek" : "open"); });
 
   // Harita düğmeleri
   $("fCompass").addEventListener("click", () => { buzz(); mapView.follow = false; window.Map3D && window.Map3D.overview(); syncFabs(); });
@@ -637,9 +691,13 @@
     buzz();
     if (!Nav.state.pos) { toast("Önce yerini belirle: QR okut ya da haritada dokun."); return; }
     mapView.manualFloor = null;
-    mapView.follow = true;
+    if (!mapView.follow) { mapView.follow = true; mapView.heading = false; }
+    else if (!mapView.heading) {
+      mapView.heading = true;
+      toast(Nav.state.heading == null ? "Yön modu: 'Yürüyüşümü takip et' açıkken harita baktığın yöne döner." : "Harita yürüdüğün yöne dönüyor");
+    } else mapView.heading = false;
     if (viewFloor() !== mapView.mountedFloor) refreshMap();
-    window.Map3D && window.Map3D.follow(true);
+    if (window.Map3D) { window.Map3D.follow(true); window.Map3D.setHeadingMode(mapView.heading); }
     syncFabs();
   });
   $("fVoice").addEventListener("click", () => { buzz(); Nav.setVoice(!Nav.voice()); syncFabs(); toast(Nav.voice() ? "Sesli yönlendirme açık" : "Sesli yönlendirme kapalı"); });

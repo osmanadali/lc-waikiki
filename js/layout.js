@@ -3,7 +3,7 @@
 (() => {
   "use strict";
   const S = window.STORE;
-  const W = 400, H = 270, M_PER_PX = 0.1;
+  const W = (S.size && S.size.w) || 400, H = (S.size && S.size.h) || 270, M_PER_PX = 0.1;
 
   const zoneById = {};
   S.floors.forEach((f) => f.zones.forEach((z) => (zoneById[z.id] = { ...z, floor: f.id })));
@@ -24,7 +24,7 @@
   }
 
   // Reyonun önündeki manken podyumu (yer varsa)
-  const PODIUM_ZONES = new Set(["Z-KAD", "Z-ERK", "Z-COC"]);
+  const PODIUM_ZONES = new Set(["Z-KAD", "Z-ERK", "Z-COC", "Z-SPR"]);
   function podium(z) {
     if (!PODIUM_ZONES.has(z.id)) return null;
     const rs = shelfRects(z);

@@ -19,6 +19,11 @@ Mağazada müşteriye açmak için: her reyona / girişe **QR kod** asılır, QR
 
 ## Uygulama düzeni (mobil)
 
+- **Mağaza (örnek):** 56 × 36 m, 2 kat, 10 satış reyonu (Kadın, Aksesuar & Çanta, Ayakkabı, İç Giyim, Fırsat Reyonu, Erkek, Çocuk, Bebek, Spor, Ev & Yaşam), 41 ürün.
+- **Stok ve indirim:** her üründe stok rozeti (Stokta / Son N / Tükendi), toplam adet ve hangi bedenlerin olduğu; indirimli ürünlerde eski fiyat üstü çizili + yüzde rozeti. "% İndirimli" ve "Stokta olan" filtreleri. 3D haritada indirimli rafların üstünde kırmızı "%NN İNDİRİM" tabelası. Tükenmiş üründe uyarı.
+- **Otomatik konum:** "Beni rafa götür"e basınca adım/pusula sensörleri kendiliğinden başlar; konum bilinmiyorsa girişten başlanır (±5 m, QR veya haritaya dokunarak kesinleşir) ve yol tarifi hemen başlar. Mavi nokta her adımda ilerler; **yön modunda** harita kullanıcının yürüdüğü yöne döner (konum düğmesine ikinci dokunuş).
+- **Alt sayfalar:** ürün penceresi yarım ekran açılır, parmakla yukarı çekince tam ekran olur, aşağı atınca kapanır; harita kartı aşağı itilince yalnızca başlık kalır.
+
 - **Alt sekmeler:** Ara · Harita · Personel. Üst barda "?" tanıtım turunu yeniden açar.
 - **Ara:** ürün adı/renk/kodla arama, kategori çipleri, son bakılanlar, ürün görseli (kıyafet tipi ve renginde çizim), stok rozeti.
 - **Ürün kartı (alt sayfa):** kat/reyon/raf, "Beni rafa götür", "Haritada gör", rotalı kat planı, beden stoğu. Tutamaçtan aşağı çekince ya da telefonun geri tuşuyla kapanır.
