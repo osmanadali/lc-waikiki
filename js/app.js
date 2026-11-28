@@ -1118,6 +1118,41 @@
     else if (mapView.selected) selectShelf(null);
   });
 
+  // ================================================================ Görünür alan
+  // iOS/gömülü görüntüleyicide belge kayabiliyor ve dvh yanlış ölçülebiliyor: yüksekliği gerçek
+  // görünür alandan al, belge kaydırmasını hep sıfırla.
+  // Gömülü görüntüleyici iframe'i ekrandan uzun ya da kaymış yerleştirebilir: IntersectionObserver
+  // (kök verilmezse en üst pencereye göre ölçer) sayfanın ekranda gerçekten görünen kısmını verir.
+  let visible = null;
+  try {
+    if (window.top !== window && "IntersectionObserver" in window) {
+      const probe = document.createElement("div");
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = "position:fixed;left:0;top:0;width:2px;height:100%;opacity:0;pointer-events:none;z-index:-1";
+      document.body.appendChild(probe);
+      new IntersectionObserver(([e]) => {
+        const r = e.intersectionRect, full = e.boundingClientRect.height;
+        visible = e.isIntersecting && r.height > 240 && full - r.height > 8 ? { top: Math.max(0, Math.round(r.top)), h: Math.round(r.height) } : null;
+        fitViewport();
+      }, { threshold: Array.from({ length: 101 }, (_, i) => i / 100) }).observe(probe);
+    }
+  } catch (_) {}
+  function fitViewport() {
+    const vv = window.visualViewport;
+    let h = Math.round(Math.min(window.innerHeight || 1e9, document.documentElement.clientHeight || 1e9, vv ? vv.height + vv.offsetTop : 1e9));
+    let top = 0;
+    if (visible) { top = visible.top; h = Math.min(h - top, visible.h); }
+    document.documentElement.style.setProperty("--app-top", top + "px");
+    if (h > 200 && h < 1e9) document.documentElement.style.setProperty("--app-h", h + "px");
+    if (window.scrollY || window.scrollX || document.scrollingElement.scrollTop) window.scrollTo(0, 0);
+    if (window.Map3D && window.Map3D.active() && window.Map3D.resize) window.Map3D.resize();
+  }
+  fitViewport();
+  ["resize", "orientationchange", "pageshow"].forEach((ev) => window.addEventListener(ev, () => { fitViewport(); setTimeout(fitViewport, 250); }));
+  if (window.visualViewport) { visualViewport.addEventListener("resize", fitViewport); visualViewport.addEventListener("scroll", fitViewport); }
+  window.addEventListener("scroll", () => { if (window.scrollY) window.scrollTo(0, 0); }, { passive: true });
+  document.addEventListener("focusout", () => setTimeout(fitViewport, 120));
+
   // ================================================================ Başlangıç
   renderHome();
   syncFavUI();
