@@ -132,13 +132,74 @@ reports.sort(key=lambda r: -r["at"])
 
 devices = {"iOS": 46, "Android": 52, "Diğer": 2}
 
+# ---------------------------------------------------------------- ürün ayrıntıları (kumaş, kalıp, bakım)
+# Ürün adındaki anahtar kelimelerden makul değerler; gerçek etiket verisi gelince değiştirilir.
+def low(x): return x.lower().replace("İ", "i").replace("I", "ı")
+FITS = [("wideleg", "Geniş paça (Wide Leg)"), ("wide leg", "Geniş paça (Wide Leg)"), ("flare", "İspanyol paça (Flare)"),
+        ("mom", "Mom Fit"), ("skinny", "Skinny Fit"), ("slim", "Slim Fit"), ("oversize", "Oversize"), ("relaxed", "Rahat kesim"),
+        ("regular", "Regular Fit"), ("standart", "Standart kalıp"), ("kruvaze", "Kruvaze"), ("crop", "Crop (kısa)")]
+CARE = {
+    "pamuk": ["40°C yıkama", "Orta ısıda ütü", "Ağartıcı kullanmayın"],
+    "denim": ["30°C ters yıkama", "Orta ısıda ütü", "Kurutma makinesi önerilmez"],
+    "yun": ["30°C hassas yıkama", "Düşük ısıda ütü", "Kuru temizleme"],
+    "sentetik": ["30°C yıkama", "Düşük ısıda ütü", "Kurutma makinesi önerilmez"],
+    "mont": ["30°C hassas yıkama", "Ütülemeyin", "Düz kurutun"],
+    "deri": ["Yıkamayın", "Nemli bezle silin", "Kuru temizleme"],
+    "ayakkabi": ["Yıkamayın", "Nemli bezle silin", "Isı kaynağından uzak kurutun"],
+    "triko": ["30°C hassas yıkama", "Sermeden düz kurutun", "Düşük ısıda ütü"],
+}
+def details(p):
+    n, t = low(p["name"]), p["cat"]
+    fit = next((v for k, v in FITS if k in n), None)
+    d = {}
+    if any(k in n for k in ["babet", "sneaker", "bot", "ayakkabı", "loafer", "topuklu", "terlik", "sandalet"]):
+        upper = "Süet görünümlü tekstil" if "süet" in n else "Suni deri (poliüretan)"
+        d = {"fabric": [["Dış", upper], ["İç", "Tekstil"], ["Taban", "TPR (kaymaz)"]], "care": CARE["ayakkabi"]}
+    elif "çanta" in n or "valiz" in n:
+        d = {"fabric": [["Dış", "%100 Poliüretan"], ["Astar", "%100 Polyester"]], "care": CARE["deri"]}
+    elif "şişme" in n or "kapitone" in n or "puf" in n:
+        d = {"fabric": [["Dış", "%100 Polyamid (su itici)"], ["Dolgu", "%100 Polyester elyaf"], ["Astar", "%100 Polyester"]], "care": CARE["mont"], "weight": "Dolgu 180 g/m²"}
+    elif "deri görünümlü" in n:
+        d = {"fabric": [["Dış", "%100 Poliüretan kaplama"], ["Astar", "%100 Polyester"]], "care": CARE["deri"]}
+    elif "kaşe" in n or "kaban" in n:
+        d = {"fabric": [["Dış", "%55 Polyester, %25 Viskon, %20 Yün"], ["Astar", "%100 Polyester"]], "care": CARE["yun"], "weight": "420 g/m²"}
+    elif "mont" in n or "ceket" in n or "trençkot" in n:
+        d = {"fabric": [["Dış", "%100 Pamuk gabardin"], ["Astar", "%100 Polyester"]], "care": CARE["pamuk"]}
+    elif "jean" in n or "denim" in n:
+        d = {"fabric": [["Kumaş", "%98 Pamuk, %2 Elastan"]], "care": CARE["denim"], "weight": "12 oz denim"}
+    elif "triko" in n or "kazak" in n or "hırka" in n:
+        d = {"fabric": [["Kumaş", "%50 Akrilik, %30 Polyester, %20 Pamuk"]], "care": CARE["triko"]}
+    elif "sweatshirt" in n or "eşofman" in n or "jogger" in n:
+        d = {"fabric": [["Kumaş", "%60 Pamuk, %40 Polyester (içi şardonlu)"]], "care": CARE["pamuk"], "weight": "320 g/m²"}
+    elif "elbise" in n:
+        d = {"fabric": [["Kumaş", "%95 Viskon, %5 Elastan"]], "care": CARE["sentetik"]}
+    elif "gömlek" in n or "tunik" in n:
+        fab = "%100 Pamuk flanel" if ("ekose" in n or "oduncu" in n) else "%100 Pamuk poplin"
+        d = {"fabric": [["Kumaş", fab]], "care": CARE["pamuk"]}
+    elif "pijama" in n or "gecelik" in n:
+        d = {"fabric": [["Kumaş", "%100 Pamuk"]], "care": CARE["pamuk"]}
+    elif "pantolon" in n or "tayt" in n:
+        d = {"fabric": [["Kumaş", "%64 Polyester, %33 Viskon, %3 Elastan"]], "care": CARE["sentetik"]}
+    elif "havlu" in n:
+        d = {"fabric": [["Kumaş", "%100 Pamuk havlu"]], "care": CARE["pamuk"], "weight": "450 g/m²"}
+    elif "nevresim" in n:
+        d = {"fabric": [["Kumaş", "%100 Pamuk ranforce"]], "care": CARE["pamuk"]}
+    else:
+        d = {"fabric": [["Kumaş", "%100 Pamuk"]], "care": CARE["pamuk"], "weight": "160 g/m² penye"}
+    if t in ("Bebek",):
+        d["fabric"] = [["Kumaş", "%100 Pamuk (organik)"]] if "Kumaş" == d["fabric"][0][0] else d["fabric"]
+        d["note"] = "Bebek cildine uygun, nikel içermeyen çıtçıt"
+    if fit: d["fit"] = fit
+    return d
+DETAILS = {p["sku"]: details(p) for p in PRODUCTS}
+
 out = {
     "generatedAt": TODAY.isoformat(),
     "note": "Bu dosyadaki tüm değerler sentetiktir (demo). Ürün adları, fiyatlar ve fotoğraflar lcw.com'dan.",
     "store": {"areaM2": 2 * (STORE["size"]["w"] / 10) * (STORE["size"]["h"] / 10), "floors": len(STORE["floors"]),
               "hours": "10:00–22:00", "city": "Mersin", "code": STORE.get("code", "LCY2")},
     "barcodes": barcodes, "backroom": backroom, "sales7": sales7, "reorder": reorder,
-    "staff": STAFF, "beacons": BEACONS,
+    "staff": STAFF, "beacons": BEACONS, "details": DETAILS,
     "analytics": {"days": days, "hourly": hourly, "hours": HOURS, "topQueries": topq, "zoneHeat": zone_heat, "devices": devices},
     "reports": reports,
 }

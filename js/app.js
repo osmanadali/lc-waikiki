@@ -389,6 +389,8 @@
     document.querySelector(".sheet-scroll").scrollTop = 0;
     if (!wasOpen) { productSheet.open("full"); pushLayer("sheet", () => closeSheet(true)); }
     if (currentTab === "home") renderHome();
+    $("dSpec").innerHTML = specHTML(p, false);
+    $("dSpecWrap").hidden = !$("dSpec").innerHTML;
   }
   function renderSizes() {
     const p = current;
@@ -544,7 +546,7 @@
     if (window.Map3D) return Promise.resolve(true);
     if (!has3D) return Promise.resolve(false);
     if (!loading3D) {
-      const files = ["vendor/three.min.js", "vendor/OrbitControls.js", "vendor/BufferGeometryUtils.js", "js/models3d.js", "js/map3d.js"];
+      const files = ["vendor/three.min.js", "vendor/OrbitControls.js", "vendor/BufferGeometryUtils.js", "js/models3d.js", "js/map3d.js", "js/rack3d.js"];
       loading3D = files.reduce((pr, src) => pr.then(() => new Promise((res, rej) => {
         const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
       })), Promise.resolve()).then(() => !!window.Map3D).catch(() => false);
@@ -782,7 +784,80 @@
   function onMapTap(p) {
     if (mapView.route) return;                      // rota sırasında dokunuş seçimi değiştirmesin
     buzz();
-    selectShelf(shelfAt(p), false);
+    const sel = shelfAt(p);
+    selectShelf(sel, false);
+    if (sel) openRack(sel.zone, sel.shelf, null, lastTap);
+  }
+
+  // ---------- Raf önizleme: raf kullanıcının önünde büyür, kıyafetler askıda döner
+  let lastTap = null;
+  $("mapStage").addEventListener("pointerdown", (e) => { lastTap = { x: e.clientX, y: e.clientY }; }, true);
+  let rackViaBack = false;
+  // Kumaş, kalıp, ağırlık, bakım (sentetik: SYNTH.details)
+  const CARE_ICON = {
+    yika: '<svg viewBox="0 0 24 24"><path d="M3 7l2 12h14l2-12"/><path d="M3 7c2 1.6 4 1.6 6 0s4-1.6 6 0 4 1.6 6 0"/></svg>',
+    utu: '<svg viewBox="0 0 24 24"><path d="M4 17h16l-2-7a3 3 0 0 0-3-2H8"/><path d="M4 17c0-4 3-7 7-7"/></svg>',
+    kuru: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="12" cy="12" r="5"/></svg>',
+    sil: '<svg viewBox="0 0 24 24"><path d="M4 16c4-6 12-6 16 0"/><path d="M6 20h12"/></svg>'
+  };
+  const careIcon = (t) => /yıka/i.test(t) ? CARE_ICON.yika : /ütü/i.test(t) ? CARE_ICON.utu : /kuru|kurut/i.test(t) ? CARE_ICON.kuru : CARE_ICON.sil;
+  function specHTML(p, compact) {
+    const d = window.SYNTH && window.SYNTH.details && window.SYNTH.details[p.sku];
+    if (!d) return "";
+    const fab = d.fabric.map(([k, v]) => `<span class="sp-fab">${k === "Kumaş" ? "" : `<em>${esc(k)}</em>`}${esc(v)}</span>`).join("");
+    const rows = [
+      `<div class="sp"><small>Kumaş</small><b>${fab}</b></div>`,
+      d.fit ? `<div class="sp"><small>Kalıp</small><b>${esc(d.fit)}</b></div>` : "",
+      `<div class="sp"><small>Renk</small><b><i class="sw" style="background:${C.hex(C.colorOf(p.color))}"></i>${esc(p.color)}</b></div>`,
+      d.weight ? `<div class="sp"><small>Ağırlık</small><b>${esc(d.weight)}</b></div>` : "",
+      `<div class="sp care"><small>Bakım</small><b>${d.care.map((c) => `<span class="ci">${careIcon(c)}${esc(c)}</span>`).join("")}</b></div>`,
+      d.note ? `<div class="sp"><small>Not</small><b>${esc(d.note)}</b></div>` : "",
+      compact ? "" : `<div class="sp"><small>Ürün kodu</small><b>${esc(p.sku)}</b></div>`
+    ].join("");
+    return `<div class="spec-grid${compact ? " compact" : ""}">${rows}</div>`;
+  }
+  function rackCard(p, i, n) {
+    const nm = C.splitName(p.name), t = total(p), fav = favs.has(p.sku);
+    const sizes = Object.entries(p.stock).map(([sz, k]) =>
+      `<span class="rc-size${k === 0 ? " zero" : k <= 2 ? " low" : ""}" title="${esc(sz)}: ${k ? k + " adet" : "yok"}">${esc(sz)}${k > 0 && k <= 2 ? `<i>${k}</i>` : ""}</span>`).join("");
+    return `<div class="rc-head">
+        <span class="rc-img" style="${tint(p)}">${svgOf(p)}${photo(p)}</span>
+        <div class="rc-t">${nm.brand ? `<small>${esc(nm.brand)}</small>` : ""}<b>${esc(nm.title)}</b><div class="rc-price">${priceHTML(p)}</div></div>
+        <button class="rc-fav${fav ? " on" : ""}" data-act="fav" aria-pressed="${fav}" aria-label="Favorilere ekle">${HEART}</button>
+      </div>
+      <div class="rc-stock"><span class="${t ? "ok" : "no"}">${t ? `Bu rafta ${t} adet` : "Bu mağazada tükendi"}</span><span class="rc-count">${i + 1} / ${n}</span></div>
+      <div class="rc-sizes">${sizes}</div>
+      ${specHTML(p, true)}
+      <div class="rc-act"><button class="btn primary" data-act="route">Beni bu rafa götür</button><button class="btn" data-act="sheet">Ürün ayrıntısı</button></div>`;
+  }
+  function openRack(zone, shelf, sku, origin) {
+    if (!window.Rack3D) return;
+    const items = all().filter((p) => p.zone === zone && p.shelf === shelf);
+    if (!items.length) return;
+    const z = zoneById[zone];
+    const start = Math.max(0, sku ? items.findIndex((p) => p.sku === sku) : Math.floor((items.length - 1) / 2));
+    track("rack", { zone, shelf });
+    window.Rack3D.open({
+      items, start, origin,
+      title: `${z.name} · Raf ${shelf}`,
+      sub: `${floorName(z.floor)} · ${items.length} ürün`,
+      card: rackCard,
+      onAction(act, p) {
+        buzz();
+        if (act === "fav") {
+          toggleFav(p.sku);
+          const b = document.querySelector(".rack .rc-fav");
+          if (b) { const on = favs.has(p.sku); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
+        } else if (act === "sheet") { window.Rack3D.close(); setTimeout(() => openSheet(p.sku), 380); }
+        else if (act === "route") {
+          window.Rack3D.close();
+          if (mapView.route && mapView.route.zone === p.zone && mapView.route.shelf === p.shelf) return;
+          setTimeout(() => startRoute({ product: p, zone: p.zone, shelf: p.shelf }), 380);
+        }
+      },
+      onClose() { popLayer("rack", rackViaBack); rackViaBack = false; }
+    });
+    pushLayer("rack", () => { rackViaBack = true; window.Rack3D.close(); });
   }
 
   // ---------- Konumu haritada işaretleme
@@ -851,7 +926,7 @@
         title = ins.text; meta = ins.sub || "";
         showProgress = true;
         const more = (route.queue || []).length;
-        if (s.arrived) actions = btn("done", more ? `Buldum · sıradaki (${more})` : "Buldum", true) + (route.product ? btn("notfound", "Bulamadım") : btn("detail", "Ürün bilgisi"));
+        if (s.arrived) actions = btn("done", more ? `Buldum · sıradaki (${more})` : "Buldum", true) + btn("rack", "Rafa bak") + (route.product ? btn("notfound", "Bulamadım") : "");
         else if (Nav.simulating()) actions = btn("simstop", "Demoyu durdur", true);
         else if (s.atStairs) actions = btn("floor", s.target.floor > s.pos.floor ? `${floorName(s.target.floor)}a çıktım` : `${floorName(s.target.floor)}a indim`, true) + btn("qr", "QR okut");
         else actions = (s.sensors === "on" ? btn("qr", "Konumu düzelt") : btn("sensors", "Yürüyüşümü takip et", true)) + btn("sim", "Demo");
@@ -865,7 +940,7 @@
       title = `${z.name} · Raf ${mapView.selected.shelf}`;
       meta = `${floorName(z.floor)} · ${items.length ? items.length + " ürün" : "kayıtlı ürün yok"}`;
       shelfHTML = items.length ? items.map(card).join("") : '<div class="none">Bu rafta kayıtlı ürün yok. Personel ekranından ürün atanabilir.</div>';
-      actions = btn("goShelf", "Buraya git", true);
+      actions = btn("goShelf", "Buraya git", true) + (items.length ? btn("rackSel", "Rafı aç") : "");
       closable = true;
     } else {
       icon = s.pos ? "dot" : "ask"; iconCls = s.pos ? "" : "muted";
@@ -924,7 +999,9 @@
     else if (a === "floor") Nav.changeFloor(Nav.state.target.floor);
     else if (a === "done") { buzz([20, 40, 20]); track("found", { sku: mapView.route && mapView.route.product && mapView.route.product.sku }); nextStopOrEnd(); }
     else if (a === "notfound") reportNotFound();
+    else if (a === "rack" && mapView.route) { const r = b.getBoundingClientRect(); openRack(mapView.route.zone, mapView.route.shelf, mapView.route.product && mapView.route.product.sku, { x: r.left + r.width / 2, y: r.top }); }
     else if (a === "detail") { const p = mapView.route && mapView.route.product; endRoute(); if (p) openSheet(p.sku); }
+    else if (a === "rackSel" && mapView.selected) { const r = b.getBoundingClientRect(); openRack(mapView.selected.zone, mapView.selected.shelf, null, { x: r.left + r.width / 2, y: r.top }); }
     else if (a === "goShelf" && mapView.selected) startRoute({ zone: mapView.selected.zone, shelf: mapView.selected.shelf });
     else if (a === "sensors") {
       const r = await Nav.startSensors();
@@ -1391,5 +1468,5 @@
     window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   }
 
-  window.App = { setTab, openSheet, startRoute, endRoute, mapView };
+  window.App = { setTab, openSheet, startRoute, endRoute, mapView, openRack };
 })();

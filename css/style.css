@@ -477,3 +477,72 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.01em; }
 .sync.re i { background: #e39b00; }
 .qr-x { position: absolute; top: calc(12px + var(--sat)); left: max(12px, var(--sal)); z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55); color: #fff; font-size: 20px; display: grid; place-items: center; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .qr-panel { position: relative; z-index: 1; }
+
+/* ---- Raf önizleme (askıdan çek, çevir, bak) */
+.rack { position: fixed; left: 0; right: 0; top: var(--app-top, 0px); height: var(--app-h, 100%); z-index: 55; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none;
+  background: radial-gradient(120% 70% at 50% 28%, #fbfaf7 0%, #eeebe4 55%, #dcd7cd 100%); }
+.rack::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(120,108,92,.10) 40%, rgba(120,108,92,.16) 100%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rack { background: radial-gradient(120% 70% at 50% 28%, #353b45 0%, #22262d 60%, #15181d 100%); } }
+.rack-open #mapStage canvas { filter: blur(6px) saturate(.8); transition: filter .5s; }
+.rack-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+.rack-top { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: flex-start; gap: 10px; padding: calc(12px + var(--sat)) max(14px, var(--sar)) 0 max(16px, var(--sal)); pointer-events: none; }
+.rack-title { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.rack-title b { font-family: var(--display); font-size: 20px; letter-spacing: -.015em; color: #141917; }
+.rack-title small { font-size: 13px; color: #5d6470; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rack-title b { color: #f2f3f5; } :root:not([data-theme="light"]) .rack-title small { color: #a6adb8; } }
+.rack-x { pointer-events: auto; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(20, 25, 23, .78); color: #fff; font-size: 18px; display: grid; place-items: center; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: transform .12s; }
+.rack-x:active, .rack-nav:active, .rack .btn:active, .rc-fav:active { transform: scale(.97); }
+.rack-nav { position: absolute; z-index: 3; top: 38%; width: 40px; height: 56px; border: 0; border-radius: 12px; background: rgba(255,255,255,.55); color: #141917; font-size: 30px; line-height: 1; display: grid; place-items: center; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: opacity .2s, transform .12s; }
+.rack-nav.prev { left: max(8px, var(--sal)); } .rack-nav.next { right: max(8px, var(--sar)); }
+.rack-nav:disabled { opacity: 0; pointer-events: none; }
+@media (hover: none) { .rack-nav { width: 32px; height: 46px; font-size: 24px; background: rgba(255,255,255,.35); } }
+.rack-hint { position: absolute; z-index: 3; left: 50%; top: 52%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 999px; background: rgba(20,25,23,.72); color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; transition: opacity .4s, transform .4s; white-space: nowrap; }
+.rack-hint i { width: 26px; height: 14px; border-radius: 7px; border: 2px solid #fff; position: relative; }
+.rack-hint i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: rackHint 1.4s cubic-bezier(.77,0,.175,1) infinite alternate; }
+@keyframes rackHint { to { transform: translateX(10px); } }
+.rack-hint.gone { opacity: 0; transform: translate(-50%, 8px); }
+.rack-bottom { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 0 max(10px, var(--sar)) calc(10px + var(--sab)) max(10px, var(--sal)); display: grid; gap: 8px; justify-items: center; }
+.rack-dots { display: flex; gap: 6px; min-height: 6px; }
+.rack-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(20,25,23,.25); transition: width .25s cubic-bezier(.23,1,.32,1), background .25s; cursor: pointer; }
+.rack-dots i.on { width: 18px; background: var(--brand); }
+.rack-card { width: 100%; max-width: 520px; background: var(--surface); color: var(--ink); border-radius: 18px; padding: 12px 12px 12px; box-shadow: 0 12px 40px rgba(20,25,23,.18), 0 1px 0 rgba(20,25,23,.06); display: grid; gap: 10px; }
+.rc-head { display: flex; gap: 11px; align-items: center; }
+.rc-img { position: relative; width: 54px; height: 70px; border-radius: 10px; overflow: hidden; flex: none; background: color-mix(in srgb, var(--tint, #ccc) 18%, var(--img-b)); display: grid; place-items: center; color: var(--ink-2); }
+.rc-img svg { width: 80%; height: 80%; }
+.rc-img .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rc-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.rc-t small { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+.rc-t b { font-family: var(--display); font-size: 16px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rc-price { font-family: var(--display); font-weight: 800; font-size: 18px; }
+.rc-fav { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--ink); transition: transform .12s; }
+.rc-fav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
+.rc-fav.on { color: var(--sale); } .rc-fav.on svg { fill: currentColor; }
+.rc-stock { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; }
+.rc-stock .ok { color: #1e7b4c; } .rc-stock .no { color: var(--sale); }
+.rc-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.rc-sizes { display: flex; flex-wrap: wrap; gap: 6px; }
+.rc-size { position: relative; min-width: 40px; padding: 7px 9px; text-align: center; border: 1px solid var(--line); border-radius: 9px; font-weight: 800; font-size: 13.5px; background: var(--bg); }
+.rc-size.zero { color: var(--muted); text-decoration: line-through; opacity: .55; }
+.rc-size.low { border-color: #e39b00; }
+.rc-size i { position: absolute; top: -7px; right: -6px; font-style: normal; font-size: 10.5px; background: #e39b00; color: #fff; border-radius: 999px; min-width: 16px; padding: 1px 4px; }
+.rc-act { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+.rc-act .btn { padding: 12px 8px; }
+
+/* ---- Ürün bilgileri (kumaş, kalıp, bakım) */
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.spec-grid .sp { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: grid; gap: 3px; min-width: 0; }
+.spec-grid .sp:first-child, .spec-grid .care { grid-column: 1 / -1; }
+.spec-grid small { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+.spec-grid b { font-size: 13.5px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.sp-fab em { font-style: normal; color: var(--muted); font-weight: 700; margin-right: 4px; }
+.sp-fab { display: inline; }
+.sw { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line); display: inline-block; }
+.ci { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.ci svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+/* Raf kartında yatay kaydırılan şerit: sahneyi kapatmasın */
+.spec-grid.compact { display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -12px; padding: 0 12px 2px; scrollbar-width: none; touch-action: pan-x; }
+.spec-grid.compact::-webkit-scrollbar { display: none; }
+.spec-grid.compact .sp { flex: none; max-width: 78%; scroll-snap-align: start; }
+.spec-grid.compact b { font-size: 12.5px; flex-wrap: nowrap; white-space: nowrap; }
+.spec-grid.compact .sp:first-child b { white-space: normal; flex-wrap: wrap; }

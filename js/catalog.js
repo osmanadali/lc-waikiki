@@ -30,7 +30,7 @@
     const n = name.toLocaleLowerCase("tr");
     const kid = cat === "Çocuk" || cat === "Bebek";
     if (/uyku tulumu|tulum|zıbın/.test(n)) return "onesie";
-    if (/topuklu|babet|sneaker|\bbot\b|ayakkabı/.test(n)) return /\bbot\b/.test(n) ? "boot" : "shoe";
+    if (/topuklu|babet|sneaker|\bbot\b|ayakkabı|loafer|sandalet|terlik|çizme|patik|makosen/.test(n)) return /\bbot\b|çizme/.test(n) ? "boot" : "shoe";
     if (/çanta|valiz/.test(n)) return "bag";
     if (/havlu|nevresim|\bbere\b|\bkemer\b/.test(n)) return "fold";
     if (/elbise/.test(n)) return "dress";

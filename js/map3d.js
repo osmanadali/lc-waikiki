@@ -800,7 +800,7 @@
     const tmp = new T.Vector3();
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
-      if (document.hidden) return;
+      if (document.hidden || window.Map3DPaused) return;     // raf önizlemesi açıkken harita çizilmez
       const busy = interacting || fly || twist != null || (follow && user.visible) || now - lastInteract < 900;
       if (!busy && now - lastRender < 1000 / 30 - 1) return;
       const frame = now - lastRender;
