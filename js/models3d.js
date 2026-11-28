@@ -51,7 +51,8 @@
     if (glbPromise) return glbPromise;
     if (!T.GLTFLoader) return (glbPromise = Promise.resolve(false));
     glbPromise = new Promise((res) => {
-      new T.GLTFLoader().load(url, (g) => {
+      const loader = new T.GLTFLoader();
+      const onLoad = (g) => {
         g.scene.traverse((o) => {
           if (!o.isMesh) return;
           const geo = o.geometry;
@@ -67,7 +68,15 @@
           glb[o.name] = geo;
         });
         res(true);
-      }, undefined, () => res(false));
+      };
+      // Yedek: .glb sunmayan barındırıcılar için base64 metin sürümü (<url>.txt)
+      const fallback = () => fetch(url + ".txt").then((r) => (r.ok ? r.text() : Promise.reject()))
+        .then((b64) => {
+          const bin = atob(b64.trim()), buf = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+          loader.parse(buf.buffer, "", onLoad, () => res(false));
+        }).catch(() => res(false));
+      loader.load(url, onLoad, undefined, fallback);
     });
     return glbPromise;
   }
