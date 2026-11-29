@@ -577,3 +577,5 @@ h1, h2, h3 { font-family: var(--display); letter-spacing: -.01em; }
 .tour-privacy a, .footnote a { color: inherit; font-weight: 800; }
 button.tool { width: 100%; text-align: left; font: inherit; cursor: pointer; }
 .home-body:not(.ready) { visibility: hidden; }
+.offline-chip { position: fixed; left: 50%; top: calc(var(--app-top, 0px) + 8px + var(--sat)); transform: translate(-50%, -140%); z-index: 90; background: #2b2f36; color: #fff; font: 800 12.5px var(--font); padding: 7px 12px; border-radius: 999px; box-shadow: var(--shadow); transition: transform .3s cubic-bezier(.23,1,.32,1); pointer-events: none; }
+.offline-chip.on { transform: translate(-50%, 0); }

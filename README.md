@@ -19,6 +19,14 @@ Pilot mağaza: **LCY2 Mersin**. Mersin bölgesinde iletişimi en kolay kurulan m
 | Mağaza paneli | `dashboard.html` | KPI'lar, 30 gün eğilim, saatlik profil, aramalar, reyon yoğunluğu, stok uyarıları, bildirimler, beacon sağlığı |
 | Beacon konumu | `js/beacons.js` | Trilaterasyon + adım sayar füzyonu, doğruluk testi |
 | Telefon uygulaması | `native/` | Capacitor 6 (Android + iOS), BLE tarama ve barometre köprüsü. Bkz. `docs/native-uygulama.md` |
+| Raf önizleme | `js/rack3d.js` | Rafa dokun → raf önünde büyür; kıyafet askıda döner, kaydırarak gez, 360° incele; "Ürün ayrıntısı" ile bölünmüş görünüm |
+| Ürüne özel 3B modeller | `tools/blender/` | Blender (bpy) ile: kumaş simülasyonlu kıyafet varyantları (`models/g`), fotoğraftan tarif çıkarılmış ayakkabı/çanta (`models/p`), genel modeller (`models/garments.glb`) |
+| Gizlilik | `privacy.html` | KVKK aydınlatma (taslak), anonim istatistik kapatma, "verilerimi sil" |
+| Rakip analizi | `docs/rakip-analizi.md` | Moda ve yapı market uygulamaları karşılaştırması, dersler |
+
+**Modelleri yeniden üretmek:** `python -m venv blenv && blenv/bin/pip install bpy==5.3.0`, sonra `blenv/bin/python tools/blender/build_garments.py` (genel), `build_products.py` (ayakkabı/çanta), `garment_variants.py --shard=0/4` … (kıyafet varyantları, paralel çalıştırılabilir).
+
+**Kalite ölçümü (Lighthouse, mobil, Kasım 2026):** performans 84, erişilebilirlik 100, en iyi uygulamalar 100, SEO 100.
 
 Sunucuyla çalıştırma: `node server/server.js` → `http://localhost:8787`. Sunucusuz açılırsa uygulama yerel modda çalışır (veriler yalnızca o telefonda).
 

@@ -1510,6 +1510,14 @@
   window.addEventListener("scroll", () => { if (window.scrollY) window.scrollTo(0, 0); }, { passive: true });
   document.addEventListener("focusout", () => setTimeout(fitViewport, 120));
 
+  // ================================================================ Çevrimdışı göstergesi
+  const offEl = document.createElement("div");
+  offEl.className = "offline-chip"; offEl.setAttribute("role", "status");
+  offEl.textContent = "Çevrimdışı · harita ve ürünler önbellekten";
+  document.body.appendChild(offEl);
+  const syncOnline = () => offEl.classList.toggle("on", navigator.onLine === false);
+  addEventListener("online", syncOnline); addEventListener("offline", syncOnline); syncOnline();
+
   // ================================================================ Başlangıç
   renderHome();
   syncFavUI();
