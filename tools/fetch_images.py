@@ -33,3 +33,18 @@ for p in data["products"]:
         fail += 1
         print("HATA", p["sku"], e, file=sys.stderr)
 print(f"indirilen {ok}, zaten var {skip}, hata {fail} → {out}")
+
+# Kart görselleri: 300×400 küçük sürüm (img/t/), ~11 KB — liste ve raf ekranları hızlı açılsın
+try:
+    from PIL import Image
+    tdir = os.path.join(out, "t"); os.makedirs(tdir, exist_ok=True)
+    n = 0
+    for f in os.listdir(out):
+        if not f.endswith(".jpg"): continue
+        d = os.path.join(tdir, f)
+        if os.path.exists(d): continue
+        im = Image.open(os.path.join(out, f)).convert("RGB"); im.thumbnail((300, 400))
+        im.save(d, quality=78, optimize=True, progressive=True); n += 1
+    print(f"küçük görsel: {n} yeni → {tdir}")
+except ImportError:
+    print("Pillow yok: küçük görseller üretilmedi (pip install pillow); uygulama büyük görsele düşer")

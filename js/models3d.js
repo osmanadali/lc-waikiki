@@ -64,6 +64,9 @@
             for (let i = 0; i < c.count; i++) { rgb[i * 3] = c.getX(i); rgb[i * 3 + 1] = c.getY(i); rgb[i * 3 + 2] = c.getZ(i); }
             geo.setAttribute("color", new T.BufferAttribute(rgb, 3));
           }
+          // Askıya oturtma: askı kolları omuzların içinde kalsın, yalnızca kanca boyundan çıksın
+          const base = o.name.replace(/_lod$|_acc$/, "");
+          if (HANG[base] && base !== "pants" && !o.userData.fitted) { geo.translate(0, 0.034 * (HANG[base][1] || 1) ** 0.5, 0); o.userData.fitted = true; }
           geo.computeBoundingSphere();
           glb[o.name] = geo;
         });
@@ -81,6 +84,69 @@
     return glbPromise;
   }
   const hasGlb = (name) => !!glb[name];
+  // Ürüne özel kıyafet varyantı (models/g/<anahtar>.glb): yalnızca geometri (kumaş uygulamada)
+  const varCache = {};
+  function loadVariant(key) {
+    if (varCache[key]) return varCache[key];
+    const url = `models/g/${key}.glb`, loader = T.GLTFLoader ? new T.GLTFLoader() : null;
+    if (!loader) return Promise.resolve(null);
+    const info = (window.GARMENT_VARIANT_INFO || {})[key] || {};
+    const take = (g) => {
+      let geo = null;
+      g.scene.traverse((o) => { if (o.isMesh && !geo) geo = o.geometry; });
+      if (!geo) return null;
+      const uv = geo.attributes.uv;
+      if (uv) { for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); uv.needsUpdate = true; }
+      if (geo.attributes.color && geo.attributes.color.itemSize === 4) {
+        const c = geo.attributes.color, rgb = new Float32Array(c.count * 3);
+        for (let i = 0; i < c.count; i++) { rgb[i * 3] = c.getX(i); rgb[i * 3 + 1] = c.getY(i); rgb[i * 3 + 2] = c.getZ(i); }
+        geo.setAttribute("color", new T.BufferAttribute(rgb, 3));
+      }
+      if (info.fam !== "pants") geo.translate(0, 0.034 * (info.kid ? 0.84 : 1), 0);   // askı omuzların içinde
+      geo.computeBoundingSphere();
+      return geo;
+    };
+    varCache[key] = new Promise((res) => {
+      loader.load(url, (g) => res(take(g)), undefined, () => {
+        fetch(url + ".txt").then((r) => (r.ok ? r.text() : Promise.reject())).then((b64) => {
+          const bin = atob(b64.trim()), buf = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+          loader.parse(buf.buffer, "", (g) => res(take(g)), () => res(null));
+        }).catch(() => res(null));
+      });
+    });
+    return varCache[key];
+  }
+
+  // Ürüne özel model (models/p/<ürün kodu>.glb): kendi malzemeleriyle; yoksa null
+  const prodCache = {};
+  function loadProduct(sku) {
+    if (prodCache[sku]) return prodCache[sku];
+    if (!T.GLTFLoader) return Promise.resolve(null);
+    const url = `models/p/${sku}.glb`, loader = new T.GLTFLoader();
+    const fix = (g) => {
+      g.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        const ms = Array.isArray(o.material) ? o.material : [o.material];
+        ms.forEach((m) => {            // uygulama doğrusal çıkışla çiziyor: glTF (doğrusal) renkleri sRGB'ye
+          if (m.color) m.color.convertLinearToSRGB();
+          if (m.map) m.map.encoding = T.LinearEncoding;
+          m.envMapIntensity = 1;
+        });
+      });
+      return g.scene;
+    };
+    prodCache[sku] = new Promise((res) => {
+      loader.load(url, (g) => res(fix(g)), undefined, () => {
+        fetch(url + ".txt").then((r) => (r.ok ? r.text() : Promise.reject())).then((b64) => {
+          const bin = atob(b64.trim()), buf = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+          loader.parse(buf.buffer, "", (g) => res(fix(g)), () => res(null));
+        }).catch(() => res(null));
+      });
+    });
+    return prodCache[sku];
+  }
   // Haritada hafif sürüm; raf önizlemede ayrıntılı (hq)
   function garmentGeo(type, hq) {
     const fromGlb = hq ? (glb[type] || glb[type + "_lod"]) : (glb[type + "_lod"] || glb[type]);
@@ -560,7 +626,7 @@
   }
 
   window.Models3D = {
-    COLORS, PALETTES, colorOf, typeOf, isHanging, garmentGeo, garmentLength, Batch, mats, load, hasGlb, ACC,
+    COLORS, PALETTES, colorOf, typeOf, isHanging, garmentGeo, garmentLength, Batch, mats, load, hasGlb, ACC, loadProduct, loadVariant,
     rail, round, table, shelfUnit, wallBay, mannequin, cashDesk, fittingRooms
   };
 })();

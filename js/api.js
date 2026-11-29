@@ -75,7 +75,11 @@
     if (opts && opts.base) return { base: trimBase(opts.base), explicit: true };
     // file:// ile açıldıysa aynı köken yoktur
     if (!/^https?:$/.test(location.protocol)) return { base: "", off: true };
-    return { base: trimBase(location.origin), explicit: false };
+    // Aynı köken yalnızca sunucu kendini <meta name="reyonbul-api"> ile tanıtırsa denenir
+    // (statik barındırmada gereksiz /api/health isteği ve konsol hatası olmasın)
+    const meta = document.querySelector('meta[name="reyonbul-api"]');
+    if (meta) return { base: trimBase(meta.content && meta.content !== "same-origin" ? meta.content : location.origin), explicit: false };
+    return { base: "", off: true };
   }
 
   // Zaman aşımlı fetch; JSON döner, hata durumunda { status } ile fırlatır

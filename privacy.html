@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gizlilik ve KVKK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=Nunito:wght@500;700&display=swap" />
+  <style>
+    :root { --ink: #141917; --muted: #5d6470; --line: #dde1e7; --bg: #f6f7f9; --surface: #fff; --brand: #193db0; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #eef0f4; --muted: #a2a9b5; --line: #2c323c; --bg: #0f1216; --surface: #181c22; --brand: #6d8dff; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 500 15.5px/1.6 Nunito, system-ui, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+    a { color: var(--brand); }
+    h1 { font: 800 28px/1.15 Outfit, system-ui, sans-serif; margin: 10px 0 6px; letter-spacing: -.01em; }
+    h2 { font: 800 19px/1.25 Outfit, system-ui, sans-serif; margin: 28px 0 8px; }
+    .lede { color: var(--muted); margin: 0 0 18px; }
+    .box { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; vertical-align: top; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 700; }
+    .note { font-size: 13px; color: var(--muted); }
+    .back { display: inline-block; margin-bottom: 6px; text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="index.html">← Uygulamaya dön</a>
+    <h1>Gizlilik ve kişisel veriler</h1>
+    <p class="lede">Reyon Bul, mağazada aradığın ürünün yerini bulman için çalışır. Konumun yalnızca mağazanın içinde, yalnızca sen izin verdiğinde ve büyük ölçüde telefonunda işlenir.</p>
+
+    <div class="box"><b>Kısaca:</b> Hesap açman gerekmez. Adını, telefonunu, e-postanı istemeyiz. Mağaza içindeki konumun sunucuya gönderilmez; yol tarifi telefonunda hesaplanır. Kullanım istatistikleri anonimdir ve kapatılabilir.</div>
+
+    <h2>Hangi verileri işliyoruz?</h2>
+    <table>
+      <tr><th>Veri</th><th>Neden</th><th>Nerede</th><th>Ne kadar</th></tr>
+      <tr><td>Mağaza içi konum (QR, adım sayar, pusula, Bluetooth beacon sinyali)</td><td>Bulunduğun yeri ve rafa giden yolu göstermek</td><td>Yalnızca telefonunda</td><td>Son konum 15 dk saklanır, sonra silinir</td></tr>
+      <tr><td>Kamera görüntüsü</td><td>QR ve barkod okumak</td><td>Yalnızca telefonunda, kaydedilmez</td><td>Okuma bitince kapanır</td></tr>
+      <tr><td>Favoriler, son bakılanlar</td><td>Listeni hatırlamak</td><td>Telefonunun tarayıcı deposu</td><td>Sen silene kadar</td></tr>
+      <tr><td>"Bulamadım" ve "depodan iste" bildirimleri</td><td>Personelin ürünü bulup rafa koyması</td><td>Mağaza sunucusu (ürün kodu, raf, saat; kim olduğun değil)</td><td>90 gün</td></tr>
+      <tr><td>Anonim kullanım istatistiği (arama metni, rota başladı/bitti, hata kayıtları)</td><td>Uygulamayı ve mağaza düzenini iyileştirmek</td><td>Mağaza sunucusu, kişiyle ilişkilendirilmeden</td><td>13 ay; ayarlardan kapatılabilir</td></tr>
+      <tr><td>Personel PIN girişi</td><td>Raf atamalarını yetkili kişilerin yapması</td><td>Mağaza sunucusu (personel kodu)</td><td>Görev süresince</td></tr>
+    </table>
+
+    <h2>İzinler</h2>
+    <p><b>Hareket ve yön sensörleri:</b> adımlarını sayıp yürüdüğün yönü bulmak için. <b>Kamera:</b> yalnızca QR/barkod okurken. <b>Bluetooth (telefon uygulamasında):</b> mağaza tavanındaki işaretçilerin sinyal gücünü ölçmek için. Hiçbir izin zorunlu değildir; izin vermezsen QR okutarak ya da haritada yerine dokunarak devam edebilirsin.</p>
+
+    <h2>Kimlerle paylaşılır?</h2>
+    <p>Kişisel veri satılmaz ve reklam amacıyla kullanılmaz. Mağaza ve hizmet sağlayıcı (barındırma) dışında kimseyle paylaşılmaz. Yurt dışına aktarım yapılmaz.</p>
+
+    <h2>Hakların (KVKK m. 11)</h2>
+    <p>Verilerinin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini isteme, itiraz etme haklarına sahipsin. Telefonundaki verileri <b>Personel ekranı → Araçlar</b> veya tarayıcı ayarlarından silebilirsin. Başvuru: mağaza bilgi masası veya hizmet sağlayıcının iletişim adresi.</p>
+
+    <h2>Anonim istatistiği kapat</h2>
+    <div class="box">
+      <label><input type="checkbox" id="optout" /> Anonim kullanım istatistiği gönderme</label>
+      <p class="note" id="optmsg"></p>
+    </div>
+
+    <p class="note">Bu metin hizmetin işleyişini anlatan bir taslaktır; yayına almadan önce veri sorumlusu (mağaza/marka) ve hukuk danışmanı tarafından gözden geçirilmelidir. Reyon Bul, LC Waikiki'nin resmi uygulaması değildir. Sürüm: Kasım 2026.</p>
+  </main>
+  <script>
+    (function () {
+      const cb = document.getElementById("optout"), msg = document.getElementById("optmsg");
+      try { cb.checked = localStorage.getItem("reyonbul.optout") === "1"; } catch (_) {}
+      cb.addEventListener("change", () => {
+        try { localStorage.setItem("reyonbul.optout", cb.checked ? "1" : "0"); } catch (_) {}
+        msg.textContent = cb.checked ? "Kapatıldı. Bu telefondan istatistik gönderilmeyecek." : "Açık. Teşekkürler, uygulamayı iyileştirmemize yardım ediyorsun.";
+      });
+    })();
+  </script>
+</body>
+</html>

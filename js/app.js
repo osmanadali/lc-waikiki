@@ -19,7 +19,15 @@
   // Müşteri bildirimleri: ilk açılışta örnek (sentetik) bildirimlerle başla
   if (localStorage.getItem("reyonbul.reports") == null && window.SYNTH) persist("reyonbul.reports", window.SYNTH.reports.map((r, i) => ({ ...r, id: "seed-" + i })));
   // Anonim kullanım ölçümü (sunucu varsa gönderilir, yoksa sessizce yok sayılır)
-  function track(type, data) { try { if (window.Api) window.Api.track(type, data || {}); } catch (_) {} }
+  function track(type, data) {
+    try { if (localStorage.getItem("reyonbul.optout") === "1") return; } catch (_) {}
+    try { if (window.Api) window.Api.track(type, data || {}); } catch (_) {}
+  }
+  // Hata takibi: beklenmeyen hatalar anonim olarak bildirilir (konum/kişisel veri içermez)
+  let errCount = 0;
+  const reportErr = (msg, src, line) => { if (errCount++ < 5) track("error", { msg: String(msg).slice(0, 200), src: String(src || "").split("/").pop(), line: line || 0, v: "1.0" }); };
+  window.addEventListener("error", (e) => reportErr(e.message, e.filename, e.lineno));
+  window.addEventListener("unhandledrejection", (e) => reportErr(e.reason && (e.reason.message || e.reason), "promise", 0));
   let recent = store("reyonbul.recent", []);
   let favs = new Set(store("reyonbul.favs", []));
   const saveFavs = () => persist("reyonbul.favs", [...favs]);
@@ -61,14 +69,16 @@
   const HEART = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 
   // Ürün fotoğrafı: önce yerel kopya (img/<kod>.jpg), olmazsa lcw.com görsel sunucusu, o da olmazsa çizim
-  const photo = (p) => {
+  // Kartlarda küçük (img/t/, ~11 KB), ürün sayfasında büyük fotoğraf; yoksa büyüğe, o da yoksa uzak kaynağa düşer
+  const photo = (p, big, eager) => {
     if (!p.img && !p.sku) return "";
     const remote = p.img && /^https:\/\//.test(p.img) ? p.img : "";
-    return `<img class="ph" src="img/${esc(p.sku)}.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb${remote ? ` data-remote="${esc(remote)}"` : ""}>`;
+    return `<img class="ph" src="img/${big ? "" : "t/"}${esc(p.sku)}.jpg" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" referrerpolicy="no-referrer" data-fb${remote ? ` data-remote="${esc(remote)}"` : ""}>`;
   };
   document.addEventListener("error", (e) => {
     const t = e.target;
     if (!t || t.tagName !== "IMG" || !t.hasAttribute("data-fb")) return;
+    if (/\/img\/t\//.test(t.src)) { t.src = t.src.replace("/img/t/", "/img/"); return; }
     const r = t.getAttribute("data-remote");
     if (r && t.src !== r) { t.removeAttribute("data-remote"); t.src = r; } else t.remove();
   }, true);
@@ -90,9 +100,16 @@
   }
 
   let toastT = 0;
-  function toast(msg, ms = 2600) {
+  function toast(msg, ms = 2600, action) {
     const t = $("toast");
     t.textContent = msg;
+    if (action) {
+      const b = document.createElement("button");
+      b.className = "toast-act"; b.textContent = action.label;
+      b.addEventListener("click", () => { t.hidden = true; action.fn(); }, { once: true });
+      t.appendChild(b);
+      ms = Math.max(ms, 5000);
+    }
     t.classList.toggle("top", currentTab === "map");
     t.hidden = false;
     clearTimeout(toastT);
@@ -207,14 +224,15 @@
     const pos = Nav.state.pos;
     $("storeStrip").innerHTML = `<span class="si">${PIN}</span><span class="st"><b>${pos ? `${esc(nearestPlace(pos))} yakınındasın` : "LCY2 Mersin mağazasındasın"}</b><small><span class="open">Açık</span> · 10:00–22:00 · ${S.floors.length} kat · ${ps.length} ürün</small></span><span class="go">Harita ›</span>`;
     // Kampanya şeridi: her pano o grubun gerçek ürün fotoğraflarıyla
-    $("banners").innerHTML = BANNERS.map((b) => {
+    $("banners").innerHTML = BANNERS.map((b, bi) => {
       const items = ps.filter(PRESETS[b.key].pred).slice(0, 2);
       return `<button class="banner" data-open="${b.key}" style="--bcol:${b.col};background:${b.col}">
-        <span class="bimgs">${items.map((p) => `<img src="img/${esc(p.sku)}.jpg" alt="" loading="lazy" data-fb${p.img ? ` data-remote="${esc(p.img)}"` : ""}>`).join("")}</span>
+        <span class="bimgs">${items.map((p) => `<img src="img/t/${esc(p.sku)}.jpg" alt="" ${bi === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" data-fb${p.img ? ` data-remote="${esc(p.img)}"` : ""}>`).join("")}</span>
         <span class="btxt"><span class="beye">${esc(b.eye)}</span><span class="btitle">${esc(b.title)}</span><span class="bsub">${esc(b.sub)}</span><span class="bcta">Ürünlere bak</span></span>
       </button>`;
     }).join("");
     $("bannerDots").innerHTML = BANNERS.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
+    document.querySelector(".home-body").classList.add("ready");
     // Reyon çemberleri
     $("catCircles").innerHTML = sellZones.map((z) => {
       const p = ps.find((x) => x.zone === z.id);
@@ -364,7 +382,7 @@
     recent = [sku, ...recent.filter((s) => s !== sku)].slice(0, 12);
     persist("reyonbul.recent", recent);
     const nm = C.splitName(p.name);
-    $("dThumb").innerHTML = svgOf(p) + photo(p);
+    $("dThumb").innerHTML = svgOf(p) + photo(p, true, true);
     $("dThumb").setAttribute("style", tint(p));
     $("dBrand").textContent = nm.brand || p.cat;
     $("dTitle").textContent = nm.title;
@@ -431,6 +449,10 @@
   $("dColors").addEventListener("click", (e) => { const b = e.target.closest("[data-variant]"); if (b && b.dataset.variant !== current.sku) openSheet(b.dataset.variant); });
   function closeSheet(viaBack) {
     if ($("sheet").hidden) return;
+    if (document.documentElement.classList.contains("rack-split")) {          // bölünmüş görünümden çık: raf tam ekrana döner
+      document.documentElement.classList.remove("rack-split");
+      if (window.Rack3D && window.Rack3D.active()) window.Rack3D.dock(false);
+    }
     productSheet.close(() => { $("sheet").hidden = true; });
     popLayer("sheet", viaBack);
   }
@@ -554,7 +576,7 @@
     if (window.Map3D) return Promise.resolve(true);
     if (!has3D) return Promise.resolve(false);
     if (!loading3D) {
-      const files = ["vendor/three.min.js", "vendor/OrbitControls.js", "vendor/BufferGeometryUtils.js", "vendor/GLTFLoader.js", "js/models3d.js", "js/map3d.js", "js/rack3d.js"];
+      const files = ["vendor/three.min.js", "vendor/OrbitControls.js", "vendor/BufferGeometryUtils.js", "vendor/GLTFLoader.js", "js/garment-variants.js", "js/models3d.js", "js/map3d.js", "js/rack3d.js"];
       loading3D = files.reduce((pr, src) => pr.then(() => new Promise((res, rej) => {
         const sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
       })), Promise.resolve())
@@ -839,7 +861,7 @@
       <div class="rc-stock"><span class="${t ? "ok" : "no"}">${t ? `Bu rafta ${t} adet` : "Bu mağazada tükendi"}</span><span class="rc-count">${i + 1} / ${n}</span></div>
       <div class="rc-sizes">${sizes}</div>
       ${specHTML(p, true)}
-      <div class="rc-act"><button class="btn primary" data-act="route">Beni bu rafa götür</button><button class="btn" data-act="sheet">Ürün ayrıntısı</button></div>`;
+      <div class="rc-act"><button class="btn primary" data-act="route">Beni bu rafa götür</button><button class="btn" data-act="sheet">Ürün ayrıntısı</button><button class="btn icon360" data-act="inspect" aria-label="360° incele">360°</button></div>`;
   }
   function openRack(zone, shelf, sku, origin) {
     if (!window.Rack3D) return;
@@ -859,14 +881,25 @@
           toggleFav(p.sku);
           const b = document.querySelector(".rack .rc-fav");
           if (b) { const on = favs.has(p.sku); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
-        } else if (act === "sheet") { window.Rack3D.close(); setTimeout(() => openSheet(p.sku), 380); }
+        } else if (act === "sheet") {
+          // Bölünmüş görünüm: raf kenarda kalır (kaydırılabilir), ürün ayrıntısı yanında büyük
+          document.documentElement.classList.add("rack-split");
+          window.Rack3D.dock(true);
+          openSheet(p.sku);
+        } else if (act === "inspect") {
+          if (window.Rack3D && window.Rack3D.inspect) window.Rack3D.inspect(true);
+        }
         else if (act === "route") {
           window.Rack3D.close();
           if (mapView.route && mapView.route.zone === p.zone && mapView.route.shelf === p.shelf) return;
           setTimeout(() => startRoute({ product: p, zone: p.zone, shelf: p.shelf }), 380);
         }
       },
-      onClose() { popLayer("rack", rackViaBack); rackViaBack = false; }
+      onFocus(p, docked) { if (docked) openSheet(p.sku); },
+      onClose() {
+        popLayer("rack", rackViaBack); rackViaBack = false;
+        if (document.documentElement.classList.contains("rack-split")) { document.documentElement.classList.remove("rack-split"); closeSheet(); }
+      }
     });
     pushLayer("rack", () => { rackViaBack = true; window.Rack3D.close(); });
   }
@@ -1289,16 +1322,34 @@
     const p = product(sku);
     $("sZone").value = p.zone; fillShelves(); $("sShelf").value = p.shelf;
   });
-  function move(sku, zone, shelf, src) {
+  function move(sku, zone, shelf, src, isUndo) {
     const before = product(sku);
+    const prev = state.moves[sku] ? { ...state.moves[sku] } : null;
     state.moves[sku] = { zone, shelf, at: Date.now(), src };
     state.log.unshift({ at: Date.now(), sku, from: `${before.zone}/${before.shelf}`, to: `${zone}/${shelf}`, src });
     state.log = state.log.slice(0, 30);
     save();
     if (window.Api) window.Api.pushMove({ sku, zone, shelf, src }).then((r) => { if (r && r.ok === false) toast(r.status === 401 ? "Sunucu PIN'i kabul etmedi; değişiklik yalnızca bu telefonda." : "Sunucu değişikliği reddetti: " + (r.error || r.status)); });
+    if (!isUndo) {
+      lastMove = { sku, prevZone: before.zone, prevShelf: before.shelf, hadOverride: !!prev };
+      setTimeout(() => toast(`Kaydedildi: Raf ${shelf}`, 5000, { label: "Geri al", fn: undoMove }), 50);
+    }
     renderLog();
     refreshLists();
   }
+  let lastMove = null;
+  function undoMove() {
+    if (!lastMove) return;
+    const m = lastMove; lastMove = null;
+    move(m.sku, m.prevZone, m.prevShelf, `${staffLabel()} · geri alındı`, true);
+    if (!m.hadOverride) { delete state.moves[m.sku]; save(); refreshLists(); }
+    toast("Geri alındı");
+  }
+  $("wipeLocal").addEventListener("click", () => {
+    if (!confirm("Favoriler, son bakılanlar, konum ve tercihler bu telefondan silinsin mi?")) return;
+    try { Object.keys(localStorage).filter((k) => k.startsWith("reyonbul.")).forEach((k) => localStorage.removeItem(k)); sessionStorage.clear(); } catch (_) {}
+    location.reload();
+  });
   $("sSave").addEventListener("click", () => {
     const sku = $("sSku").value.trim().toUpperCase();
     const msg = $("sMsg");

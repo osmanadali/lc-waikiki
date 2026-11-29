@@ -271,14 +271,20 @@ def details_for(sil, s, zf, half):
     return D
 
 
-def garment(name, sil, scale):
+def garment(name, sil, scale, half=None, opens=None, fab=None, extra=None):
+    """half/opens/fab/extra verilirse ürüne özel varyant: özel siluet (metre), açık kenarlar,
+    kumaş karakteri ve ayrıntı fonksiyonu extra(zf, half, poly, scale) → [nesneler]."""
     t0 = time.time()
-    key = sil
+    key = fab or sil
     thick, bend, mass, press = FABRIC[key]
     thick *= scale ** 0.5
-    half, poly = full_outline(sil, scale)
+    if half is None:
+        half, poly = full_outline(sil, scale)
+    else:
+        half = [tuple(p) for p in half]
+        poly = half + [(-x, y) for x, y in reversed(half) if x != 0]
     step = 0.0095 * (scale ** 0.7)
-    bpts, bopen = resample(poly, step, set(OPEN[key]), len(half))
+    bpts, bopen = resample(poly, step, set(opens if opens is not None else OPEN[key]), len(half))
     nb = len(bpts)
     # iç ızgara (altıgen düzen)
     xs = [p[0] for p in poly]; ys = [p[1] for p in poly]
@@ -353,7 +359,7 @@ def garment(name, sil, scale):
     shoulder_x = half[2][0]
     for v in me.vertices:
         x, y = v.co.x, v.co.y - Y_OFF
-        if sil == "pants":
+        if key == "pants":
             if y > -0.025 * scale: pins.append(v.index)
         else:
             ty = top_y(x)
@@ -365,7 +371,7 @@ def garment(name, sil, scale):
     def zf(x, y):
         d = dist_to_poly((x, y), poly)
         return (thick / 2) * min(1.0, d / (0.06 * scale ** 0.5)) ** 0.55
-    parts = details_for(sil, scale, zf, half)
+    parts = extra(zf, half, poly, scale) if extra else details_for(sil, scale, zf, half)
 
     # Kumaş simülasyonu
     mod = ob.modifiers.new("cloth", "CLOTH")

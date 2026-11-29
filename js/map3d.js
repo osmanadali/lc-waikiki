@@ -574,12 +574,27 @@
     accRing.renderOrder = 2; beam.renderOrder = 3; halo.renderOrder = 4;
     user.add(accRing, beamPivot, rim, dot, halo, pole);
     const userTarget = new T.Vector3();
-    let userHeading = null, userAcc = 2, userFloor = null, userInit = false, follow = !!opts.follow;
+    let userHeading = null, userAcc = 2, userAccS = 2, userFloor = null, userInit = false, follow = !!opts.follow;
+    // Ölü hesap: konum adım adım (≈0,5–1 sn) gelir; son güncellemelerden yürüme hızı tahmin edilir,
+    // nokta iki güncelleme arasında bu hızla akıcı ilerler, kritik sönümlü yay ile hedefe oturur.
+    const lastFix = new T.Vector3(), velo = new T.Vector3(), predicted = new T.Vector3(), userVel = new T.Vector3();
+    let lastFixT = 0;
     function setUser(pos, heading, acc) {
       if (!pos) { user.visible = false; dirty = true; return; }
+      const now = performance.now();
       userTarget.set(X(pos.x), Y(pos.floor), Z(pos.y));
+      const jump = !userInit || pos.floor !== userFloor || userTarget.distanceTo(lastFix) > 4;
+      if (jump) { velo.set(0, 0, 0); if (!userInit || pos.floor !== userFloor) { user.position.copy(userTarget); userVel.set(0, 0, 0); } }
+      else if (lastFixT) {
+        const dts = Math.max(0.05, (now - lastFixT) / 1000);
+        const v = userTarget.clone().sub(lastFix).divideScalar(dts);
+        v.y = 0;
+        if (v.length() > 2.2) v.setLength(2.2);                  // insan yürüyüşü üst sınırı
+        velo.lerp(v, 0.55);
+      }
+      lastFix.copy(userTarget); lastFixT = now;
+      userInit = true;
       userFloor = pos.floor;
-      if (!userInit) { user.position.copy(userTarget); userInit = true; }
       user.visible = true;
       userHeading = heading;
       userAcc = Math.max(0.6, acc || 1);
@@ -587,8 +602,22 @@
     }
     animated.push((t, dt = 0.016) => {
       if (!user.visible) return;
-      user.position.lerp(userTarget, 1 - Math.exp(-dt * 9));     // kare hızından bağımsız yumuşatma
-      const s = userAcc; accRing.scale.set(s, s, 1);
+      const since = Math.min(1.1, (performance.now() - lastFixT) / 1000);
+      predicted.copy(lastFix).addScaledVector(velo, since * (since < 1.1 ? 1 : 0));
+      // kritik sönümlü yay (k=70, c=2√k)
+      // kararlı tümleme: uzun karede (yavaş cihaz) küçük adımlara böl; çok uzaksa doğrudan atla
+      const kS = 70, cS = 2 * Math.sqrt(kS);
+      if (user.position.distanceTo(predicted) > 6 || !isFinite(user.position.x)) { user.position.copy(predicted); userVel.set(0, 0, 0); }
+      const nSub = Math.min(30, Math.ceil(dt / 0.008)), h = dt / nSub;
+      for (let k = 0; k < nSub; k++) {
+        const ax = (predicted.x - user.position.x) * kS - userVel.x * cS, az = (predicted.z - user.position.z) * kS - userVel.z * cS;
+        userVel.x += ax * h; userVel.z += az * h;
+        user.position.x += userVel.x * h; user.position.z += userVel.z * h;
+      }
+      user.position.y += (predicted.y - user.position.y) * (1 - Math.exp(-dt * 10));
+      userAccS += (userAcc - userAccS) * (1 - Math.exp(-dt * 3));
+      if (velo.lengthSq() > 0.01 || userVel.lengthSq() > 0.001) dirty = true;
+      const s = userAccS; accRing.scale.set(s, s, 1);
       if (userHeading != null) {
         beamPivot.visible = true;
         const want = -userHeading * Math.PI / 180;

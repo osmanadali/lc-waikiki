@@ -349,6 +349,13 @@ function serveStatic(req, res, pathname) {
     if (ext === ".js" && path.basename(file) === "sw.js") headers["Service-Worker-Allowed"] = "/";
     const ims = req.headers["if-modified-since"];
     if (ims && Math.floor(st.mtimeMs / 1000) <= Math.floor(Date.parse(ims) / 1000)) { res.writeHead(304, headers); return res.end(); }
+    if (ext === ".html") {                     // uygulamaya "sunucu burada" bilgisini ekle
+      let html = fs.readFileSync(file, "utf8").replace("</head>", '  <meta name="reyonbul-api" content="same-origin" />\n</head>');
+      const buf = Buffer.from(html, "utf8");
+      headers["Content-Length"] = buf.length; delete headers["Last-Modified"];
+      res.writeHead(200, headers);
+      return res.end(req.method === "HEAD" ? undefined : buf);
+    }
     res.writeHead(200, headers);
     if (req.method === "HEAD") return res.end();
     fs.createReadStream(file).on("error", () => res.destroy()).pipe(res);

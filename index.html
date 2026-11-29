@@ -6,12 +6,14 @@
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Reyon Bul</title>
+  <meta name="description" content="Mağazada aradığın ürünün katını, reyonunu ve rafını bul; beden stoğunu gör, adım adım rafa git." />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=optional" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Nunito:wght@500;600;700;800&display=optional" /></noscript>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -61,7 +63,7 @@
             <div class="block-head"><h2>Kadın dış giyim</h2><button class="link-btn" data-open="coats">Tümü</button></div>
             <div class="rail" id="railCoats"></div>
           </section>
-          <p class="footnote">Prototip · Ürün adları, fiyatlar, renkler ve görseller lcw.com'dan (<span id="fetchedAt"></span>). Raf yerleri, stok adetleri ve "örnek kampanya" indirimleri temsilidir. LC Waikiki'nin resmi uygulaması değildir.</p>
+          <p class="footnote">Prototip · Ürün adları, fiyatlar, renkler ve görseller lcw.com'dan (<span id="fetchedAt"></span>). Raf yerleri, stok adetleri ve "örnek kampanya" indirimleri temsilidir. LC Waikiki'nin resmi uygulaması değildir. <a href="privacy.html">Gizlilik ve KVKK</a></p>
         </div>
       </section>
 
@@ -223,6 +225,8 @@
               <a class="tool" href="qr.html"><b>Konum QR etiketleri</b><span>Reyonlara asılacak etiketleri yazdır</span></a>
               <a class="tool" href="labels.html"><b>Ürün etiketleri (barkod)</b><span>Her beden için EAN-13 askı etiketi yazdır</span></a>
               <a class="tool" href="dashboard.html"><b>Mağaza paneli</b><span>Kullanım, bulunamayan ürünler, stok uyarıları, beacon sağlığı</span></a>
+              <button class="tool" id="wipeLocal" type="button"><b>Bu telefondaki verilerimi sil</b><span>Favoriler, son bakılanlar, konum ve tercihler</span></button>
+              <a class="tool" href="privacy.html"><b>Gizlilik ve KVKK</b><span>Hangi veri, neden, ne kadar süre</span></a>
               <a class="tool" href="models.html"><b>3D model galerisi</b><span>Kıyafet, askılık ve manken modelleri</span></a>
             </div>
             <p id="diag" class="hint diag"></p>
@@ -340,7 +344,8 @@
             <div><span class="g-ico">👆</span><b>Rafa dokun</b><small>ürünlerini gör</small></div>
           </div>
           <h2>Mağazayı gez</h2>
-          <p>3D haritada reyonları, askılıkları ve kampanya panolarını gör. Çift dokununca o noktaya yaklaşır, pusula tüm mağazayı gösterir.</p>
+          <p>3D haritada reyonları, askılıkları ve kampanya panolarını gör. Rafa dokun: raf önünde büyür, kıyafetleri kaydırarak incele.</p>
+          <p class="tour-privacy">Konumun yalnızca mağaza içinde ve telefonunda işlenir; hesap gerekmez. <a href="privacy.html">Gizlilik ve KVKK</a></p>
         </article>
       </div>
       <div class="tour-foot">
@@ -352,15 +357,15 @@
 
   <div id="toast" class="toast" hidden role="status"></div>
 
-  <script src="js/data.js"></script>
-  <script src="js/synth.js"></script>
-  <script src="js/barcode.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/catalog.js"></script>
-  <script src="js/layout.js"></script>
-  <script src="js/nav.js"></script>
-  <script src="js/beacons.js"></script>
-  <script src="js/search.js"></script>
-  <script src="js/app.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/synth.js"></script>
+  <script defer src="js/barcode.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/catalog.js"></script>
+  <script defer src="js/layout.js"></script>
+  <script defer src="js/nav.js"></script>
+  <script defer src="js/beacons.js"></script>
+  <script defer src="js/search.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>

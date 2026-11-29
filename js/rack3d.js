@@ -32,12 +32,21 @@
   // ---------------------------------------------------------------- Kumaş dokusu
   // Düz renk yerine: dikey kıvrım gölgeleri, örgü grenli yüzey, yaka gölgesi, alt dikiş.
   const texCache = {};
-  function fabricTex(color, type) {
-    const key = color + type;
+  // Desen: ürün adından (ekose, çizgili, çiçek/desenli, baskılı, nakışlı, kadife, denim, triko)
+  function patternOf(name) {
+    const n = (name || "").toLocaleLowerCase("tr");
+    return /ekose|kareli/.test(n) ? "plaid" : /çizgili/.test(n) ? "stripe" : /çiçek|desenli|baklava/.test(n) ? "floral" :
+      /baskılı|baskı/.test(n) ? "print" : /nakış/.test(n) ? "embroid" : /kadife|fitilli/.test(n) ? "cord" :
+      /jean|denim/.test(n) ? "denim" : /triko|kazak/.test(n) ? "knit" : "";
+  }
+  function fabricTex(color, type, name) {
+    const pat = patternOf(name);
+    const key = color + type + pat;
     if (texCache[key]) return texCache[key];
     const c = document.createElement("canvas"); c.width = 256; c.height = 352;
     const x = c.getContext("2d");
     x.fillStyle = hex(color); x.fillRect(0, 0, 256, 352);
+    drawPattern(x, pat, color);
     const lum = ((color >> 16) & 255) * 0.3 + ((color >> 8) & 255) * 0.59 + (color & 255) * 0.11;
     const shade = lum > 140 ? 0.13 : 0.22, light = lum > 140 ? 0.05 : 0.09;
     // kıvrımlar (kumaşın askıda dökülmesi)
@@ -75,6 +84,44 @@
     return (texCache[key] = t);
   }
 
+  function drawPattern(x, pat, color) {
+    const lum = ((color >> 16) & 255) * 0.3 + ((color >> 8) & 255) * 0.59 + (color & 255) * 0.11;
+    const ink = lum > 140 ? "rgba(30,30,40," : "rgba(255,255,255,";
+    const rnd = (k) => { const v = Math.sin(k * 127.1) * 43758.5; return v - Math.floor(v); };
+    if (pat === "plaid") {
+      for (let i = 0; i < 256; i += 32) { x.fillStyle = ink + ".16)"; x.fillRect(i, 0, 12, 352); x.fillStyle = ink + ".1)"; x.fillRect(i + 18, 0, 3, 352); }
+      for (let j = 0; j < 352; j += 32) { x.fillStyle = ink + ".16)"; x.fillRect(0, j, 256, 12); x.fillStyle = ink + ".1)"; x.fillRect(0, j + 18, 256, 3); }
+      x.fillStyle = "rgba(200,40,40,.18)"; for (let i = 6; i < 256; i += 64) x.fillRect(i, 0, 2, 352); for (let j = 6; j < 352; j += 64) x.fillRect(0, j, 256, 2);
+    } else if (pat === "stripe") {
+      for (let j = 0; j < 352; j += 18) { x.fillStyle = ink + ".32)"; x.fillRect(0, j, 256, 7); }
+    } else if (pat === "floral") {
+      for (let k = 0; k < 70; k++) {
+        const cx = rnd(k) * 256, cy = rnd(k + 9) * 352, r = 4 + rnd(k + 3) * 5;
+        x.fillStyle = ["rgba(236,180,190,.85)", "rgba(250,240,220,.85)", "rgba(150,190,150,.8)"][k % 3];
+        for (let a = 0; a < 5; a++) { x.beginPath(); x.arc(cx + Math.cos(a * 1.257) * r, cy + Math.sin(a * 1.257) * r, r * 0.7, 0, 7); x.fill(); }
+        x.fillStyle = "rgba(240,200,80,.9)"; x.beginPath(); x.arc(cx, cy, r * 0.45, 0, 7); x.fill();
+      }
+    } else if (pat === "print") {
+      x.fillStyle = ink + ".75)"; x.font = "800 30px Outfit, system-ui, sans-serif"; x.textAlign = "center";
+      x.fillText("ORIGINAL", 128, 120); x.font = "700 16px Nunito, system-ui, sans-serif"; x.fillText("EST. 1988 · STUDIO", 128, 144);
+      x.strokeStyle = ink + ".6)"; x.lineWidth = 3; x.strokeRect(70, 88, 116, 66);
+    } else if (pat === "embroid") {
+      x.strokeStyle = ink + ".7)"; x.lineWidth = 2.5;
+      x.beginPath(); x.moveTo(150, 110); x.bezierCurveTo(140, 92, 116, 100, 128, 122); x.bezierCurveTo(140, 100, 164, 92, 150, 110); x.stroke();
+    } else if (pat === "cord") {
+      for (let i = 0; i < 256; i += 6) { x.fillStyle = "rgba(0,0,0,.12)"; x.fillRect(i, 0, 2, 352); x.fillStyle = "rgba(255,255,255,.07)"; x.fillRect(i + 3, 0, 1, 352); }
+    } else if (pat === "denim") {
+      for (let k = -352; k < 256; k += 4) { x.strokeStyle = "rgba(255,255,255,.07)"; x.beginPath(); x.moveTo(k, 352); x.lineTo(k + 352, 0); x.stroke(); }
+      const g = x.createRadialGradient(128, 200, 10, 128, 200, 160); g.addColorStop(0, "rgba(255,255,255,.14)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = g; x.fillRect(0, 0, 256, 352);
+      x.strokeStyle = "rgba(220,150,60,.6)"; x.setLineDash([4, 3]); x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, 344); x.lineTo(256, 344); x.stroke(); x.setLineDash([]);
+    } else if (pat === "knit") {
+      for (let j = 0; j < 352; j += 8) for (let i = 0; i < 256; i += 8) { x.fillStyle = (i + j) % 16 ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.06)"; x.fillRect(i, j, 4, 7); }
+      x.strokeStyle = "rgba(0,0,0,.12)"; x.lineWidth = 3;
+      for (const cx of [70, 186]) { x.beginPath(); for (let y = 40; y < 352; y += 22) { x.moveTo(cx - 10, y); x.quadraticCurveTo(cx, y + 11, cx + 10, y + 22); } x.stroke(); }
+    }
+  }
+
   // Askı etiketi (fiyat kartonu): ürünün kendi fiyatı, indirim varsa kırmızı
   function tagTex(p) {
     const c = document.createElement("canvas"); c.width = 160; c.height = 256;
@@ -110,6 +157,8 @@
     el.setAttribute("aria-label", `${o.title} raf önizleme`);
     el.innerHTML = `<canvas class="rack-gl"></canvas>
       <div class="rack-top"><div class="rack-title"><b></b><small></small></div><button class="rack-x" aria-label="Kapat">✕</button></div>
+      <button class="rack-back" aria-label="Rafa dön">‹ Rafa dön</button>
+      <div class="rack-insp" aria-hidden="true">Sürükle: döndür · İki parmak / tekerlek: yakınlaştır</div>
       <button class="rack-nav prev" aria-label="Önceki ürün">‹</button><button class="rack-nav next" aria-label="Sonraki ürün">›</button>
       <div class="rack-hint" aria-hidden="true"><i></i>Kaydırarak diğer ürünlere bak</div>
       <div class="rack-bottom"><div class="rack-dots"></div><div class="rack-card" aria-live="polite"></div></div>`;
@@ -176,7 +225,8 @@
       const turn = new T.Group(); swing.add(turn);
       const color = C.colorOf(p.color);
       const realModel = MD.hasGlb && MD.hasGlb(type);       // Blender modelinde düğme/pat gerçek geometri
-      const mat = new T.MeshStandardMaterial({ color: 0xffffff, map: MD.isHanging(type) ? fabricTex(color, realModel ? "plain" : type) : null, roughness: 0.88 });
+      const mat = new T.MeshStandardMaterial({ color: 0xffffff, map: MD.isHanging(type) ? fabricTex(color, realModel ? "plain" : type, p.name) : null,
+        roughness: /deri görünümlü/i.test(p.name) ? 0.42 : /süet/i.test(p.name) ? 0.97 : /şifon|saten/i.test(p.name) ? 0.55 : 0.88 });
       if (!MD.isHanging(type)) { mat.color.set(color); mat.roughness = 0.5; }
       mats.push(mat);
       const geo = MD.garmentGeo(type, true);
@@ -211,12 +261,41 @@
       return { glb: glbModel, p, type, pivot, swing, turn, mesh: g, mat, base: mat.color.clone(), th: 0, w: 0, thx: 0, wx: 0, drop: 0.55 + i * 0.07, dropV: 0, x: 0, vx: 0, ry: Math.PI / 2, ryV: 0 };
     });
 
+    // Askılı ürünler: ürüne özel kıyafet varyantı (models/g/<varyant>.glb) → geometri değişir, kumaş aynı
+    nodes.forEach((nd) => {
+      if (!MD.isHanging(nd.type) || !MD.loadVariant || !window.GARMENT_VARIANTS) return;
+      const key = window.GARMENT_VARIANTS[nd.p.sku];
+      if (!key) return;
+      MD.loadVariant(key).then((geo) => {
+        if (!geo || st !== s) return;
+        nd.mesh.geometry = geo;
+        nd.mesh.scale.set(1, 1, 1);
+        nd.glb = true;
+        if (geo.attributes.color) { nd.mat.vertexColors = true; nd.mat.needsUpdate = true; }
+      });
+    });
+    // Ürüne özel Blender modeli varsa (models/p/<kod>.glb) prosedürel modelin yerine geçer
+    nodes.forEach((nd, i) => {
+      if (MD.isHanging(nd.type) || !MD.loadProduct) return;
+      MD.loadProduct(nd.p.sku).then((sceneObj) => {
+        if (!sceneObj || st !== s) return;
+        const m = sceneObj.clone(true);
+        const k = nd.type === "bag" ? 1.15 : 1.5;
+        m.scale.setScalar(k);
+        m.traverse((o) => { if (o.isMesh) o.userData.idx = i; });
+        nd.turn.children.slice().forEach((c) => { if (c !== nd.mesh || true) nd.turn.remove(c); });
+        nd.turn.add(m);
+        nd.model = m;
+      });
+    });
+
     // ---------------------------------------------------------------- Durum
     const s = st = {
       o, el, renderer, scene, camera, nodes, mats, texs, shelfMode, railY,
       pos: clamp(o.start || 0, 0, n - 1), vel: 0, target: clamp(o.start || 0, 0, n - 1),
       dragging: false, focus: -1, intro: 0, introV: 0, introTarget: 1, closing: false, raf: 0, last: performance.now(),
-      spin: 0
+      spin: 0,
+      insp: 0, inspV: 0, inspTarget: 0, yaw: 0, yawV: 0, pitch: 0.15, zoom: 1, docked: false
     };
     if (reduceMotion) { s.intro = 1; nodes.forEach((nd) => (nd.drop = 0)); }
 
@@ -239,7 +318,7 @@
       renderer.setSize(W, H, false);
       camera.aspect = W / H;
       const card = el.querySelector(".rack-bottom").getBoundingClientRect().height;
-      const f = clamp(card / H, 0.2, 0.55);
+      const f = s && s.docked ? 0.02 : clamp(card / H, 0.2, 0.55);
       camera.setViewOffset(W, H, 0, (H * f) / 2 - 20, W, H);     // sahneyi kartın üstündeki alana ortala
       camera.updateProjectionMatrix();
       const vt = Math.tan((camera.fov * Math.PI) / 360);
@@ -248,6 +327,7 @@
       s.camD = Math.max(needW / 2 / ht, needH / 2 / vt);
     }
     resize();
+    s.resize = resize;
     const ro = new ResizeObserver(resize); ro.observe(el);
     s.ro = ro;
     const lookY = shelfMode ? railY + 0.1 : railY - 0.5;
@@ -255,7 +335,7 @@
     function placeCamera() {
       const t = s.intro;                                          // 0: haritadan bakış, 1: rafın önü
       const e = t;
-      const d = s.camD;
+      const d = s.camD * (1 - 0.42 * s.insp) * (s.insp > 0.01 ? s.zoom : 1);
       const from = new T.Vector3(0, 6.5, d + 6), to = new T.Vector3(0, lookY + (shelfMode ? 0.75 : 0.08), d);
       camera.position.lerpVectors(from, to, clamp(e, 0, 1.08));
       camera.position.y += Math.sin(Math.PI * clamp(e, 0, 1)) * 0.6;    // yay biçimli iniş
@@ -278,6 +358,7 @@
       el.querySelector(".prev").disabled = i === 0;
       el.querySelector(".next").disabled = i === n - 1;
       if (!first) { try { navigator.vibrate && navigator.vibrate(6); } catch (_) {} }
+      if (!first && o.onFocus) o.onFocus(items[i], s.docked);
     }
     setFocus(Math.round(s.pos), 0);
     cardEl.addEventListener("click", (e) => {
@@ -297,14 +378,36 @@
     const samples = [];
     let startX = 0, startY = 0, startPos = 0, moved = false, pid = null;
     const pxPerItem = () => Math.max(90, W * 0.42);
+    const pts = new Map();
+    let pinch0 = 0, zoom0 = 1;
     canvas.addEventListener("pointerdown", (e) => {
       if (s.closing) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (s.inspTarget && pts.size === 2) {
+        const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = s.zoom;
+      }
       pid = e.pointerId; canvas.setPointerCapture(pid);
       s.dragging = true; moved = false;
       startX = e.clientX; startY = e.clientY; startPos = s.pos;
       samples.length = 0; samples.push({ t: e.timeStamp, x: e.clientX });
     });
     canvas.addEventListener("pointermove", (e) => {
+      const prevPt = pts.get(e.pointerId);
+      if (prevPt) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (s.inspTarget) {                       // 360° inceleme: sürükle döndür, iki parmak yakınlaştır
+        if (pts.size >= 2 && pinch0) {
+          const [a, b] = [...pts.values()];
+          s.zoom = clamp(zoom0 * pinch0 / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), 0.55, 1.35);
+          moved = true; return;
+        }
+        if (!s.dragging || e.pointerId !== pid || !prevPt) return;
+        const ddx = e.clientX - prevPt.x, ddy = e.clientY - prevPt.y;
+        if (Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY) > 6) moved = true;
+        s.yaw += ddx * 0.012; s.yawV = ddx * 0.012 / Math.max(1, e.timeStamp - (s.lastMoveT || e.timeStamp - 16)) * 16;
+        s.lastMoveT = e.timeStamp;
+        s.pitch = clamp(s.pitch + ddy * 0.008, -0.9, 1.1);
+        return;
+      }
       if (!s.dragging || e.pointerId !== pid) return;
       const dx = e.clientX - startX;
       if (Math.abs(dx) > 6 || Math.abs(e.clientY - startY) > 6) { moved = true; hideHint(); }
@@ -317,7 +420,9 @@
       while (samples.length > 2 && e.timeStamp - samples[0].t > 100) samples.shift();
     });
     const end = (e) => {
+      pts.delete(e.pointerId); if (pts.size < 2) pinch0 = 0;
       if (!s.dragging || e.pointerId !== pid) return;
+      if (s.inspTarget) { s.dragging = false; try { canvas.releasePointerCapture(pid); } catch (_) {} if (!moved) tapAt(e); return; }
       s.dragging = false;
       try { canvas.releasePointerCapture(pid); } catch (_) {}
       if (!moved) { tapAt(e); return; }
@@ -332,6 +437,16 @@
       s.vel = v * 1000;
     };
     canvas.addEventListener("pointerup", end);
+    canvas.addEventListener("wheel", (e) => { if (!s.inspTarget) return; e.preventDefault(); s.zoom = clamp(s.zoom * (1 + e.deltaY * 0.0012), 0.55, 1.35); }, { passive: false });
+    function setInspect(on) {
+      s.inspTarget = on ? 1 : 0;
+      if (on) { s.yaw = 0; s.yawV = 0; s.pitch = 0.15; s.zoom = 1; s.target = Math.round(s.pos); }
+      el.classList.toggle("inspecting", on);
+      hideHint();
+      try { navigator.vibrate && navigator.vibrate(8); } catch (_) {}
+    }
+    s.setInspect = setInspect;
+    el.querySelector(".rack-back").addEventListener("click", () => setInspect(false));
     canvas.addEventListener("pointercancel", end);
     const ray = new T.Raycaster(), ndc = new T.Vector2();
     function tapAt(e) {
@@ -341,13 +456,13 @@
       const hit = ray.intersectObjects(nodes.map((nd) => nd.turn), true).find((h) => h.object.userData.idx != null);
       if (!hit) return;
       const i = hit.object.userData.idx;
-      if (i === s.focus) o.onAction && o.onAction("sheet", items[i]);
-      else goTo(i);
+      if (i === s.focus) setInspect(!s.inspTarget);
+      else if (!s.inspTarget) goTo(i);
     }
     s.onKey = (e) => {
       if (e.key === "ArrowLeft") goTo(Math.round(s.target) - 1);
       else if (e.key === "ArrowRight") goTo(Math.round(s.target) + 1);
-      else if (e.key === "Escape") close();
+      else if (e.key === "Escape") { if (s.inspTarget) setInspect(false); else close(); }
     };
     document.addEventListener("keydown", s.onKey);
 
@@ -356,6 +471,10 @@
       // giriş/çıkış yayı
       const ia = INTRO.k * (s.introTarget - s.intro) - INTRO.c * s.introV;
       s.introV += ia * dt; s.intro += s.introV * dt;
+      // inceleme yayı
+      const qa = INTRO.k * 1.4 * (s.inspTarget - s.insp) - INTRO.c * 1.2 * s.inspV;
+      s.inspV += qa * dt; s.insp += s.inspV * dt;
+      if (!s.dragging && s.inspTarget) { s.yaw += s.yawV; s.yawV *= Math.pow(0.0025, dt); }
       // ray konumu yayı (sürüklenmiyorsa)
       const prevPos = s.pos;
       if (!s.dragging) {
@@ -394,6 +513,21 @@
         nd.pivot.position.set(L.x, railY + nd.drop, L.z);
         nd.swing.rotation.set(nd.thx, 0, nd.th);
         nd.turn.rotation.y = nd.ry;
+        // 360° inceleme: odaktaki ürün raftan öne çıkar ve döner; diğerleri aşağı iner
+        const q = clamp(s.insp, 0, 1.2);
+        if (q > 0.001) {
+          if (i === Math.round(s.target)) {
+            const cy = shelfMode ? railY + 0.1 : railY - 0.42;
+            nd.pivot.position.lerp(new T.Vector3(0, (shelfMode ? cy : railY) + 0.02, 0.18), Math.min(1, q));
+            nd.turn.rotation.y = nd.ry + s.yaw * Math.min(1, q);
+            nd.pivot.rotation.x = s.pitch * Math.min(1, q) * (shelfMode ? 1 : 0.5);
+            nd.swing.rotation.set(nd.thx * (1 - q), 0, nd.th * (1 - q));
+            const sc = 1 + 0.35 * Math.min(1, q); nd.pivot.scale.setScalar(sc);
+          } else {
+            nd.pivot.position.y -= 2.4 * q * q;
+            nd.pivot.scale.setScalar(1);
+          }
+        } else { nd.pivot.rotation.x = 0; nd.pivot.scale.setScalar(1); }
         if (MD.isHanging(nd.type) && !nd.glb) nd.mesh.scale.z = 1 + 1.3 * (1 - Math.min(L.ad, 1));   // (prosedürel modelde) kumaşa hacim
         // kenardakiler hafif kararır (Cover Flow gölgesi)
         const dim = 1 - 0.25 * Math.min(L.ad, 1.6);
@@ -454,5 +588,15 @@
     s.o.onClose && s.o.onClose();
   }
 
-  window.Rack3D = { open, close, active: () => !!st };
+  // Kenara çekilme: ürün ayrıntısı açıkken raf ekranın yanında (geniş) ya da üstünde (dar) kalır
+  function dock(on) {
+    const s = st;
+    if (!s) return;
+    s.docked = !!on;
+    s.el.classList.toggle("docked", s.docked);
+    setTimeout(() => s.resize && s.resize(), 470);
+    if (s.docked && s.inspTarget) s.setInspect(false);
+  }
+  function inspect(on) { if (st && st.setInspect) st.setInspect(on); }
+  window.Rack3D = { open, close, dock, inspect, active: () => !!st, docked: () => !!(st && st.docked), focused: () => (st ? st.o.items[st.focus] : null) };
 })();
