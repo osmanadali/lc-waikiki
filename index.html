@@ -115,12 +115,14 @@
             <span class="route-text"><b id="mRouteName"></b><small id="mRouteSub"></small></span>
             <button id="mEnd" class="icon-btn small" aria-label="Rotayı bitir">✕</button>
           </div>
+          <button id="walkExit" class="map-pill walk-exit" hidden><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Haritaya dön</span></button>
           <div id="floorSeg" class="floor-seg" role="tablist" aria-label="Kat"></div>
         </div>
         <div class="map-fabs fab-stack" id="mapFabs">
           <button id="fCompass" class="fab" aria-label="Tüm mağazayı göster" title="Tüm mağaza"><svg viewBox="0 0 24 24" id="needle"><path d="M12 3l3.5 9h-7z" fill="#e3000f"/><path d="M12 21l-3.5-9h7z" fill="currentColor" opacity=".45"/></svg></button>
           <button id="fTilt" class="fab fab-text" aria-label="Üstten / açılı görünüm" title="Görünüm">2D</button>
           <button id="fLocate" class="fab" aria-label="Konumuma odaklan; tekrar dokun: yürüdüğün yöne çevir" title="Konumum"><svg viewBox="0 0 24 24" class="ico-follow"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3" stroke="currentColor" stroke-width="2"/></svg><svg viewBox="0 0 24 24" class="ico-heading"><path d="M12 2l7 19-7-4-7 4z" fill="currentColor"/></svg></button>
+          <button id="fWalk" class="fab" aria-label="Mağazada birinci şahıs gez" title="Mağazada gez"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2" fill="currentColor"/><path d="M10.5 21l2-6.5 2.5 2.5V21M9 11l3-3.5 3 2.5 2.5 1M12 7.5l-1.5 6M8 21l2.5-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button id="fVoice" class="fab" aria-label="Sesli yönlendirme" title="Ses" hidden><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
         </div>
         <div id="gestureHint" class="gesture-hint" hidden>
@@ -254,7 +256,18 @@
         <button id="dFav" class="icon-btn fav-btn" aria-label="Favorilere ekle"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
       </div>
       <div class="sheet-scroll">
-        <div id="dThumb" class="hero"></div>
+        <div class="hero-wrap">
+          <div id="dThumb" class="hero"></div>
+          <div id="d3d" class="hero hero3d" hidden></div>
+          <div class="hero-tabs" id="dHeroTabs" hidden role="tablist" aria-label="Görünüm">
+            <button data-v="photo" class="on" role="tab" aria-selected="true">Fotoğraf</button>
+            <button data-v="3d" role="tab" aria-selected="false">3D</button>
+          </div>
+          <div class="hero-3dbar" id="d3dBar" hidden>
+            <button data-cam="0deg 80deg">Ön</button><button data-cam="90deg 80deg">Yan</button><button data-cam="180deg 80deg">Arka</button><button data-cam="0deg 15deg">Üst</button>
+            <button id="dAR" class="ar-btn"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg>Odanda gör</button>
+          </div>
+        </div>
         <div class="pd">
           <span id="dBrand" class="pd-brand"></span>
           <h2 id="dTitle" class="pd-title"></h2>
@@ -366,6 +379,8 @@
   <script defer src="js/nav.js"></script>
   <script defer src="js/beacons.js"></script>
   <script defer src="js/search.js"></script>
+  <script defer src="js/product-models.js"></script>
+  <script defer src="js/garment-variants.js"></script>
   <script defer src="js/app.js"></script>
 </body>
 </html>

@@ -213,6 +213,7 @@
           metalness: 0.0
         });
         const im = new T.InstancedMesh(geo, matl, list.length);
+        im.name = type;
         list.forEach((it, i) => { im.setMatrixAt(i, it.m); im.setColorAt(i, it.c); });
         im.instanceMatrix.needsUpdate = true;
         if (im.instanceColor) im.instanceColor.needsUpdate = true;

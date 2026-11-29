@@ -383,6 +383,7 @@
     persist("reyonbul.recent", recent);
     const nm = C.splitName(p.name);
     $("dThumb").innerHTML = svgOf(p) + photo(p, true, true);
+    setupHero(p);
     $("dThumb").setAttribute("style", tint(p));
     $("dBrand").textContent = nm.brand || p.cat;
     $("dTitle").textContent = nm.title;
@@ -447,6 +448,86 @@
   });
   $("dSizes").addEventListener("click", (e) => { const b = e.target.closest("[data-size]"); if (!b) return; buzz(); selSize = selSize === b.dataset.size ? null : b.dataset.size; renderSizes(); });
   $("dColors").addEventListener("click", (e) => { const b = e.target.closest("[data-variant]"); if (b && b.dataset.variant !== current.sku) openSheet(b.dataset.variant); });
+  // ---- 3D görüntüleyici (model-viewer): döndür, yakınlaştır, ön/arka/yan; "Odanda gör" (AR)
+  let mvLoading = null, heroMode = "photo", heroSku = null;
+  const loadMV = () => mvLoading || (mvLoading = new Promise((res, rej) => {
+    const sc = document.createElement("script"); sc.src = "vendor/model-viewer.min.js"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+  }));
+  function modelOf(p) {
+    if ((window.PRODUCT_MODELS || []).includes(p.sku)) return { url: `models/p/${p.sku}.glb`, kind: "product" };
+    const v = window.GARMENT_VARIANTS && window.GARMENT_VARIANTS[p.sku];
+    if (v) return { url: `models/g/${v}.glb`, kind: "garment" };
+    return null;
+  }
+  const blobCache = {};
+  async function resolveModel(url) {
+    if (blobCache[url]) return blobCache[url];
+    try { const r = await fetch(url, { method: "HEAD" }); if (r.ok) return (blobCache[url] = url); } catch (_) {}
+    const t = await fetch(url + ".txt").then((r) => (r.ok ? r.text() : Promise.reject(new Error("model yok"))));
+    const bin = atob(t.trim()), buf = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return (blobCache[url] = URL.createObjectURL(new Blob([buf], { type: "model/gltf-binary" })));
+  }
+  function setupHero(p) {
+    const m = modelOf(p);
+    heroSku = p.sku;
+    $("dHeroTabs").hidden = !m;
+    setHero("photo");
+  }
+  async function setHero(mode) {
+    heroMode = mode;
+    $("dHeroTabs").querySelectorAll("button").forEach((b) => { const on = b.dataset.v === mode; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+    $("dThumb").hidden = mode === "3d";
+    $("d3d").hidden = mode !== "3d";
+    $("d3dBar").hidden = mode !== "3d";
+    if (mode !== "3d" || !current) return;
+    const p = current, m = modelOf(p);
+    if (!m) return;
+    $("d3d").innerHTML = '<div class="mv-hint">3D model yükleniyor…</div>';
+    try {
+      await loadMV();
+      const src = await resolveModel(m.url);
+      if (heroSku !== p.sku || heroMode !== "3d") return;
+      const mv = document.createElement("model-viewer");
+      mv.setAttribute("src", src);
+      mv.setAttribute("alt", `${p.name} 3D modeli`);
+      mv.setAttribute("camera-controls", ""); mv.setAttribute("touch-action", "pan-y");
+      mv.setAttribute("shadow-intensity", "1"); mv.setAttribute("exposure", "1.05");
+      mv.setAttribute("environment-image", "neutral"); mv.setAttribute("interaction-prompt", "auto");
+      mv.setAttribute("camera-orbit", "-30deg 75deg auto");
+      mv.setAttribute("ar", ""); mv.setAttribute("ar-modes", "webxr scene-viewer quick-look");
+      mv.setAttribute("ar-placement", "floor"); mv.setAttribute("ar-scale", "fixed");
+      mv.setAttribute("min-camera-orbit", "auto 5deg auto"); mv.setAttribute("max-camera-orbit", "auto 170deg auto");
+      mv.addEventListener("load", () => {
+        // Kıyafet modelleri renksiz gelir: ürünün rengini uygula
+        if (m.kind === "garment" && mv.model) {
+          const c = C.colorOf(p.color);
+          const rgb = [((c >> 16) & 255) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255].map((x) => Math.pow(x, 2.2));
+          mv.model.materials.forEach((mat) => { mat.pbrMetallicRoughness.setBaseColorFactor([...rgb, 1]); mat.pbrMetallicRoughness.setRoughnessFactor(0.85); });
+        }
+        track("view3d", { sku: p.sku });
+      });
+      $("d3d").innerHTML = '<div class="mv-hint">Sürükle: döndür · iki parmak: yakınlaştır</div>';
+      $("d3d").prepend(mv);
+      $("dAR").hidden = false;
+    } catch (e) {
+      $("d3d").innerHTML = '<div class="mv-hint">3D model yüklenemedi</div>';
+    }
+  }
+  $("dHeroTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { buzz(); setHero(b.dataset.v); } });
+  $("d3dBar").addEventListener("click", (e) => {
+    const mv = $("d3d").querySelector("model-viewer");
+    const b = e.target.closest("button");
+    if (!b || !mv) return;
+    buzz();
+    if (b.id === "dAR") {
+      if (mv.canActivateAR) { track("ar", { sku: current && current.sku }); mv.activateAR(); }
+      else toast("Bu cihazda/ortamda AR desteklenmiyor. Android'de Chrome, iPhone'da Safari ile ve https adresinde açın.", 4200);
+      return;
+    }
+    mv.cameraOrbit = `${b.dataset.cam} auto`;
+  });
+
   function closeSheet(viaBack) {
     if ($("sheet").hidden) return;
     if (document.documentElement.classList.contains("rack-split")) {          // bölünmüş görünümden çık: raf tam ekrana döner
@@ -529,6 +610,7 @@
   const productSheet = BottomSheet($("sheetPanel"), {
     snaps: () => ({ full: 0 }),
     canDrag: (e, y) => {
+      if (e.target.closest && e.target.closest(".hero3d, model-viewer, .hero-3dbar, .hero-tabs")) return false;   // 3D modeli döndürmek sayfayı sürüklemesin
       if (e.target.closest(".pd-bar") || e.target.closest("button:not(.sheet-grab)")) return false;
       const sc = document.querySelector(".sheet-scroll");
       return !!e.target.closest(".sheet-top") || (sc.scrollTop <= 0 && !!e.target.closest(".hero"));
@@ -726,7 +808,51 @@
     mapView.mountedKey = "";
     Nav.simulate(false);
     stopPick();
+    setWalk(false);
   }
+
+  // ---------- Gezinti modu: mağazanın 3D ikizinde birinci şahıs dolaş, raftaki ürüne dokun → ürün sayfası
+  function setWalk(on) {
+    on = !!on;
+    if (on && !(window.Map3D && window.Map3D.active())) { toast("Gezinti için 3D harita gerekli."); return; }
+    mapView.walking = on;
+    if (!on) mapView.walkAt = null;
+    document.documentElement.classList.toggle("walk-mode", on);
+    $("walkExit").hidden = !on;
+    if (window.Map3D && window.Map3D.active() && window.Map3D.walking() !== on) window.Map3D.walk(on);
+    if (on) { stopPick(); track("walk"); }
+  }
+  function onWalkPick(res) {
+    const f = S.floors.find((x) => x.id === res.floor);
+    let best = null, bd = 1e9;
+    for (const z of f.zones) {
+      if (z.service) continue;
+      for (const r of shelfRects(z)) {
+        const dx = Math.max(r.x - res.x, 0, res.x - (r.x + r.w)), dy = Math.max(r.y - res.y, 0, res.y - (r.y + r.h));
+        const d = Math.hypot(dx, dy);
+        if (d < bd) { bd = d; best = { zone: z.id, shelf: r.id }; }
+      }
+    }
+    if (!best || bd > 9) { toast("Bu ünitede vitrin ürünleri var. Ürün bilgisi için bir rafa ya da askılığa dokun.", 2600); return; }
+    const items = all().filter((p) => p.zone === best.zone && p.shelf === best.shelf);
+    if (!items.length) { toast("Bu raf şu an boş.", 2000); return; }
+    let pick = items[0];
+    if (res.color != null && window.Models3D && window.Models3D.colorOf) {
+      const c = new THREE.Color(res.color);
+      let md = 1e9;
+      items.forEach((p) => {
+        const q = new THREE.Color(window.Models3D.colorOf(p.color));
+        const d = (q.r - c.r) ** 2 + (q.g - c.g) ** 2 + (q.b - c.b) ** 2;
+        if (d < md) { md = d; pick = p; }
+      });
+    }
+    buzz();
+    track("walk_pick", { sku: pick.sku, zone: best.zone, shelf: best.shelf });
+    selectShelf(best, false);
+    openSheet(pick.sku);
+  }
+  $("fWalk").addEventListener("click", () => { buzz(); setWalk(!mapView.walking); });
+  $("walkExit").addEventListener("click", () => { buzz(); setWalk(false); });
 
   function mountKey(fl) { return `${fl}|${mapView.route ? mapView.route.zone + mapView.route.shelf : "-"}|${JSON.stringify(state.moves)}`; }
   function mount(fl) {
@@ -735,9 +861,13 @@
     mapView.lastSig = "";
     const tgt = mapView.route ? { zone: mapView.route.zone, shelf: mapView.route.shelf } : null;
     if (!window.Map3D) { draw2DStage(fl); return; }
+    if (mapView.walking && window.Map3D.walking()) mapView.walkAt = window.Map3D.walkState();   // yeniden kurulumda yerini koru
     window.Map3D.show($("mapStage"), { store: S, zoneById, shelfRects, products: all(), target: tgt, targetSku: mapView.route && mapView.route.product ? mapView.route.product.sku : null, focusFloor: fl, fill: true, path: Nav.state.path, follow: mapView.follow });
     window.Map3D.onFollowChange((on) => { mapView.follow = on; if (!on) mapView.heading = false; syncFabs(); });
     window.Map3D.onTap(onMapTap);
+    window.Map3D.onWalkPick(onWalkPick);
+    window.Map3D.onWalkExit(() => setWalk(false));
+    if (mapView.walking) window.Map3D.walk(true, mapView.walkAt);
     window.Map3D.onView((az) => { $("needle").style.transform = `rotate(${az}rad)`; });
     if (mapView.selected && zoneById[mapView.selected.zone].floor === fl) selectShelf(mapView.selected, mapView.focusSelected);
     mapView.focusSelected = false;

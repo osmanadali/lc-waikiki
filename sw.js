@@ -1,6 +1,6 @@
 // Çevrimdışı önbellek: mağaza wifi'si zayıf olsa da uygulama ve 3D harita açılır.
 // Dosyalar değişince sürümü artırın.
-const VERSION = "reyonbul-v23";
+const VERSION = "reyonbul-v24";
 const CORE = [
   "./", "./index.html", "./css/style.css", "./manifest.webmanifest",
   "./js/data.js", "./js/synth.js", "./js/barcode.js", "./js/api.js", "./js/catalog.js", "./js/layout.js", "./js/nav.js", "./js/beacons.js", "./js/search.js", "./js/app.js",
@@ -8,7 +8,7 @@ const CORE = [
 ];
 const LAZY = [
   "./vendor/three.min.js", "./vendor/OrbitControls.js", "./vendor/BufferGeometryUtils.js", "./vendor/GLTFLoader.js", "./models/garments.glb",
-  "./js/garment-variants.js", "./js/models3d.js", "./js/map3d.js", "./js/rack3d.js", "./privacy.html", "./vendor/jsQR.js"
+  "./js/garment-variants.js", "./js/product-models.js", "./vendor/model-viewer.min.js", "./js/models3d.js", "./js/map3d.js", "./js/rack3d.js", "./privacy.html", "./vendor/jsQR.js"
 ];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE).then(() => c.addAll(LAZY).catch(() => {}))));

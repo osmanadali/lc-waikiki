@@ -135,21 +135,57 @@
     });
   }
 
-  function floorMat(dark) {
-    const c = document.createElement("canvas");
-    // Büyük (1,2 m), düşük kontrastlı karolar: ince/sert çizgiler hareket halinde ışıldıyordu
-    c.width = c.height = 256;
+  // Zemin: 60×60 cm mat porselen karo. Orta-açık sıcak gri (göz almaz), karolar arasında hafif ton farkı,
+  // ince taneli doku ve yumuşak derz. Tek doku; reyon zeminleri aynı dokuyu renk tonuyla kullanır.
+  let tileCanvas = null;
+  function tileImage(dark) {
+    if (tileCanvas && tileCanvas.dark === dark) return tileCanvas;
+    const N = 4, P = 256, c = document.createElement("canvas");
+    c.width = c.height = N * P; c.dark = dark;
     const x = c.getContext("2d");
-    x.fillStyle = dark ? "#39424f" : "#eef0f2";
-    x.fillRect(0, 0, 256, 256);
-    x.strokeStyle = dark ? "#343d49" : "#e5e8ec";
-    x.lineWidth = 6;
-    x.strokeRect(0, 0, 256, 256);
-    const tex = new T.CanvasTexture(c);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const base = dark ? [62, 68, 78] : [152, 147, 140];
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const v = (rnd() - 0.5) * (dark ? 8 : 12);
+      x.fillStyle = `rgb(${base[0] + v},${base[1] + v},${base[2] + v * 0.9})`;
+      x.fillRect(i * P, j * P, P, P);
+      // hafif bulutlanma (doğal taş/beton izi)
+      for (let k = 0; k < 5; k++) {
+        const gx = i * P + rnd() * P, gy = j * P + rnd() * P, r = 40 + rnd() * 90;
+        const gr = x.createRadialGradient(gx, gy, 0, gx, gy, r);
+        const a = 0.025 + rnd() * 0.03, w = rnd() > 0.5 ? 255 : 0;
+        gr.addColorStop(0, `rgba(${w},${w},${w},${a})`); gr.addColorStop(1, `rgba(${w},${w},${w},0)`);
+        x.fillStyle = gr; x.fillRect(i * P, j * P, P, P);
+      }
+    }
+    // ince tane
+    const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+    for (let q = 0; q < d.length; q += 4) { const n = (rnd() - 0.5) * 10; d[q] += n; d[q + 1] += n; d[q + 2] += n; }
+    x.putImageData(id, 0, 0);
+    // derz: 3 px, düşük kontrast; karo kenarında çok hafif pah gölgesi
+    x.fillStyle = dark ? "rgba(20,24,30,.55)" : "rgba(120,114,106,.55)";
+    for (let i = 0; i <= N; i++) { x.fillRect(i * P - 1.5, 0, 3, c.height); x.fillRect(0, i * P - 1.5, c.width, 3); }
+    x.fillStyle = dark ? "rgba(255,255,255,.04)" : "rgba(255,255,255,.18)";
+    for (let i = 0; i < N; i++) { x.fillRect(i * P + 2, 0, 2, c.height); x.fillRect(0, i * P + 2, c.width, 2); }
+    return (tileCanvas = c);
+  }
+  const TILE_M = 2.4;                    // dokunun kapladığı alan (4 karo × 0,6 m)
+  function tileTex(dark, w, d) {
+    const tex = new T.CanvasTexture(tileImage(dark));
     tex.wrapS = tex.wrapT = T.RepeatWrapping;
-    tex.repeat.set(SW / 1.2, SD / 1.2);
+    tex.repeat.set(w / TILE_M, d / TILE_M);
     tex.anisotropy = 8;
-    return new T.MeshStandardMaterial({ map: tex, roughness: 0.55 });
+    return tex;
+  }
+  function floorMat(dark) {
+    return new T.MeshStandardMaterial({ map: tileTex(dark, SW, SD), roughness: 0.62, metalness: 0.0 });
+  }
+  // Reyon zemini: aynı karo, departman rengiyle hafifçe tonlanmış (shop-in-shop hissi, parlak beyaz yok)
+  function padMat(dark, tint, k, w, d) {
+    const tex = tileTex(dark, w, d);
+    tex.offset.set(((w / 2) % TILE_M) / TILE_M, ((d / 2) % TILE_M) / TILE_M);
+    const col = new T.Color(0xffffff).lerp(tint, k);
+    return new T.MeshStandardMaterial({ map: tex, color: col, roughness: 0.62 });
   }
 
   const WALL_H = 4.6;
@@ -403,9 +439,9 @@
 
         // Reyon zemini: departmanın renginde hafif bir halı (shop-in-shop)
         // Opak, zemin rengiyle önceden karıştırılmış renk: saydam katmanlar kamera döndükçe sıra değiştirip titriyordu
-        const floorC = new T.Color(dark ? 0x39424f : 0xeef0f2);
+        const floorC = new T.Color(dark ? 0x39424f : 0xc9c5be);
         const padC = floorC.clone().lerp(zc, active ? (isT ? 0.38 : 0.24) : 0.14);
-        const pad = box(w, 0.02, d, active || f.id < ff ? mat(padC, 1) : mat(padC, op * 0.5));
+        const pad = box(w, 0.02, d, active ? padMat(dark, zc, isT ? 0.1 : 0.045, w, d) : f.id < ff ? mat(padC, 1) : mat(padC, op * 0.5));
         pad.position.set(cx, 0.012, cz);
         g.add(pad);
         if (!active) return;
@@ -595,7 +631,7 @@
       lastFix.copy(userTarget); lastFixT = now;
       userInit = true;
       userFloor = pos.floor;
-      user.visible = true;
+      user.visible = !walk.on;
       userHeading = heading;
       userAcc = Math.max(0.6, acc || 1);
       dirty = true;
@@ -762,7 +798,7 @@
       down = { x: e.clientX, y: e.clientY, t: e.timeStamp };     // olay zamanı: ağır karede de doğru süre
     });
     renderer.domElement.addEventListener("pointerup", (e) => {
-      if (!e.isPrimary || !down || multi) { down = null; return; }
+      if (!e.isPrimary || !down || multi || walk.on) { down = null; return; }
       const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = e.timeStamp - down.t, downT = down.t;
       down = null;
       if (moved > 10 || dt > 500) return;
@@ -819,6 +855,173 @@
       dirty = true;
     }
 
+
+    // ------------------------------------------------------------ Gezinti (birinci şahıs) modu
+    // Göz yüksekliği 1,62 m. Masaüstü: sürükle = bak, WASD/oklar = yürü (Shift koş). Telefon/tablet:
+    // sol altta joystick ile yürü, ekranın kalanında parmakla bak. Raflara çarpılmaz (yol bulma ızgarası).
+    // Raftaki bir ürüne dokun: o ürünün sayfası açılır (örnek rengi + raf konumundan ürün bulunur).
+    const EYE = 1.62;
+    const walk = { on: false, yaw: 0, pitch: -0.08, keys: new Set(), joy: null, look: null, vel: new T.Vector3(), saved: null, pickCb: null, ui: null, bob: 0 };
+    // Tavan + ışık panelleri (yalnızca gezintide görünür)
+    const ceiling = new T.Group(); ceiling.visible = false; scene.add(ceiling);
+    {
+      const cm = new T.MeshBasicMaterial({ color: dark ? 0x3a414d : 0xe4e5e3, side: T.DoubleSide });
+      const cp = new T.Mesh(new T.PlaneGeometry(SW, SD), cm); cp.rotation.x = Math.PI / 2; cp.position.y = Y(ff) + WALL_H; ceiling.add(cp);
+      const panels = [];
+      for (let x = -SW / 2 + 2; x < SW / 2 - 1; x += 3.2) for (let z = -SD / 2 + 2; z < SD / 2 - 1; z += 3.2) {
+        const pg = new T.PlaneGeometry(1.2, 0.3); pg.rotateX(Math.PI / 2); pg.translate(x, Y(ff) + WALL_H - 0.01, z); panels.push(pg);
+      }
+      if (T.BufferGeometryUtils && panels.length) ceiling.add(new T.Mesh(T.BufferGeometryUtils.mergeBufferGeometries(panels), new T.MeshBasicMaterial({ color: 0xfffdf6, side: T.DoubleSide })));
+      panels.forEach((x) => x.dispose());
+    }
+    const storeOf = (v) => ({ floor: ff, x: v.x / SCALE + CX, y: v.z / SCALE + CZ });
+    const canStand = (x, z) => {
+      const p = storeOf({ x, z });
+      if (p.x < 4 || p.y < 4 || p.x > SZ.w - 4 || p.y > SZ.h - 2) return false;
+      return !window.Nav || !window.Nav.free || window.Nav.free(ff, p.x, p.y);
+    };
+    function walkUI(on) {
+      if (walk.ui) { walk.ui.remove(); walk.ui = null; }
+      if (!on) return;
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      const ui = document.createElement("div"); ui.className = "walk-ui";
+      ui.innerHTML = `<div class="walk-joy" aria-label="Yürümek için sürükle"><i></i></div>
+        <div class="walk-hint">${matchMedia("(pointer: coarse)").matches ? "Sol altta sürükle: yürü · Ekranı kaydır: bak · Ürüne dokun: sayfası açılır" : "WASD / oklar: yürü · Sürükle: bak · Ürüne tıkla: sayfası açılır"}</div>
+        <div class="walk-dot"></div>`;
+      el.appendChild(ui);
+      walk.ui = ui;
+      setTimeout(() => ui.querySelector(".walk-hint") && ui.querySelector(".walk-hint").classList.add("fade"), 4500);
+      const pad = ui.querySelector(".walk-joy"), knob = pad.querySelector("i");
+      const upd = (e) => {
+        const r = pad.getBoundingClientRect(), R = r.width / 2;
+        let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+        const l = Math.hypot(dx, dy); if (l > R) { dx *= R / l; dy *= R / l; }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        walk.joy = { x: dx / R, y: dy / R };
+      };
+      pad.addEventListener("pointerdown", (e) => { e.stopPropagation(); pad.setPointerCapture(e.pointerId); upd(e); });
+      pad.addEventListener("pointermove", (e) => { if (walk.joy) upd(e); });
+      const end = () => { walk.joy = null; knob.style.transform = ""; };
+      pad.addEventListener("pointerup", end); pad.addEventListener("pointercancel", end);
+    }
+    function setWalk(on, start) {
+      if (on === walk.on) return;
+      walk.on = on;
+      fly = null; stopFollow();
+      if (on) {
+        walk.saved = { p: camera.position.clone(), t: controls.target.clone(), near: camera.near, fov: camera.fov };
+        controls.enabled = false;
+        let p = start ? new T.Vector3(X(start.x), 0, Z(start.y)) : user.visible ? user.position.clone() : null;
+        let face = null;
+        if (!p && targetShelfPos) { p = new T.Vector3(targetShelfPos.x, 0, targetShelfPos.front + 1.6); face = targetShelfPos; }
+        if (!p) { const en = store.floors[ff] && store.floors[ff].entrance; p = new T.Vector3(en ? X(en.x) : 0, 0, SD / 2 - 2.5); }
+        if (!canStand(p.x, p.z)) {                         // rafın içinde başlama: en yakın boş noktaya
+          let best = null;
+          for (let r = 0.5; r < 6 && !best; r += 0.5) for (let a = 0; a < 16; a++) {
+            const x = p.x + Math.cos(a / 16 * Math.PI * 2) * r, z = p.z + Math.sin(a / 16 * Math.PI * 2) * r;
+            if (canStand(x, z)) { best = new T.Vector3(x, 0, z); break; }
+          }
+          if (best) p = best;
+        }
+        walk.yaw = face ? Math.atan2(-(face.x - p.x), -(face.z - p.z)) : (userHeading != null && user.visible ? -userHeading * Math.PI / 180 : 0);
+        walk.pitch = -0.1;
+        if (start && start.yaw != null) { walk.yaw = start.yaw; walk.pitch = start.pitch || 0; }
+        camera.position.set(p.x, Y(ff) + EYE, p.z);
+        camera.near = 0.05; camera.fov = 68; camera.updateProjectionMatrix();
+        ceiling.visible = true; user.visible = false;
+        // Kuşbakışı için büyük tutulan etiketler göz hizasında küçülür
+        scene.traverse((o) => { if (o.isSprite && !o.userData.s0) { o.userData.s0 = o.scale.clone(); o.scale.multiplyScalar(0.38); } });
+        walkUI(true);
+        renderer.domElement.style.cursor = "grab";
+      } else {
+        controls.enabled = true;
+        if (walk.saved) {
+          camera.near = walk.saved.near; camera.fov = walk.saved.fov; camera.updateProjectionMatrix();
+          flyTo(walk.saved.p, walk.saved.t, 0.6);
+        }
+        ceiling.visible = false; user.visible = userInit;
+        scene.traverse((o) => { if (o.isSprite && o.userData.s0) { o.scale.copy(o.userData.s0); delete o.userData.s0; } });
+        walkUI(false);
+        renderer.domElement.style.cursor = pickCb ? "crosshair" : "";
+        walk.keys.clear(); walk.joy = null;
+      }
+      dirty = true;
+    }
+    const keyOf = (e) => ({ KeyW: "f", ArrowUp: "f", KeyS: "b", ArrowDown: "b", KeyA: "l", ArrowLeft: "l", KeyD: "r", ArrowRight: "r", ShiftLeft: "run", ShiftRight: "run" })[e.code];
+    const onKey = (e) => {
+      if (!walk.on || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "")) return;
+      const sh = document.getElementById("sheet");
+      if ((sh && !sh.hidden) || (window.Rack3D && window.Rack3D.active())) { walk.keys.clear(); return; }
+      const k = keyOf(e); if (!k) { if (e.type === "keydown" && e.code === "Escape" && walk.exitCb) walk.exitCb(); return; }
+      e.preventDefault();
+      if (e.type === "keydown") walk.keys.add(k); else walk.keys.delete(k);
+    };
+    window.addEventListener("keydown", onKey); window.addEventListener("keyup", onKey);
+    window.addEventListener("blur", () => walk.keys.clear());
+    // Bakış: sürükleme (fare ya da parmak)
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      if (!walk.on) return;
+      walk.look = { x: e.clientX, y: e.clientY, id: e.pointerId, sx: e.clientX, sy: e.clientY, t: e.timeStamp };
+      renderer.domElement.style.cursor = "grabbing";
+    });
+    renderer.domElement.addEventListener("pointermove", (e) => {
+      if (!walk.on || !walk.look || walk.look.id !== e.pointerId) return;
+      const k = e.pointerType === "touch" ? 0.0065 : 0.0045;
+      walk.yaw += (e.clientX - walk.look.x) * k;               // içeriği sürükle (dokunmatik alışkanlığı)
+      walk.pitch = Math.max(-1.2, Math.min(1.0, walk.pitch + (e.clientY - walk.look.y) * k));
+      walk.look.x = e.clientX; walk.look.y = e.clientY; dirty = true;
+    });
+    const lookEnd = (e) => {
+      if (!walk.on || !walk.look || walk.look.id !== e.pointerId) return;
+      const L0 = walk.look; walk.look = null; renderer.domElement.style.cursor = "grab";
+      if (e.type === "pointerup" && Math.hypot(e.clientX - L0.sx, e.clientY - L0.sy) < 8 && e.timeStamp - L0.t < 450) walkPick(e.clientX, e.clientY);
+    };
+    renderer.domElement.addEventListener("pointerup", lookEnd);
+    renderer.domElement.addEventListener("pointercancel", lookEnd);
+    // Ürün seçimi: ışın → örnekli kıyafet/ayakkabı/çanta → renk + raf konumu
+    function walkPick(cx, cy) {
+      const r = renderer.domElement.getBoundingClientRect();
+      ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      ray.far = 12;
+      const targets = [];
+      scene.traverse((o) => { if (o.isInstancedMesh && o.visible) targets.push(o); });
+      const hits = ray.intersectObjects(targets, false);
+      ray.far = Infinity;
+      const solid = ray.intersectObjects(scene.children.filter((o) => o !== ceiling && o !== user && o !== routeGroup), true).filter((h) => !h.object.isSprite && !h.object.isLine)[0];
+      let h = hits.find((x) => x.object.name && !/hanger|_acc/.test(x.object.name));
+      if (h && solid && solid.distance < h.distance - 0.25) h = null;    // önünde duvar/raf var
+      const pt = (h || solid || {}).point;
+      if (!pt) return;
+      const c = new T.Color();
+      if (h && h.instanceId != null && h.object.instanceColor) h.object.getColorAt(h.instanceId, c);
+      const p = storeOf(pt);
+      const res = { floor: ff, x: p.x, y: p.y, color: h ? c.getHex() : null, type: h ? h.object.name : null, dist: (h || solid).distance };
+      if (walk.pickCb) walk.pickCb(res);
+    }
+    function walkStep(dt) {
+      const fwd = (walk.keys.has("f") ? 1 : 0) - (walk.keys.has("b") ? 1 : 0) + (walk.joy ? -walk.joy.y : 0);
+      const str = (walk.keys.has("r") ? 1 : 0) - (walk.keys.has("l") ? 1 : 0) + (walk.joy ? walk.joy.x : 0);
+      const speed = walk.keys.has("run") ? 2.6 : 1.35;
+      const sy = Math.sin(walk.yaw), cy = Math.cos(walk.yaw);
+      const want = new T.Vector3(-sy * fwd + cy * str, 0, -cy * fwd - sy * str);
+      if (want.lengthSq() > 1) want.normalize();
+      want.multiplyScalar(speed);
+      walk.vel.lerp(want, 1 - Math.exp(-dt * 9));                 // yumuşak hızlanma/durma
+      const moving = walk.vel.lengthSq() > 0.0004;
+      if (moving) {
+        const nx = camera.position.x + walk.vel.x * dt, nz = camera.position.z + walk.vel.z * dt;
+        if (canStand(nx, nz)) { camera.position.x = nx; camera.position.z = nz; }
+        else if (canStand(nx, camera.position.z)) { camera.position.x = nx; walk.vel.z = 0; }        // duvar boyunca kay
+        else if (canStand(camera.position.x, nz)) { camera.position.z = nz; walk.vel.x = 0; }
+        else walk.vel.set(0, 0, 0);
+        walk.bob += dt * walk.vel.length() * 5.2;
+      }
+      camera.position.y = Y(ff) + EYE + Math.sin(walk.bob) * 0.012 * Math.min(1, walk.vel.length());
+      camera.rotation.set(walk.pitch, walk.yaw, 0, "YXZ");
+      return moving || walk.look || walk.joy;
+    }
+
     setRoute(opts.path);
 
     // ------------------------------------------------------------ Çizim döngüsü (pil dostu)
@@ -830,12 +1033,13 @@
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
       if (document.hidden || window.Map3DPaused) return;     // raf önizlemesi açıkken harita çizilmez
-      const busy = interacting || fly || twist != null || (follow && user.visible) || now - lastInteract < 900;
+      const busy = interacting || fly || (walk.on && (walk.keys.size || walk.joy || walk.look || walk.vel.lengthSq() > 0.0004)) || twist != null || (follow && user.visible) || now - lastInteract < 900;
       if (!busy && now - lastRender < 1000 / 30 - 1) return;
       const frame = now - lastRender;
       lastRender = now;
       const t = clock.getElapsedTime(), dt = Math.min(0.1, t - prevT); prevT = t;
-      if (fly) {
+      if (walk.on) { if (walkStep(dt)) lastInteract = now; }
+      else if (fly) {
         let k = Math.min((t - fly.start) / fly.dur, 1);
         k = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
         camera.position.lerpVectors(fly.p0, fly.p1, k);
@@ -854,7 +1058,7 @@
         }
       }
       animated.forEach((fn) => fn(t, dt));
-      controls.update();
+      if (!walk.on) controls.update();
       renderer.render(scene, camera);
       dirty = false;
       if (viewCb) { const az = controls.getAzimuthalAngle(); if (Math.abs(az - lastAz) > 0.005) { lastAz = az; viewCb(az, controls.getPolarAngle()); } }
@@ -884,6 +1088,11 @@
       onView(cb) { viewCb = cb; lastAz = 99; },
       onFollowChange(cb) { onFollow = cb; },
       setTilt, tilted: () => tilted,
+      walk(on, start) { setWalk(!!on, start); },
+      walking: () => walk.on,
+      onWalkPick(cb) { walk.pickCb = cb; },
+      onWalkExit(cb) { walk.exitCb = cb; },
+      walkState: () => ({ on: walk.on, ...storeOf(camera.position), yaw: walk.yaw, pitch: walk.pitch }),
       setHeadingMode(on) { headingMode = !!on; },
       follow(on) {
         follow = on;
@@ -912,7 +1121,7 @@
       },
       info: () => ({ dpr, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
       debug: () => ({ dist: +camera.position.distanceTo(controls.target).toFixed(2), az: +controls.getAzimuthalAngle().toFixed(3), tx: +controls.target.x.toFixed(2), tz: +controls.target.z.toFixed(2) }),
-      cancel() { cancelAnimationFrame(raf); clearTimeout(tapTimer); }
+      cancel() { cancelAnimationFrame(raf); clearTimeout(tapTimer); window.removeEventListener("keydown", onKey); window.removeEventListener("keyup", onKey); walkUI(false); }
     };
   }
 
@@ -950,6 +1159,11 @@
     focusPoint: (p, d) => ctx && ctx.focusPoint(p, d),
     onFollowChange: (cb) => ctx && ctx.onFollowChange(cb),
     focusFloor: () => ctx && ctx.focusFloor,
+    walk: (on, start) => ctx && ctx.walk(on, start),
+    walking: () => !!(ctx && ctx.walking()),
+    onWalkPick: (cb) => ctx && ctx.onWalkPick(cb),
+    onWalkExit: (cb) => ctx && ctx.onWalkExit(cb),
+    walkState: () => ctx && ctx.walkState(),
     active: () => !!ctx,
     info: () => ctx && ctx.info(),
     debug: () => ctx && ctx.debug()
